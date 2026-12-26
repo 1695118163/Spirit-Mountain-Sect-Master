@@ -1,5 +1,6 @@
 # 本地密钥与运行时产物不入库
 config.json
+config.json.tmp
 backups/
 *.log
 node_modules/
@@ -8,3 +9,7 @@ Thumbs.db
 .DS_Store
 # 玩家留言（本地收集，不入库）
 data/feedback.jsonl
+.env
+.env.*
+*.backup
+settings.local.json

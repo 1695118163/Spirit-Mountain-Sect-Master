@@ -1,5 +1,6 @@
 {
   "port": 8090,
+  "port_fallbacks": [8787, 8080, 8091],
   "ark_base_url": "https://ark.cn-beijing.volces.com/api/v3",
   "ark_model": "glm-5-3-flash",
   "ark_api_key": "",

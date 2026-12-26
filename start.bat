@@ -7,7 +7,7 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-echo [灵山掌门] 本地代理启动中：http://127.0.0.1:8787  （停止：关闭本窗口或 Ctrl+C）
+echo [灵山掌门] 本地代理启动中：http://127.0.0.1:8090  （默认端口见 config.json；被占用会自动改用 8787 / 8080 / 8091；停止：关闭本窗口或 Ctrl+C）
 node server.js
 echo.
 echo [灵山掌门] 代理已退出。

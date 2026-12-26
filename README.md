@@ -1,10 +1,27 @@
-# 灵山掌门 · Spirit Mountain Sect Master
+# 灵山掌门 · 水墨试玩版
 
-水墨风修仙放置挂机网页游戏，附带基于大模型的「动态奇遇」系统。纯前端实现，零第三方依赖，全程免费可玩。
+[下载离线 HTML](https://github.com/1695118163/Spirit-Mountain-Sect-Master/releases/download/ink-preview-1.5.2/Lingshan-Ink-Preview-1.5.2.html) · [下载玩家 ZIP](https://github.com/1695118163/Spirit-Mountain-Sect-Master/releases/download/ink-preview-1.5.2/Spirit-Mountain-Sect-Master-ink-preview-1.5.2.zip) · [查看本次发布](https://github.com/1695118163/Spirit-Mountain-Sect-Master/releases/tag/ink-preview-1.5.2)
+
+用浏览器打开下载好的 HTML，长按「吐纳」积攒灵气，攒够 10 点就能学会吐纳法。离线试玩无需安装，也无需联网。进度由浏览器保存在本机。
+
+![正道初入山门](screenshots/ink-day.png)
+
+## 试玩版说明
+
+- 正道山门随昼夜变换，魔道展开天蚀画卷。[查看魔道窄屏画面](screenshots/ink-eclipse.png)
+- 首页给出下一步修炼目标。优化窄屏操作、存档恢复和多标签页保护，修复斗法结算、丹药库存、突破及任务进度问题。
+- 离线文件使用内置奇遇。需要旧进度时，先在旧版导出备份，再到「设置 → 存档」粘贴文本或选择文件，确认后导入。移动文件、更换浏览器或清理数据前，请先下载存档。
+- 离线版不提供联网约战和在线 AI 奇遇。以下项目特性涵盖不同运行方式，部分功能需要单独运行服务。
+
+## 项目沿革
+
+[1695118163](https://github.com/1695118163/Spirit-Mountain-Sect-Master) 发起了《灵山掌门》，[o12354654](https://gitee.com/o12354654/1695118163-Spirit-Mountain-Sect-Master) 在 Gitee 继续开发。本次试玩沿用 [v1.5.2 基线](https://gitee.com/o12354654/1695118163-Spirit-Mountain-Sect-Master/commit/74f0b3b2a15c655c0827404031bc4fb0b048b4f6) 的游戏版本号，发布标签为 `ink-preview-1.5.2`。GitHub 主分支和 Pages 仍保留原版。
+
+## 项目概览
 
 - **零依赖**：无框架、无构建、无 CDN——单文件夹即整个游戏
 - **免费无内购**：进度本地存档，不注册、不登录、无广告、无付费通道
-- **可选 AI 奇遇**：接入大模型后，奇遇由 LLM 即时生成；不接入也有 60+ 条内置事件池
+- **可选 AI 奇遇**：接入大模型后，奇遇由 LLM 即时生成；不接入也有 100+ 条内置事件池
 
 ## 特性
 
@@ -21,30 +38,21 @@
 - **灵山舆图**：手绘 SVG 山径，丹房、擂台、市场散布山间
 - **转生传承**：化神后兵解转世，传承点换永久加成；图鉴六页跨转生保留
 
-## 在线试玩与本地运行
+## 从源码运行
 
-**在线试玩**（完整模式，含 LLM 动态奇遇）：<http://106.55.46.23:8090>
+使用 Node.js 18 或更高版本，在解压后的项目根目录运行下列命令。无需安装 npm 包。
 
-**GitHub Pages 镜像**（纯单机模式）：**开放至 2026-09-27 截止，到期下线。**
-<https://1695118163.github.io/Spirit-Mountain-Sect-Master/>
+```sh
+node tools/build-offline.js lingshan.html
+```
 
-> 纯单机模式：除「LLM 动态奇遇」外全部玩法可用。
+双击生成的 `lingshan.html` 即可离线试玩。输出文件名需要尚未被占用。
 
-**本地运行（两种方式）：**
+需要本机服务时，运行 `node server.js --local --port 28091 --no-fallback`，再打开 <http://127.0.0.1:28091/>。端口被占用时可以换一个空闲端口，地址要同步修改。每个端口的浏览器存档独立。原有的 `start.bat` 会监听局域网，仅在确实需要时使用。
 
-1. **完整模式**（含 LLM 动态奇遇）：安装 [Node.js](https://nodejs.org/) 18+ 后双击 `start.bat`，浏览器访问 <http://127.0.0.1:8787>（本地代理窗口保持开启）。
-2. **纯单机模式**：直接双击 `index.html` 即可游玩，无需任何安装。
+用 `node tools/run-gates.js` 运行回归测试。单独运行 `node tools/build-offline.js --test` 可以核对离线资源清单、内嵌数据与脚本语法。
 
-存档保存在浏览器 localStorage，支持游戏内一键导出/导入文本迁移。
-
-### 版本发布
-
-- 游戏版本只取 `main` 分支可达的最高 `v主版本.次版本.修订号` Tag；开发分支不单独生成版本号。
-- 推送新 Tag 后，GitHub Actions 会自动写入版本号并生成 `Spirit-Mountain-Sect-Master-vX.Y.Z.zip` 正式发布包。
-- 正式下载请使用 Release 附件中的上述 ZIP。GitHub 自动附带的 `Source code` 压缩包不会执行版本写入流程。
-- 本地需要手动同步时运行 `node tools/sync-version.js`，脚本同样只读取 `main` 的最新 Tag。
-
-## 截图
+## 早期版本截图
 
 | | |
 |---|---|
@@ -55,18 +63,18 @@
 
 - 原生 JavaScript / CSS / 内联 SVG / Web Audio API（音效程序合成，无音频文件）
 - Node.js 本地代理（`server.js`）：静态托管 + LLM API 转发，密钥只在本地 `config.json`
-- 大模型动态奇遇：[火山方舟](https://www.volcengine.com/product/ark) OpenAI 兼容接口，用户自备 API Key（有免费额度），`config.example.json` 为配置模板
+- 大模型动态奇遇：[火山方舟](https://www.volcengine.com/product/ark) OpenAI 兼容接口，用户自备 API Key，`config.example.json` 为配置模板
 - 数值全部外置于 `data/balance.json`，事件池外置于 `data/events.json`，改数值无需动代码
 
 ## 开发历程
 
-**原型期（M1–M5，2026-08-29 单日完成）**：从空文件夹到可玩闭环——核心引擎与全局状态 → 十二建筑与离线收益 → 61 条内置事件池与效果管线 → LLM 动态奇遇链路 → 水墨美术与转生系统。每个里程碑以 `node balance_check.js` 数值模拟门禁验收。
+**原型期（M1–M5，2026-08-29 单日完成）**：从空文件夹到可玩闭环——核心引擎与全局状态 → 十二建筑与离线收益 → 101 条内置事件池与效果管线 → LLM 动态奇遇链路 → 水墨美术与转生系统。每个里程碑以 `node balance_check.js` 数值模拟门禁验收。
 
 **功能成型期（M6–M26）**：玩法纵深铺开——丹药体系与丹毒机制、好友名片与回合制斗法、五行克制与秘传牌、在线约战房间、手绘灵山舆图、主线任务链、试炼塔与图鉴收集。数值经过双画像模拟压测。
 
 **打磨期（v0.18 起）**：体验与性能双线打磨——五层景深视觉重做与突破爆发特效、hash 真路由（手机返回手势可用）、点击穿透与滚动误触修复、自动吐纳节流优化（此前每秒 ~27 次 DOM 操作导致掉帧）、主线任务 v2（欠账补领制，一次性奖励永不丢失）。
 
-完整提交历史保留在 git log 中，30 个版本 tag 与里程碑一一对应。
+早期版本可查阅 GitHub 主分支历史，后续开发记录见上方 Gitee 仓库。
 
 ## 开源协议
 
@@ -78,5 +86,5 @@
 
 ## 致谢
 
-- [火山方舟](https://www.volcengine.com/product/ark) —— LLM 推理与免费推理额度
+- [火山方舟](https://www.volcengine.com/product/ark) —— LLM 推理
 - 所有试玩反馈的朋友

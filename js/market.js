@@ -29,16 +29,23 @@
 
   const sharpNow = () => (typeof S().shop_sharp === 'number' ? S().shop_sharp : 0);
 
+  // 旧正道数据没有 path 字段；新增魔道后，缺省值仍应按正道处理。
+  function itemInPath(item, path) {
+    if (!item) return false;
+    return (item.path || 'zheng') === (path === 'xie' ? 'xie' : 'zheng');
+  }
+
   /** 本境可参悟、你尚未学会的秘传招（秘传残页的池子） */
   function unlearnedCards() {
     const s = S();
     const pool = ((g.LS.BAL.cultivation || {}).battle_cards || {}).my_cards || [];
     const owns = g.LS.battle && g.LS.battle.ownsCard;
-    return pool.filter(c => (!c.unlock_realm || s.realm.index >= c.unlock_realm) && !(owns ? owns(c) : false));
+    return pool.filter(c => itemInPath(c, 'zheng') && (!c.unlock_realm || s.realm.index >= c.unlock_realm) && !(owns ? owns(c) : false));
   }
 
   function buy(itemId) {
     const s = S();
+    if (s.path === 'xie') return { ok: false, msg: '堕入魔道后，正道市集物资已封存。请从魔市购买魔道物资。' };
     const eco = g.LS.economy;
     const price = priceOf(itemId);
     if (!price) return { ok: false, msg: '查无此货' };
@@ -175,5 +182,5 @@
     return { items, sellable, gearSell };
   }
 
-  g.LS.market = { priceOf, buy, sellPill, sellGear, renderData, unlearnedCards, FORGE_MAX_LV, FORGE_PER };
+  g.LS.market = { priceOf, buy, sellPill, sellGear, renderData, unlearnedCards, itemInPath, FORGE_MAX_LV, FORGE_PER };
 })(typeof window !== 'undefined' ? window : globalThis);

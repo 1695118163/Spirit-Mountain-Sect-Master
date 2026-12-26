@@ -1,0 +1,119 @@
+/* 常规、存档、动态奇遇和留言共用同一块书页，页签始终可见。 */
+#save-warning:not([hidden]) {
+  position: fixed;
+  z-index: 1070;
+  left: 50%;
+  bottom: max(16px,env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(460px,92vw);
+  color: #fff9ea;
+  background: #7a3728;
+  border: 1px solid #daa274;
+  padding: 10px 16px;
+  border-radius: 9px;
+  box-shadow: 0 6px 18px rgba(0,0,0,.18);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+}
+#save-warning::after { content: "  查看存档 ›"; white-space: nowrap; color: #ffdf99; }
+.modal-mask:has(.settings-card) { align-items: center; }
+.modal-card.settings-card {
+  --rule: color-mix(in srgb, var(--ink) 17%, transparent);
+  --label: color-mix(in srgb, var(--ink) 82%, transparent);
+  --accent: #9b3827;
+  display: flex;
+  flex-direction: column;
+  height: min(544px, calc(100dvh - max(14px,env(safe-area-inset-top)) - max(14px,env(safe-area-inset-bottom))));
+  max-height: none;
+  width: min(100%,526px);
+  overflow: hidden;
+  padding: 20px 24px;
+  text-align: left;
+}
+.night .settings-card, .xie .settings-card { --accent: #ffad90; }
+.settings-card [hidden] { display: none; }
+.settings-head, .settings-nav, .save-actions, .settings-card .danger-zone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.settings-head .modal-title { margin: 0; font-size: 21px; font-weight: bold; }
+.settings-card button { min-height: 38px; font: inherit; font-size: 14px; cursor: pointer; }
+.settings-card .settings-nav { margin: 7px 0 12px; border-bottom: 1px solid var(--rule); gap: 0; }
+.settings-nav button {
+  flex: 1;
+  padding: 8px 4px;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--label);
+  letter-spacing: .12em;
+}
+.settings-nav button[aria-pressed="true"], #set-diff button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+  font-weight: bold;
+}
+.settings-pane { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 4px 6px; }
+.settings-pane .set-row { margin: 0; padding: 8px 0; min-height: 46px; flex-wrap: nowrap; align-items: center; }
+.settings-pane .set-row > label { color: var(--ink); flex: 1; }
+.settings-pane .set-row > input[type="checkbox"] {
+  width: 23px !important;
+  height: 23px;
+  margin: 0 3px;
+  flex: 0 0 auto;
+  accent-color: var(--accent);
+}
+.settings-pane .set-row > button { flex: none; }
+.settings-pane .set-row > input[type=file] { max-width: 56% !important; flex: 0 1 auto; }
+.settings-pane .set-row > input[type=password] { min-height: 40px; color: #322c2a; flex: 1; }
+.settings-pane .set-row label[for], .settings-pane input[type="checkbox"] { cursor: pointer; }
+.settings-pane .set-row + .set-row { border-top: 1px solid var(--rule); }
+.settings-note, #save-result, .settings-pane .danger-zone {
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 4px 0;
+  color: var(--label);
+}
+.settings-note { display: block; margin-bottom: 9px; }
+.settings-card .set-textarea {
+  display: block;
+  resize: vertical;
+  height: 82px;
+  min-height: 54px;
+  padding: 10px;
+  font-size: 13px;
+  color: var(--ink);
+  background: color-mix(in srgb,var(--ink) 5%, transparent);
+  border-radius: 7px;
+  border-color: var(--rule);
+}
+.settings-card textarea::placeholder { color: var(--label); }
+.settings-card .save-actions { margin: 8px 0; flex-wrap: wrap; }
+.settings-card .save-actions button { flex: 1; white-space: nowrap; padding: 6px 10px; }
+.settings-card .save-actions:empty { display: none; }
+#save-result { min-height: 1.65em; }
+#save-result.save-error { color: var(--accent); }
+.settings-card .danger-zone { border-top: 1px solid var(--rule); }
+.settings-card #btn-reset { color: var(--accent); border-color: var(--accent); flex: none; touch-action: none; }
+#btn-reset .hold-fill { transition: width .2s; }
+#btn-reset.holding .hold-fill { width: 100%; transition: width 3s linear; }
+@media(max-width: 850px) {
+  #save-warning:not([hidden]) { bottom: calc(60px + env(safe-area-inset-bottom)); }
+  .settings-card .set-textarea, .settings-card .set-input { font-size: 16px; }
+  .settings-card button { min-height: 42px; }
+}
+@media(max-width: 520px), (max-height: 540px) {
+  .modal-card.settings-card { padding: 14px 12px 12px; }
+  .settings-head { padding: 0 4px; }
+  .settings-card .settings-nav { margin: 3px 0 6px; }
+  .settings-card .icon-btn, .settings-card .save-actions button { padding: 5px 8px; font-size: 13px; letter-spacing: 0; }
+  .settings-pane .set-row { gap: 5px; }
+  .settings-pane .set-row > label { font-size: 14px; min-width: 2em; }
+  .settings-card .danger-zone { font-size: 13px; }
+}

@@ -10,10 +10,10 @@
 (function (g) { 'use strict';
   g.LS = g.LS || {};
 
-  const registry = {};      // id -> { title, render(), mount?(viewEl) }
-  const views = {};         // id -> 常驻视图 DOM
+  const registry = Object.create(null); // id -> { title, render(), mount?(viewEl) }
+  const views = Object.create(null);
   let current = null;       // 当前显示的视图 id（null=首页）
-  let switching = false;
+  let finishTransition = null;
 
   function register(id, def) { registry[id] = def; }
 
@@ -22,21 +22,19 @@
     if (views[id]) return views[id];
     const root = document.getElementById('page-root');
     if (!root) return null;
-    const def = registry[id];
     const el = document.createElement('div');
     el.className = 'page-view';
     el.dataset.view = id;
     el.innerHTML =
       '<div class="page-topbar">' +
         '<button class="icon-btn" data-nav="home">返回首页</button>' +
-        '<b class="page-title">' + (def.title || id) + '</b>' +
+        '<b class="page-title"></b>' +
         '<button class="icon-btn" data-nav="back">返回上一页</button></div>' +
-      '<div class="page-body">' + (def.render ? def.render() : '') + '</div>';
+      '<div class="page-body"></div>';
     root.appendChild(el);
     el.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => {
       if (b.dataset.nav === 'home') home(); else back();
     }));
-    if (def.mount) def.mount(el);
     views[id] = el;
     return el;
   }
@@ -45,19 +43,21 @@
   function refresh(id) {
     const id2 = id || current;
     if (!id2 || !views[id2] || !registry[id2]) return;
-    const body = views[id2].querySelector('.page-body');
+    const view = views[id2], def = registry[id2];
+    const body = view.querySelector('.page-body');
     if (!body) return;
-    const keep = body.scrollTop;
-    body.innerHTML = registry[id2].render ? registry[id2].render() : '';
+    const top = view.scrollTop, keep = body.scrollTop;
+    view.querySelector('.page-title').textContent = (typeof def.title === 'function' ? def.title() : def.title) || id2;
+    // 只替换正文，常驻的导航按钮已经在 ensureView 里绑定过。
+    body.innerHTML = def.render ? def.render() : '';
+    if (def.mount) def.mount(view);
+    view.scrollTop = top;
     body.scrollTop = keep;
-    views[id2].querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => {
-      if (b.dataset.nav === 'home') home(); else back();
-    }));
-    if (registry[id2].mount) registry[id2].mount(views[id2]);
   }
 
   /** 显示目标视图并转场（dir: fwd/back） */
   function show(id, dir) {
+    if (finishTransition) finishTransition();
     const root = document.getElementById('page-root');
     if (!root) return;
     const el = ensureView(id);
@@ -66,30 +66,35 @@
     root.classList.add('open');
     el.classList.add('open');
     el.style.display = '';
-    if (!switching && prev && prev !== el) {
-      switching = true;
+    el.inert = false;
+    current = id;
+    // 视图可见后再量地图、取实时库存和路线名，返回时仍保留滚动位置。
+    refresh(id);
+    if (prev && prev !== el) {
+      prev.inert = true;
       prev.classList.add(dir === 'back' ? 'page-out-right' : 'page-out-left');
       el.classList.add(dir === 'back' ? 'page-in-back' : 'page-in-fwd');
-      const done = () => {
+      const done = (e) => {
+        if (e && e.target !== el) return;
+        clearTimeout(timer);
+        el.removeEventListener('animationend', done);
         prev.classList.remove('page-out-left', 'page-out-right', 'open');
         prev.style.display = 'none';
         el.classList.remove('page-in-fwd', 'page-in-back');
-        switching = false;
+        finishTransition = null;
       };
-      let fired = false;
-      const once = () => { if (fired) return; fired = true; done(); };
-      el.addEventListener('animationend', once, { once: true });
-      setTimeout(once, 300); // 动画被 reduced-motion 等截断时的兜底
-    } else if (prev && prev !== el) {
-      prev.classList.remove('open');
-      prev.style.display = 'none';
+      const timer = setTimeout(done, 300);
+      finishTransition = done;
+      el.addEventListener('animationend', done);
     }
-    current = id;
-    if (dir !== 'back' || true) { /* 进入视图回到顶部仅首次创建时；常驻视图保留原滚动 */ }
   }
 
   function hideCurrent() {
-    if (current && views[current]) views[current].style.display = 'none';
+    if (finishTransition) finishTransition();
+    if (current && views[current]) {
+      views[current].style.display = 'none';
+      views[current].classList.remove('open');
+    }
     current = null;
     const root = document.getElementById('page-root');
     if (root) root.classList.remove('open');
@@ -128,17 +133,17 @@
     let dir = 'fwd';
     if (at !== -1 && at === navStack.length - 2) { dir = 'back'; navStack.pop(); }
     else if (at === -1) navStack.push(id);
-    else navStack.splice(at, 1); // 回到栈中更早的页（跳栈）：摘除其后的项
+    else { dir = 'back'; navStack.length = at + 1; }
     show(id, dir);
   }
 
   function pageId() { return current; }
 
-  window.addEventListener('hashchange', onHash);
-  if ((location.hash || '').indexOf('#/') === 0 && location.hash !== '#/home') {
-    const id = location.hash.replace(/^#\//, '');
-    setTimeout(() => { if (registry[id]) { navStack.push(id); show(id, 'fwd'); } }, 0);
+  // boot 异步读数及注册视图完成后，才能可靠恢复刷新前的地址。
+  function start() {
+    window.addEventListener('hashchange', onHash);
+    onHash();
   }
 
-  g.LS.page = { register, go, back, home, refresh, pageId };
+  g.LS.page = { register, start, go, back, home, refresh, pageId };
 })(typeof window !== 'undefined' ? window : globalThis);

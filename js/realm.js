@@ -6,6 +6,10 @@
 
   function BAL() { return g.LS.BAL; }
   function S() { return g.LS.S; }
+  function heirloomValue(key) {
+    const value = Number((S().heirloom || {})[key]);
+    return isFinite(value) ? value : 0;
+  }
 
   function realmInfo(i) {
     i = i === undefined ? S().realm.index : i;
@@ -24,20 +28,31 @@
 
   function nextRealm() { return BAL().realms[S().realm.index + 1] || null; }
 
+  // 动画只接收本次已判定的结果。重复回调、读档或转生都不能再触发一次冲关。
+  const animating = new WeakMap();
+  function afterTribulation(next, settle) {
+    const owner = S(), route = owner.path;
+    const finish = () => {
+      if (animating.get(owner) !== finish) return;
+      animating.delete(owner);
+      if (S() !== owner || owner.path !== route || owner.realm.index + 1 !== next.index) return;
+      settle();
+    };
+    animating.set(owner, finish);
+    return finish;
+  }
+
   function canBreakthrough() {
     const next = nextRealm();
     if (!next || next.need_xp == null) return false;
     const s = S();
+    if (animating.has(s)) return false;
     if (s.bt && s.bt.fail_cooldown_until > Date.now()) return false; // 失败后调息冷却
     return s.resources.xiufu >= next.need_xp;
   }
 
-  /**
-   * 突破执行。opts：{ forceSuccess }（模拟/调试）、{ tactic: 'steady'|'normal'|'bold' }、{ usePill: bool }。
-   * 成功率按目标境界配置；道心影响成功率；策略改变成功率与奖励倍率；服丹护法再+5%（耗 3 丹）；
-   * 失败保留部分修为并可能走火入魔（产量减益 + 修为重挫）；连败 pity_success 次后必成（防挫败）。
-   */
-  function breakthroughRate(next) {
+  /** 普通冲关基础成功率，已包含难度、道心、心魔与传承。策略和一次性加成另计。 */
+  function breakthroughRate(next, difficulty = g.LS.economy?.difficultyCfg?.() || {}) {
     const s = S();
     const bt = BAL().breakthrough || {};
     let rate = (bt.success_rate_by_realm && bt.success_rate_by_realm[next.index] != null)
@@ -48,7 +63,8 @@
     }
     if (rate < 1 && g.LS.path) rate -= g.LS.path.xinmoPenalty(s.xinmo || 0);
     // 难度修正：困难档冲关更凶险，简单档更稳
-    if (rate < 1 && g.LS.economy.difficultyCfg) rate += g.LS.economy.difficultyCfg().fail_rate_add || 0;
+    if (rate < 1) rate += difficulty.fail_rate_add || 0;
+    rate += heirloomValue('bt_add');
     return Math.max(0.1, Math.min(1, rate));
   }
 
@@ -77,9 +93,8 @@
       return 'huanhun';
     }
     if (g.LS.events && g.LS.events.chronicle) g.LS.events.chronicle('event', { title: causeText(cause), choice: '形神俱灭' });
-    if (g.LS.ui && g.LS.ui.toast) g.LS.ui.toast(causeText(cause) + '——形神俱灭，堕入轮回。（本世存档已封存备份，传承点照常结算）');
-    backupForRebirth();
-    doRebirth(true);
+    if (g.LS.ui && g.LS.ui.toast) g.LS.ui.toast(causeText(cause) + '——形神俱灭，堕入轮回。传承点照常结算。');
+    doRebirth(true, { death: true });
     return 'death';
   }
 
@@ -109,105 +124,85 @@
              perStrikeLoss: tb.per_strike_xp_loss != null ? tb.per_strike_xp_loss : 0.3, hasMingdao: relicOf('mingdao') };
   }
 
-  /** 大帝九重雷劫（甲 §3）：连续 9 道天雷独立判定，失败积劫伤（修为-30%/层），2 层形神俱灭
-      opts 必须透传（原缺失 → 第 101 行 ReferenceError，点「出关」直接崩）；opts.pillBonus = 破障丹加成 */
-  function emperorTribulation(next, opts) {
+  /** 大帝单独判定每道天雷，容错及丹药增益沿用本次出关时的面板口径。 */
+  function emperorTribulation(next, odds, rewardMult) {
     const s = S();
-    const bal = BAL();
-    const tb = (bal.breakthrough && bal.breakthrough.tribulation) || {};
-    const odds = emperorOdds((opts && opts.pillBonus) || 0);
     const p = odds.p;
-    if (s.bt && s.bt.breakthrough_bonus) s.bt.breakthrough_bonus = 0; // 已计入 odds.p（破障丹类），用后即清
     const allowLayers = odds.layers;
     const results = [];
-    for (let i = 0; i < (tb.strikes || 9); i++) results.push(Math.random() < p);
+    for (let i = 0; i < odds.strikes; i++) results.push(Math.random() < p);
     const fails = results.filter(x => !x).length;
     const survived = fails <= allowLayers;
-    const replay = Object.assign({}, opts, { skipTribulation: true });
-    const finish = () => {
-      s.resources.xiufu = Math.max(s.resources.xiufu, next.need_xp); // 重入放行
+    const finish = afterTribulation(next, () => {
       if (survived) {
-        doBreakthrough(Object.assign({}, replay, { forceSuccess: true }));
+        settleBreakthrough(next, true, { rewardMult });
       } else {
-        // 劫伤结算：每层 -30% 修为，保命装介入
+        // 帝劫失败最多结算三层劫伤，不附加普通冲关的走火减产。
         const layers = Math.min(fails, 3);
-        for (let i = 0; i < layers; i++) s.resources.xiufu *= (1 - (tb.per_strike_xp_loss || 0.3));
+        for (let i = 0; i < layers; i++) s.resources.xiufu *= 1 - odds.perStrikeLoss;
         const how = resolveDeath('emperor');
         if (how === 'death') return; // 强制转生已发生
-        // 名刀（大帝：容错+1 已计入）/还魂甲（渡劫终止算普通失败）：修为已扣，回到飞升境养伤
+        const cooldown = BAL().breakthrough?.fail_cooldown_s ?? 30;
         s.bt.fail_streak = (s.bt.fail_streak || 0) + 1;
-        s.bt.fail_cooldown_until = Date.now() + ((bal.breakthrough && bal.breakthrough.fail_cooldown_s) || 30) * 1000;
-        if (g.LS.ui && g.LS.ui.showFailOverlay) g.LS.ui.showFailOverlay('帝 劫 未 渡', '九重天雷' + fails + '道落空，' + (how === 'mingdao' ? '名刀碎裂护你一命' : '还魂甲裹魂还阳') + '——修为十不存三，回飞升境重整旗鼓。', true, { xpLeft: Math.floor(s.resources.xiufu), qihuo: true, cooldown: 30 });
+        s.bt.fail_cooldown_until = Date.now() + cooldown * 1000;
+        const text = '天雷落空 ' + fails + ' 道，结算 ' + layers + ' 层劫伤。' +
+          (how === 'mingdao' ? '名刀碎裂护你一命' : '还魂甲裹魂还阳') + '，回飞升境重整旗鼓。';
+        g.LS.ui?.showFailOverlay?.('帝 劫 未 渡', text, false, { xpLeft: Math.floor(s.resources.xiufu), cooldown });
         if (g.LS.save) g.LS.save.save();
       }
-    };
-    if (g.LS.ui && g.LS.ui.playEmperorTribulation) g.LS.ui.playEmperorTribulation(p, results, survived, finish);
+    });
+    if (g.LS.ui && g.LS.ui.playEmperorTribulation) g.LS.ui.playEmperorTribulation(p, results, survived, finish, odds.layers);
     else finish();
     return survived;
   }
 
   function doBreakthrough(opts) {
+    if (!canBreakthrough()) return false;
     const next = nextRealm();
-    if (!next || next.need_xp == null) return false;
     const s = S();
-    if (s.resources.xiufu < next.need_xp) return false;
     const bal = BAL();
     const bt = bal.breakthrough || {};
     const now = Date.now();
-    if (s.bt && s.bt.fail_cooldown_until > now && !(opts && opts.failReplay)) return false;
 
-    // ── 成功率判定：基础 × 道心 + 策略 + 破障丹 + 故人上门 + 心魔侵扰 ──
-    let rate = breakthroughRate(next);
-    let rewardMult = 1;
-    if (opts && opts.tactic && bt.tactics && bt.tactics[opts.tactic]) {
-      rate += bt.tactics[opts.tactic].rate_add;
-      rewardMult = bt.tactics[opts.tactic].reward_mult;
-    }
-    let pillBonus = 0; // 破障丹加成：普通路进 rate，大帝路进帝劫的每道过率
-    // skipTribulation 为真 = 天劫/帝劫动画后的重入（首判已定、丹药首判已扣），别再扣第二次
-    // （原缺这个判断：重入时丹已空 → !key → return false → 突破在最后一步静默失败、丹白吃）
-    if (opts && opts.usePill && !opts.skipTribulation && bt.pill_guard && s.pill_stock) {
-      // 破障丹：低品质先扣
-      const order = ['凡', '灵', '珍', '仙'];
-      let key = null;
-      for (const q of order) { const k = 'pozhang_' + q; if (s.pill_stock[k]) { key = k; break; } }
-      if (!key) return false;
+    // 先查齐所有门槛，再一次性结算护法与已经服下的丹药。缺丹或冷却中不扣任何加成。
+    let pillBonus = 0;
+    if (opts?.usePill) {
+      const order = bal.pills?.quality?.keys || ['劣', '凡', '灵', '珍', '仙'];
+      const key = order.map(q => 'pozhang_' + q).find(k => s.pill_stock?.[k] >= 1);
+      if (!key || !bt.pill_guard) return false;
       s.pill_stock[key] -= 1;
       if (s.pill_stock[key] <= 0) delete s.pill_stock[key];
-      rate += bt.pill_guard.rate_add;
       pillBonus = bt.pill_guard.rate_add || 0;
     }
-    // 大帝走九重雷劫：本函数的 rate 全程不参与，故此处不清零，留给 emperorTribulation 计入每道过率
-    const goingEmperor = next.index >= 10 && !(opts && opts.skipTribulation) && !(opts && opts.failReplay);
-    if (s.bt && s.bt.breakthrough_bonus) {
-      rate += s.bt.breakthrough_bonus; // 破障丹等来源的额外成功率
-      if (!goingEmperor) s.bt.breakthrough_bonus = 0;
-    }
-    let guaranteed = !!(s.bt && s.bt.guaranteed);
-    if (guaranteed) s.bt.guaranteed = false; // 渡厄丹：下次冲关必成，用后即清
-    // 难度修正：困难档冲关更凶险，简单档更稳
-    const dfc = g.LS.economy.difficultyCfg ? g.LS.economy.difficultyCfg() : { fail_rate_add: 0, qihuo_add: 0 };
-    if (!guaranteed && dfc.fail_rate_add) rate += dfc.fail_rate_add;
-    // 故人上门效果：恩人护法+、仇人搅局−（一次性，用后即清）
-    if (s.bt && s.bt.visitor_effect && bt.visitors) {
-      if (s.bt.visitor_effect === 'boost') rate += bt.visitors.boost_rate_add || 0.10;
-      else if (s.bt.visitor_effect === 'disturb') rate += bt.visitors.disturb_rate_add || -0.10;
+    s.bt = s.bt || {};
+    const tactic = bt.tactics?.[opts?.tactic || 'normal'];
+    const rewardMult = tactic?.reward_mult ?? 1;
+    const odds = next.index >= 10 && !opts?.skipTribulation ? emperorOdds(pillBonus) : null;
+    const dfc = g.LS.economy?.difficultyCfg?.() || {};
+    let rate = breakthroughRate(next, dfc) + (tactic?.rate_add || 0) + pillBonus + (s.bt.breakthrough_bonus || 0);
+    // 旧档或换道可能带着普通必成进入帝劫。帝劫不适用也不扣除这次保底。
+    const guaranteed = !odds && !!s.bt.guaranteed;
+    s.bt.breakthrough_bonus = 0;
+    if (guaranteed) s.bt.guaranteed = false;
+    // 故人护法或搅局只影响下一次普通突破，不改变帝劫的逐道过率。
+    if (!odds && s.bt.visitor_effect) {
+      rate += bal.visitors?.[s.bt.visitor_effect + '_rate_add'] || 0;
       s.bt.visitor_effect = '';
     }
-    // 心魔侵扰：元婴起冲关有一线可能被心魔缠上（渡厄丹可免），压一成成功率（天劫重入沿用首判）
+    // 元婴起，普通冲关可能被心魔侵扰。帝劫的心魔惩罚已在 emperorOdds 中计算。
     let xinmoHit = false;
     const xmCfg = bal.xinmo || {};
     const effectiveXinmo = (s.xinmo || 0) * (1 - (g.LS.path ? g.LS.path.xinmoSuppress() : 0));
     const xinmoChance = (xmCfg.intrusion_base || 0.05)
       + (xmCfg.intrusion_xinmo_add || 0.10) * Math.min(1, effectiveXinmo / (xmCfg.intrusion_cap_xinmo || 60))
       + (dfc.qihuo_add || 0);
-    if (next.index >= 3 && !guaranteed && !(opts && opts.failReplay) && !(opts && opts.skipTribulation) && Math.random() < Math.max(0.05, xinmoChance)) {
+    if (!odds && next.index >= 3 && !guaranteed && !opts?.skipTribulation && Math.random() < Math.max(0.05, xinmoChance)) {
       xinmoHit = true;
       rate -= xmCfg.intrusion_rate_penalty || 0.15;
       if (g.LS.ui && g.LS.ui.toast) g.LS.ui.toast('冲关在即，一缕心魔悄然缠上识海——这一关，格外凶险。');
     }
     rate = Math.max(0.05, Math.min(1, rate));
-    if (!guaranteed && (s.xinmo || 0) >= 85 && !(opts && opts.failReplay) && !(opts && opts.skipTribulation)
+    if (!guaranteed && (s.xinmo || 0) >= 85 && !opts?.skipTribulation
         && Math.random() < (xmCfg.rage_chance || 0.15)) {
       s.resources.xiufu *= 1 - (xmCfg.rage_xiufu_loss_pct || 0.5);
       s.bt.fail_cooldown_until = now + (bt.fail_cooldown_s || 30) * 1000;
@@ -215,28 +210,21 @@
       if (g.LS.save && g.LS.save.save) g.LS.save.save();
       return false;
     }
-    const pity = bt.pity_success || 3;
-    const streak = (s.bt && s.bt.fail_streak) || 0;
-    // failReplay：天劫动画重入，沿用首判结果（必败）
-    const success = (opts && opts.failReplay) ? false
-      : ((opts && opts.forceSuccess) || guaranteed || streak >= pity - 1 || Math.random() < rate);
+    if (odds) return emperorTribulation(next, odds, rewardMult);
+    const streak = s.bt.fail_streak || 0;
+    const success = !!opts?.forceSuccess || guaranteed || streak >= (bt.pity_success || 3) - 1 || Math.random() < rate;
+    const attempt = { rewardMult, streak, xinmoHit, dfc, skipDeath: opts?.skipDeath };
+    const settle = () => settleBreakthrough(next, success, attempt);
 
-    // 大帝境：九重雷劫专项，不走普通成败判定
-    if (goingEmperor) {
-      return emperorTribulation(next, Object.assign({}, opts, { pillBonus: pillBonus }));
-    }
-
-    // 升境界天劫：金丹起每次冲关都被雷劈（与失败率体系同起点），练气/筑基保持温和水墨
-    if (next.index >= 2 && g.LS.ui && g.LS.ui.playTribulation && !(opts && opts.skipTribulation)) {
-      const replay = Object.assign({}, opts, { skipTribulation: true });
-      if (!success) s.bt.fail_cooldown_until = now + (bt.fail_cooldown_s || 30) * 1000; // 动画期间拦重复点击
-      g.LS.ui.playTribulation(success, () => {
-        s.resources.xiufu = Math.max(s.resources.xiufu, next.need_xp); // 重入放行门槛
-        doBreakthrough(Object.assign({}, replay, success ? { forceSuccess: true } : { failReplay: true }));
-      });
+    if (next.index >= 2 && g.LS.ui?.playTribulation && !opts?.skipTribulation) {
+      g.LS.ui.playTribulation(success, afterTribulation(next, settle));
       return success;
     }
+    return settle();
+  }
 
+  function settleBreakthrough(next, success, { rewardMult, streak, xinmoHit, dfc, skipDeath }) {
+    const s = S(), bal = BAL(), bt = bal.breakthrough || {}, now = Date.now();
     if (!success) {
       // ── 失败分支（数值代价显式呈现给玩家） ──
       s.resources.xiufu = Math.max(0, s.resources.xiufu * (bt.fail_keep_xp_ratio != null ? bt.fail_keep_xp_ratio : 0.5));
@@ -267,21 +255,19 @@
       }
       const title = isQihuo ? (texts.qihuo_title || '走火入魔') : (texts.fail_title || '突破未成');
       const text = isQihuo ? (texts.qihuo_text || '') : (texts.fail_text || '');
-      // ── 走火 death roll（甲 §8）：只挂走火、金丹起、大帝除外；本关只判一次（failReplay 重入沿用） ──
-      if (isQihuo && next.index >= 2 && next.index < 10 && !s.bt.death_rolled && !(opts && opts.skipDeath)) {
-        s.bt.death_rolled = true;
+      // 难度配置是成功率修正，作用于走火后的死亡风险时方向相反。
+      if (isQihuo && next.index >= 2 && next.index < 10 && !skipDeath) {
         const dc = bt.death || {};
         let dr = (dc.base != null ? dc.base : 0.05) + next.index * (dc.per_realm != null ? dc.per_realm : 0.02);
         const xm = xinmoOf();
         dr *= (dc.xinmo_mult || [1, 2, 3])[xm >= 85 ? 2 : (xm >= 60 ? 1 : 0)];
-        if (dfc.fail_rate_add) dr += dfc.fail_rate_add; // 简单难度 -5% 修正（负值压低），下限 0
+        dr -= dfc.fail_rate_add || 0;
         if (Math.random() < Math.max(0, dr)) {
           const how = resolveDeath('tribulation');
           if (how === 'death') return false; // 形神俱灭：强制转生已发生
           if (g.LS.ui && g.LS.ui.toast) g.LS.ui.toast('在生死一线走了回来——但伤势已定，修为十不存一。');
         }
       }
-      s.bt.death_rolled = false;
       const details = {
         xpLeft: Math.floor(s.resources.xiufu),
         qihuo: isQihuo,
@@ -302,7 +288,8 @@
     }
 
     // ── 成功分支 ──
-    s.resources.xiufu = 0; // 突破消耗全部当前修为，清零重攒（cost_mode 仅作存档兼容记录）
+    // 只消耗本次突破门槛；提前积攒出的溢出修为带入下一境界。
+    s.resources.xiufu = Math.max(0, s.resources.xiufu - next.need_xp);
     s.realm.index = next.index;
     const weapon = ((bal.cultivation || {}).weapons || []).find(item => item.id === s.equip.weapon);
     if (weapon && weapon.path === 'xie' && weapon.mo_cost && weapon.mo_cost.xinmo_per_breakthrough) {
@@ -322,6 +309,7 @@
     // 所以先轮询等它关掉，再弹向导（别让两张大图叠一起）。
     if (g.LS.ui && g.LS.ui.showRealmUnlockGuide) {
       const waitOverlay = () => {
+        if (S() !== s || s.realm.index !== next.index || s.path === 'xie') return;
         if (document.getElementById('breakthrough-overlay')) { setTimeout(waitOverlay, 400); return; }
         g.LS.ui.showRealmUnlockGuide(next.index);
       };
@@ -345,17 +333,21 @@
   }
 
   function unlockedBuildingIds() {
+    if (S().path === 'xie' && g.LS.path && g.LS.path.moIndex) return BAL().mo_buildings.filter(b => (b.unlock_mo_realm || 0) <= g.LS.path.moIndex()).map(b => b.id);
     return BAL().buildings.filter(b => b.unlock_realm <= S().realm.index).map(b => b.id);
   }
 
   function unlockedEventPools() {
-    return BAL().pools.filter(p => p.unlock_realm <= S().realm.index).map(p => p.id);
+    const index = S().path === 'xie' && g.LS.path && g.LS.path.moIndex ? g.LS.path.moIndex() : S().realm.index;
+    return BAL().pools.filter(p => p.unlock_realm <= index).map(p => p.id);
   }
 
   /* ── 转生 ── */
 
   function canRebirth() {
-    return S().realm.index >= BAL().prestige.unlock_realm_index;
+    const s = S();
+    if (s.path === 'xie') return ((s.mo_realm || {}).index || 0) >= ((BAL().mo_realms || []).length - 1); // 魔道：晋至天魔方可轮回
+    return s.realm.index >= (BAL().prestige.unlock_realm_index || 4); // 正道：修至化神方可轮回
   }
 
   /** 传承点 = floor( 10 × n × (n+1) ÷ 2 × 0.8^次数 )，n=本次最高境界段数；渡劫被动 ×1.2 */
@@ -365,30 +357,36 @@
     const n = (s.prestige.lifetime_best_realm || 0) + 1;
     const dim = Math.max(f.dimin_floor || 0.5, Math.pow(f.dimin, s.prestige.count || 0));
     let pts = Math.floor(f.base * n * (n + 1) / 2 * dim);
+    const legacyPoints = heirloomValue('points_mult');
+    if (legacyPoints > 0) pts = Math.floor(pts * legacyPoints);
     if (s.prestige.lifetime_best_realm >= 8) pts = Math.floor(pts * (f.dujie_mult || 1.2)); // 渡劫被动
     if (s.prestige.lifetime_best_realm >= 10) pts = Math.floor(pts * (f.dadi_mult || 1.3)); // 大帝被动（与渡劫叠乘）
     return pts;
   }
 
-  function backupForRebirth() {
-    try {
-      const raw = localStorage.getItem('lingshan_save_v1') || JSON.stringify(S());
-      localStorage.setItem('lingshan_save_backup', raw);
-      // 站内提示代替强制下载：备份在备份键与「设置→导出」中均可取回
-      if (g.LS.ui && g.LS.ui.toast) g.LS.ui.toast('本世存档已封存备份（设置页可导出留档）。');
-    } catch (e) { console.warn('[灵山掌门] 转生备份失败（不影响转生）：', e.message); }
+  function backupForRebirth(death) {
+    // 取转生前的即时进度。不要把上一次自动存档或损坏的主档写进备份。
+    let saved = false;
+    try { saved = !!g.LS.save?.backupRaw?.(JSON.stringify(S())).ok; }
+    catch (e) { /* 无法序列化时也保留本世 */ }
+    if (g.LS.ui && g.LS.ui.toast) {
+      const failed = death ? '本世未能备份，仍按原规则转生。' : '备份失败，本世进度已保留。请先导出存档并检查存储空间。';
+      g.LS.ui.toast(saved ? '本世存档已封存备份（设置页可导出留档）。' : failed);
+    }
+    return saved;
   }
 
-  function doRebirth(force) {
+  function doRebirth(force, opts) {
     const bal = BAL();
     if (!force && !canRebirth()) return false;
     let gain = rebirthGain();
     const s = S();
     const wasXie = s.path === 'xie';
     if (wasXie) gain = Math.floor(gain * (1 + ((bal.path.xie.rebirth_gain_per_entry || 0) * (s.xie_steles || 0))));
-    if (typeof localStorage !== 'undefined' && typeof document !== 'undefined') backupForRebirth();
+    // force 还用于代际传承，只能绕过境界门槛。唯有真正死亡才必须继续结算。
+    const death = opts && opts.death === true;
+    if (typeof document !== 'undefined' && !backupForRebirth(death) && !death) return false;
 
-    // 三世缘：本世结过缘的故人（未回收 tag）结转到跨世账本，来世以转世之身重逢
     if (!s.karma_legacy) s.karma_legacy = {};
     Object.keys(s.tags || {}).forEach(k => {
       const t = s.tags[k];
@@ -399,10 +397,10 @@
         s.karma_legacy[k] = leg;
       }
     });
-    // 山志刻碑：本世大事凝成碑文（跨转生保留）
     if (g.LS.events) g.LS.events.carveStele();
     g.LS.events && g.LS.events.chronicle && g.LS.events.chronicle('rebirth', {});
-    // 前尘心障（丹瘾种因）转生结转；但若此世以身证道（渡劫以上且道心至善），来世得解
+
+    const fresh = g.LS.state.NEW_STATE();
     if (Array.isArray(s.persistent_curses) && s.persistent_curses.length) {
       const redeemed = s.prestige.lifetime_best_realm >= 8 && s.dao_heart >= 50;
       if (redeemed) {
@@ -410,21 +408,19 @@
         if (idx !== -1) s.persistent_curses.splice(idx, 1);
         if (g.LS.ui && g.LS.ui.toast) g.LS.ui.toast('前尘心障，随这一世的证道烟消云散。');
       } else {
-        fresh.persistent_curses = s.persistent_curses.slice(); // 记忆与技能跟着你，转生也带过去
+        fresh.persistent_curses = s.persistent_curses.slice();
         if (g.LS.ui && g.LS.ui.toast) g.LS.ui.toast('心障随记忆一同转世——来世需以身证道方解。');
       }
     }
 
-    // 重置范围：资源/建筑/境界/Buff 清零；保留：传承点、已兑换、tags 与图鉴（前世记忆）、道心
     const keepPrestige = s.prestige;
     const keepTags = s.tags;
     const keepDao = s.dao_heart;
     const keepStats = s.stats;
     const keepSettings = s.settings;
-    const fresh = g.LS.state.NEW_STATE();
     fresh.created_at = s.created_at;
-    fresh.v = s.v;
     fresh.realm.index = 0;
+    fresh.path = 'zheng';
     fresh.prestige = keepPrestige;
     fresh.prestige.count += 1;
     fresh.prestige.prestige_count = fresh.prestige.count;
@@ -433,18 +429,53 @@
     fresh.tags = keepTags;
     fresh.dao_heart = keepDao;
     fresh.settings = keepSettings;
-    fresh.seen_update = s.seen_update || '';   // 更新公告已读跨转生保留，否则每次转生都再弹一遍
-    fresh.collection = s.collection || {};   // 图鉴跨转生保留
+    fresh.seen_update = s.seen_update || '';
+    fresh.collection = s.collection || {};
     fresh.chain_seen = s.chain_seen || {};
     fresh.steles = s.steles || [];
     fresh.chronicle_lines = s.chronicle_lines || [];
+    fresh.karma_legacy = s.karma_legacy || {};
     fresh.xie_steles = s.xie_steles || 0;
+    fresh.lineage = Array.isArray(s.lineage) ? s.lineage.slice(-50) : [];
+    fresh.inheritance = null;
+    fresh.heirloom = null;
+    fresh.successor_id = null;
     fresh.prestige.lifetime_best_realm = 0;
     fresh.prestige.first_event_after_rebirth = fresh.prestige.bought.indexOf('qianshijiyuan') !== -1;
     fresh.prestige.points += gain;
     fresh.prestige.total_points += gain;
-    fresh.rebirth_at = Date.now(); // 本世修行计时起点
-    // 初始资本（多级：lv1 500气+100石 / lv2 2500气+800石 / lv3 1万气+3000石）
+    fresh.rebirth_at = Date.now();
+
+    const succession = opts && opts.inheritance;
+    if (succession && g.LS.disciples && g.LS.disciples.makeSuccessor) {
+      const source = succession.source || g.LS.disciples.active()[0];
+      const heir = g.LS.disciples.makeSuccessor(source, succession, (s.generation || 0) + 1);
+      if (heir) {
+        fresh.generation = (s.generation || 0) + 1;
+        fresh.heirloom = Object.assign({}, succession.heirloom || {});
+        fresh.inheritance = {
+          generation: fresh.generation,
+          path: s.path,
+          source_id: source && source.id || null,
+          heir_name: heir.name,
+          trait: succession.trait || null,
+          skill: succession.skill || null,
+          ending: succession.ending || null
+        };
+        fresh.successor_id = heir.id;
+        fresh.disciples = [heir];
+        fresh.lineage.push({
+          generation: fresh.generation,
+          path: s.path,
+          heir: heir.name,
+          trait: succession.trait || null,
+          skill: succession.skill || null,
+          ending: succession.ending || null,
+          dao_heart: Math.round(s.dao_heart || 0)
+        });
+      }
+    }
+
     const capLv = fresh.prestige.bought.filter(x => x === 'chushiziben').length;
     if (capLv > 0) {
       const capTable = [[500, 100], [2500, 800], [10000, 3000]];
@@ -452,7 +483,10 @@
       fresh.resources.lingqi += qi0;
       fresh.resources.lingshi += ls0;
     }
+    if (fresh.heirloom && Number(fresh.heirloom.qi_mult) > 0) fresh.resources.lingqi *= fresh.heirloom.qi_mult;
+    fresh.spirit_root = g.LS.state.rollSpiritRoot ? g.LS.state.rollSpiritRoot(succession && succession.heirloom && succession.heirloom.root_luck || 0) : fresh.spirit_root;
     g.LS.S = fresh;
+    if (fresh.disciples.length && g.LS.disciples && g.LS.disciples.syncLegacy) g.LS.disciples.syncLegacy();
     if (g.LS.ui && g.LS.ui.pushLog) g.LS.ui.pushLog({ title: '转世', choice: bal.texts.rebirth_after_log, gainText: '传承点 +' + gain });
     if (g.LS.ui && g.LS.ui.renderAll) g.LS.ui.renderAll();
     if (g.LS.save && g.LS.save.save) g.LS.save.save();

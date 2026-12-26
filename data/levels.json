@@ -528,5 +528,316 @@
       "hpMult": 2.0,
       "drop": { "stele": 1 }
     }
-  ]
+  ],
+  "xie": {
+    "note": "魔道血煞魔塔：与正道同构（10章×5关），帝路共用。章节保留 realm 结构供同构校验，解锁以 unlock_mo_realm 按九阶魔境推进；野怪名池、章节名、教学提示、Boss 卡组均为魔道专属；普通关进度 key 带 x 前缀与正道分存，imperial_* 帝路进度共用。",
+    "mob_prefixes": [
+      "血饲傀儡",
+      "噬魂鬼卒",
+      "炼血蝠群",
+      "堕化尸煞",
+      "地狱犬",
+      "夺舍老魅",
+      "血煞幽姬",
+      "裂魂魔修",
+      "蚀骨阴煞",
+      "万魂幡灵",
+      "堕胎鬼婴",
+      "血河鳜",
+      "噬灵魔蛛",
+      "万魔残魂",
+      "噬魂巨蟒",
+      "堕化剑奴",
+      "摄魂天官",
+      "白骨魔将",
+      "蚀月妖姬",
+      "焚血火鸦",
+      "寒渊蛟王",
+      "黄泉引魂使",
+      "化骨夜叉",
+      "噬阵魔虫"
+    ],
+    "chapters": [
+      {
+        "realm": 0,
+        "name": "第1章·血池初凝",
+        "unlock_realm": 0,
+        "unlock_mo_realm": 0,
+        "sweep": { "lingshi_seconds": 90, "per_hour": 5 },
+        "levels": [
+          {
+            "idx": 1,
+            "kind": "mob",
+            "hpMult": 1.0,
+            "mob_pool_hint": "血饲傀儡",
+            "teach": "魔道手册·一：意图与正道同看——他要吞你的血，还是先抽干自己的煞。",
+            "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 }
+          },
+          {
+            "idx": 2,
+            "kind": "mob",
+            "hpMult": 1.15,
+            "mob_pool_hint": "炼血蝠群",
+            "teach": "魔道手册·二：血煞护体只保当回合——攒一记血祭大招，等煞散了再下口。",
+            "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 }
+          },
+          {
+            "idx": 3,
+            "kind": "mob",
+            "hpMult": 1.3,
+            "mob_pool_hint": "血罗刹",
+            "teach": "魔道手册·三：五行相克×1.25——邪术亦分五行，血火亦不相融。",
+            "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 }
+          },
+          {
+            "idx": 4,
+            "kind": "mob",
+            "hpMult": 1.45,
+            "mob_pool_hint": "噬魂鬼卒",
+            "teach": "魔道手册·四：敌方大招收煞后有气机空窗——趁虚咬住。",
+            "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 }
+          },
+          {
+            "idx": 5,
+            "kind": "boss",
+            "hpMult": 1.6,
+            "mob_pool_hint": null,
+            "teach": "魔道手册·五：关底魔将气血更厚——先稳两回合看清套路，再全力反噬。",
+            "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 }
+          }
+        ]
+      },
+      {
+        "realm": 1,
+        "name": "第2章·血煞初成",
+        "unlock_realm": 1,
+        "unlock_mo_realm": 1,
+        "sweep": { "lingshi_seconds": 90, "per_hour": 5 },
+        "levels": [
+          {
+            "idx": 1,
+            "kind": "mob",
+            "hpMult": 1.0,
+            "mob_pool_hint": "裂魂魔修",
+            "teach": "魔道手册·六：魔道行动点至 2——2 费血祭招从此驭得起。",
+            "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 }
+          },
+          {
+            "idx": 2,
+            "kind": "mob",
+            "hpMult": 1.15,
+            "mob_pool_hint": "夺舍老魅",
+            "teach": "魔道手册·七：血煞招动辄自损气血，别把底子耗空。",
+            "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 }
+          },
+          {
+            "idx": 3,
+            "kind": "mob",
+            "hpMult": 1.3,
+            "mob_pool_hint": "堕化尸煞",
+            "teach": "魔道手册·八：攻守兼备——血祭回血与血煞护体缺一不可。",
+            "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 }
+          },
+          {
+            "idx": 4,
+            "kind": "mob",
+            "hpMult": 1.45,
+            "mob_pool_hint": "万魂幡灵",
+            "teach": "魔道手册·九：招式渐重，先用低费撕开口子。",
+            "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 }
+          },
+          {
+            "idx": 5,
+            "kind": "boss",
+            "hpMult": 1.6,
+            "mob_pool_hint": null,
+            "teach": "魔道手册·十：魔将煞招有 CD，看准空当连打。",
+            "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 }
+          }
+        ]
+      },
+      {
+        "realm": 2,
+        "name": "第3章·噬魂夺魄",
+        "unlock_realm": 2,
+        "unlock_mo_realm": 2,
+        "sweep": { "lingshi_seconds": 90, "per_hour": 5 },
+        "levels": [
+          {
+            "idx": 1,
+            "kind": "mob",
+            "hpMult": 1.0,
+            "mob_pool_hint": "噬魂巨蟒",
+            "teach": "魔道手册·十一：魔境再进一层，行动点上限跟着涨。",
+            "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 }
+          },
+          {
+            "idx": 2,
+            "kind": "mob",
+            "hpMult": 1.15,
+            "mob_pool_hint": "噬灵魔蛛",
+            "teach": "魔道手册·十二：机制盾——先破盾，再谈伤害。",
+            "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 }
+          },
+          {
+            "idx": 3,
+            "kind": "mob",
+            "hpMult": 1.3,
+            "mob_pool_hint": "堕胎鬼婴",
+            "teach": "魔道手册·十三：机制盾应对：血祭双线，耗煞换盾破。",
+            "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 }
+          },
+          {
+            "idx": 4,
+            "kind": "mob",
+            "hpMult": 1.45,
+            "mob_pool_hint": "蚀骨阴煞",
+            "teach": "魔道手册·十四：五行复习——魔道招式亦分五行。",
+            "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 }
+          },
+          {
+            "idx": 5,
+            "kind": "boss",
+            "hpMult": 1.6,
+            "mob_pool_hint": null,
+            "teach": "魔道手册·十五：金丹级魔将登场。",
+            "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 }
+          }
+        ]
+      },
+      {
+        "realm": 3,
+        "name": "第4章·魔胎孕育",
+        "unlock_realm": 3,
+        "unlock_mo_realm": 3,
+        "sweep": { "lingshi_seconds": 90, "per_hour": 5 },
+        "levels": [
+          {
+            "idx": 1,
+            "kind": "mob",
+            "hpMult": 1.0,
+            "mob_pool_hint": "万魔残魂",
+            "teach": "魔道手册·十六：行动点消耗，高费大招一回合吞尽。",
+            "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 }
+          },
+          {
+            "idx": 2,
+            "kind": "mob",
+            "hpMult": 1.15,
+            "mob_pool_hint": "堕化剑奴",
+            "teach": "魔道手册·十七：高费血祭大招 CD 更长，掐着 CD 打。",
+            "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 }
+          },
+          {
+            "idx": 3,
+            "kind": "mob",
+            "hpMult": 1.3,
+            "mob_pool_hint": "化骨夜叉",
+            "teach": "魔道手册·十八：回煞牌补气，别断链。",
+            "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 }
+          },
+          {
+            "idx": 4,
+            "kind": "mob",
+            "hpMult": 1.45,
+            "mob_pool_hint": "摄魂天官",
+            "teach": "魔道手册·十九：血祭大招的代价就是血。",
+            "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 }
+          },
+          {
+            "idx": 5,
+            "kind": "boss",
+            "hpMult": 1.6,
+            "mob_pool_hint": null,
+            "teach": "魔道手册·二十：元婴级魔将登场。",
+            "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 }
+          }
+        ]
+      },
+      {
+        "realm": 4,
+        "name": "第5章·化魔蜕变",
+        "unlock_realm": 4,
+        "unlock_mo_realm": 4,
+        "sweep": { "lingshi_seconds": 90, "per_hour": 5 },
+        "levels": [
+          { "idx": 1, "kind": "mob", "hpMult": 1.0, "mob_pool_hint": "血饲傀儡", "teach": null, "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 } },
+          { "idx": 2, "kind": "mob", "hpMult": 1.15, "mob_pool_hint": "地狱犬", "teach": null, "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 } },
+          { "idx": 3, "kind": "mob", "hpMult": 1.3, "mob_pool_hint": "炼血蝠群", "teach": null, "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 } },
+          { "idx": 4, "kind": "mob", "hpMult": 1.45, "mob_pool_hint": "血河鳜", "teach": null, "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 } },
+          { "idx": 5, "kind": "boss", "hpMult": 1.6, "mob_pool_hint": null, "teach": null, "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 } }
+        ]
+      },
+      {
+        "realm": 5,
+         "name": "第6章·血魔初成",
+         "unlock_realm": 5,
+         "unlock_mo_realm": 5,
+        "sweep": { "lingshi_seconds": 90, "per_hour": 5 },
+        "levels": [
+          { "idx": 1, "kind": "mob", "hpMult": 1.0, "mob_pool_hint": "血罗刹", "teach": null, "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 } },
+          { "idx": 2, "kind": "mob", "hpMult": 1.15, "mob_pool_hint": "万魂幡灵", "teach": null, "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 } },
+          { "idx": 3, "kind": "mob", "hpMult": 1.3, "mob_pool_hint": "白骨魔将", "teach": null, "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 } },
+          { "idx": 4, "kind": "mob", "hpMult": 1.45, "mob_pool_hint": "蚀月妖姬", "teach": null, "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 } },
+          { "idx": 5, "kind": "boss", "hpMult": 1.6, "mob_pool_hint": null, "teach": null, "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 } }
+        ]
+      },
+      {
+        "realm": 6,
+         "name": "第7章·魔骨镇魂",
+         "unlock_realm": 6,
+         "unlock_mo_realm": 6,
+        "sweep": { "lingshi_seconds": 90, "per_hour": 5 },
+        "levels": [
+          { "idx": 1, "kind": "mob", "hpMult": 1.0, "mob_pool_hint": "焚血火鸦", "teach": null, "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 } },
+          { "idx": 2, "kind": "mob", "hpMult": 1.15, "mob_pool_hint": "寒渊蛟王", "teach": null, "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 } },
+          { "idx": 3, "kind": "mob", "hpMult": 1.3, "mob_pool_hint": "黄泉引魂使", "teach": null, "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 } },
+          { "idx": 4, "kind": "mob", "hpMult": 1.45, "mob_pool_hint": "噬阵魔虫", "teach": null, "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 } },
+          { "idx": 5, "kind": "boss", "hpMult": 1.6, "mob_pool_hint": null, "teach": null, "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 } }
+        ]
+      },
+      {
+        "realm": 7,
+         "name": "第8章·劫胎临世",
+         "unlock_realm": 7,
+         "unlock_mo_realm": 7,
+        "sweep": { "lingshi_seconds": 90, "per_hour": 5 },
+        "levels": [
+          { "idx": 1, "kind": "mob", "hpMult": 1.0, "mob_pool_hint": "堕胎鬼婴", "teach": null, "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 } },
+          { "idx": 2, "kind": "mob", "hpMult": 1.15, "mob_pool_hint": "夺舍老魅", "teach": null, "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 } },
+          { "idx": 3, "kind": "mob", "hpMult": 1.3, "mob_pool_hint": "摄魂天官", "teach": null, "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 } },
+          { "idx": 4, "kind": "mob", "hpMult": 1.45, "mob_pool_hint": "万魔残魂", "teach": null, "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 } },
+          { "idx": 5, "kind": "boss", "hpMult": 1.6, "mob_pool_hint": null, "teach": null, "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 } }
+        ]
+      },
+      {
+        "realm": 8,
+         "name": "第9章·魔君临世",
+         "unlock_realm": 8,
+         "unlock_mo_realm": 8,
+        "sweep": { "lingshi_seconds": 90, "per_hour": 5 },
+        "levels": [
+          { "idx": 1, "kind": "mob", "hpMult": 1.0, "mob_pool_hint": "白骨魔将", "teach": null, "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 } },
+          { "idx": 2, "kind": "mob", "hpMult": 1.15, "mob_pool_hint": "化骨夜叉", "teach": null, "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 } },
+          { "idx": 3, "kind": "mob", "hpMult": 1.3, "mob_pool_hint": "噬魂巨蟒", "teach": null, "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 } },
+          { "idx": 4, "kind": "mob", "hpMult": 1.45, "mob_pool_hint": "地狱犬", "teach": null, "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 } },
+          { "idx": 5, "kind": "boss", "hpMult": 1.6, "mob_pool_hint": null, "teach": null, "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 } }
+        ]
+      },
+      {
+        "realm": 9,
+         "name": "第10章·天魔临渊",
+         "unlock_realm": 9,
+         "unlock_mo_realm": 8,
+        "sweep": { "lingshi_seconds": 90, "per_hour": 5 },
+        "levels": [
+          { "idx": 1, "kind": "mob", "hpMult": 1.0, "mob_pool_hint": "血饲傀儡", "teach": null, "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 } },
+          { "idx": 2, "kind": "mob", "hpMult": 1.15, "mob_pool_hint": "裂魂魔修", "teach": null, "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 } },
+          { "idx": 3, "kind": "mob", "hpMult": 1.3, "mob_pool_hint": "噬灵魔蛛", "teach": null, "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 } },
+          { "idx": 4, "kind": "mob", "hpMult": 1.45, "mob_pool_hint": "寒渊蛟王", "teach": null, "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 } },
+          { "idx": 5, "kind": "boss", "hpMult": 1.6, "mob_pool_hint": null, "teach": null, "drop": { "lingshi_seconds": 600, "gear_chance": 0.3, "pill_chance": 0.5 } }
+        ]
+      }
+    ]
+  }
 }

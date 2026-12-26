@@ -2,7 +2,9 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f0e6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f5f0e6'/%3E%3Cpath fill='%239d392c' d='M9 25l5-10 3 5 3-8 3 13z'/%3E%3C/svg%3E">
 <title>灵山掌门</title>
 <script>
   // 防昼夜闪烁：渲染前先按现实时间挂夜色类（FOUC 修正）
@@ -10,11 +12,15 @@
     try {
       var h = new Date().getHours();
       if (h >= 20 || h < 5) document.documentElement.className += ' night';
+      var mtc = document.querySelector('meta[name="theme-color"]');
+      if (mtc) mtc.setAttribute('content', h >= 20 || h < 5 ? '#343b47' : '#f5f0e6');
     } catch (e) {}
   })();
 </script>
 <link rel="stylesheet" href="css/main.css">
 <link rel="stylesheet" href="css/ms-upgrade.css">
+<link rel="stylesheet" href="css/settings.css">
+<link rel="stylesheet" href="css/cultivation.css">
 </head>
 <body>
 <div id="ms-scene" aria-hidden="true">
@@ -89,8 +95,9 @@
   <header id="topbar" class="panel">
     <div id="res-bar">
       <div class="res-row tip-below" data-res="lingqi" data-tip="灵气：一口吐纳，精气入体。起楼置馆、买丹换剑，都从这口上出。"><span class="res-name">灵气</span><span class="res-val">0</span><small class="res-rate"></small></div>
-      <div class="res-row tip-below" data-res="xiufu" data-tip="修为：日积月累的道行。攒满点中央「突破」叩门，成也罢败也罢，回头重攒。"><span class="res-name">修为</span><span class="res-val">0</span><small class="res-rate"></small></div>
+      <div class="res-row tip-below" data-res="xiufu" data-tip="修为：攒满后可冲关，成功时只扣所需修为。魔道还需血煞。"><span class="res-name">修为</span><span class="res-val">0</span><small class="res-rate"></small></div>
       <div class="res-row tip-below" data-res="lingshi" data-tip="灵石：山外通行的灵钱。坊市、法器、试炼塔，处处要它。"><span class="res-name">灵石</span><span class="res-val">0</span><small class="res-rate"></small></div>
+      <div class="res-row tip-below hidden" data-res="xuesha" data-tip="血煞：魔道修炼与血祭所需的煞力。"><span class="res-name">血煞</span><span class="res-val">0</span><small class="res-rate"></small></div>
       <div class="res-row tip-below" data-res="daoxin" data-tip="道心：掌门行止留下的善恶刻度，影响部分事件与突破。"><span class="res-name">道心</span><span class="res-val">0</span><small class="res-rate"></small></div>
       <div class="res-row tip-below" data-res="danyao" data-tip="丹药：丹炉炼出的丸药，分劣、凡、灵、珍、仙五品。服多则丹毒缠身。"><span class="res-name">丹药</span><span class="res-val">0</span><small class="res-rate"></small><button id="btn-pill" class="tip-below" data-tip="选丹：挑一颗吃（品质自选）">选丹</button><button id="btn-pillhouse" class="tip-below" data-tip="丹房：查看库存与丹毒">丹房</button></div>
       <div class="res-row tip-below" data-res="toxic" data-tip="丹毒：服丹积下的药毒。每 10 点压产量 3%（上限 30%），斗法时还会每回合反噬气血；随时间自散，清心丹可解，转世尽去。"><span class="res-name">丹毒</span><span class="res-val">0</span><small class="res-rate"></small></div>
@@ -108,7 +115,7 @@
 
   <aside id="left-panel" class="panel">
     <div class="head-wrap">
-      <h2 class="panel-title with-action"><span>洞天福地</span><span class="head-actions"><button id="btn-buyall-set" type="button" class="buyall-gear" aria-label="一键升级设置" title="一键升级设置"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-gear"/></svg></button><button id="btn-buyall" type="button" class="buyall">一键升级</button></span></h2>
+      <h2 class="panel-title with-action"><span id="building-panel-title">洞天福地</span><span class="head-actions"><button id="btn-buyall-set" type="button" class="buyall-gear" aria-label="一键升级设置" title="一键升级设置"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-gear"/></svg></button><button id="btn-buyall" type="button" class="buyall">一键升级</button></span></h2>
       <div id="buyall-menu" class="buyall-menu" hidden>
         <div class="bm-title">花法</div>
         <label class="bm-opt"><input type="radio" name="bm-mode" value="all"><span>能买的都买了</span></label>
@@ -124,6 +131,8 @@
   </aside>
 
   <main id="center" class="panel">
+    <div class="painted-sky" aria-hidden="true"></div>
+    <div id="sect-emblem" aria-hidden="true"><span>灵山</span><span>掌门</span></div>
     <div id="game-date"></div>
     <div id="real-time"></div>
     <div id="realm-name">练气</div>
@@ -145,17 +154,21 @@
     </div>
     <label class="auto-toggle" title="自动吐纳"><input type="checkbox" id="auto-breath"><span class="at-track"><span class="at-knob"></span></span><span class="at-label">自动吐纳</span></label>
     <button id="btn-break" class="hidden">突 破</button>
-    <button id="forewarn" class="hidden" type="button" aria-live="polite">远处隐有异动…</button>
+    <div id="practice-guide" hidden>
+      <div class="guide-copy"><span id="guide-tag"></span><span id="guide-line"></span></div>
+      <button type="button" id="guide-action"></button>
+    </div>
+    <div id="forewarn" class="hidden" role="status" aria-live="polite">远处隐有异动…</div>
   </main>
 
   <aside id="right-panel" class="panel">
     <h2 class="panel-title">见闻 <span style="float:right"><button id="btn-help" class="btn-primary wen-tool-btn">指要</button> <button id="btn-codex" class="btn-primary wen-tool-btn">图鉴</button></span></h2>
     <div id="log-list"></div>
-    <div id="map-mini" aria-hidden="true"><span class="mm-dot" style="left:17.3%;top:81.4%"><b>丹房</b></span><span class="mm-dot" style="left:41.8%;top:85.9%"><b>市场</b></span><span class="mm-dot" style="left:49.2%;top:52.7%"><b>擂台</b></span><span class="mm-dot locked" style="left:68.9%;top:18%"></span><span class="mm-dot locked" style="left:5.9%;top:58%"></span><span class="mm-dot" style="left:70.4%;top:88.3%"><b>寻徒</b></span><span class="mm-dot locked" style="left:58.9%;top:73.7%"></span></div>
+    <div id="map-mini" role="button" tabindex="0" aria-label="展开山门地图"><span class="mm-dot" style="left:17.3%;top:81.4%"><b>丹房</b></span><span class="mm-dot" style="left:41.8%;top:85.9%"><b>市场</b></span><span class="mm-dot" style="left:49.2%;top:52.7%"><b>擂台</b></span><span class="mm-dot locked" style="left:68.9%;top:18%"></span><span class="mm-dot locked" style="left:5.9%;top:58%"></span><span class="mm-dot" style="left:70.4%;top:88.3%"><b>寻徒</b></span><span class="mm-dot locked" style="left:58.9%;top:73.7%"></span></div>
     <div class="set-row wen-actions"><button id="btn-map" class="btn-primary wen-btn">地  图</button></div>
     <div class="set-row wen-actions"><button id="btn-market" class="btn-primary wen-btn">坊 市</button><button id="btn-friends" class="btn-primary wen-btn">道友录</button><button id="btn-deck" class="btn-primary wen-btn">招式录</button></div>
     <div class="set-row wen-actions"><button id="btn-quest" class="btn-primary wen-btn" style="position:relative">主 线<span id="quest-dot" style="display:none;position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;line-height:16px;border-radius:999px;background:var(--cinnabar);color:#fff6f2;font-size:10px;text-align:center;box-shadow:0 0 8px rgba(192,57,43,.5)">领</span></button><button id="btn-disciple" class="btn-primary wen-btn">传 承</button></div>
-    <div class="set-row wen-actions"><button id="btn-trial" class="btn-primary wen-btn">试 炼 塔</button><button id="btn-codexpage" class="btn-primary wen-btn">体 系</button><button id="btn-xinmo" class="btn-primary wen-btn">邪 修</button><button id="btn-mo" class="btn-primary wen-btn hidden">魔 道</button></div>
+    <div class="set-row wen-actions"><button id="btn-trial" class="btn-primary wen-btn">试 炼 塔</button><button id="btn-codexpage" class="btn-primary wen-btn" data-tip="查看正道、魔道、境界、装备、丹药与斗法规则">体 系</button><button id="btn-xinmo" class="btn-primary wen-btn">邪 修</button></div>
     <h2 class="panel-title">福泽</h2>
     <div id="perm-list"></div>
     <button id="btn-rebirth" class="btn-primary">转 生</button>
@@ -171,29 +184,33 @@
 <div id="page-root"></div>
 <div id="modal-root"></div>
 <div id="version-mark">灵山掌门</div>
-<div id="toast-root"></div>
+<div id="toast-root" role="status" aria-live="polite"></div>
+<button type="button" id="save-warning" aria-live="polite" hidden></button>
 <div id="fatal-overlay" class="hidden"></div>
 
-<script src="js/util.js"></script>
-<script src="js/state.js"></script>
-<script src="js/economy.js"></script>
-<script src="js/path.js"></script>
-<script src="js/disciples.js"></script>
-<script src="js/realm.js"></script>
-<script src="js/events.js"></script>
-<script src="js/llm.js"></script>
-<script src="js/save.js"></script>
-<script src="js/mapart.js"></script>
-<script src="js/ui.js"></script>
-<script src="js/ambient.js"></script>
-<script src="js/battle_fx.js"></script>
-<script src="js/battle.js"></script>
-<script src="js/trial.js"></script>
-<script src="js/quest.js"></script>
-<script src="js/market.js"></script>
-<script src="js/page.js"></script>
-<script src="js/tick.js"></script>
-<script src="js/dev.js"></script>
-<script src="js/boot.js"></script>
+<script defer src="js/util.js"></script>
+<script defer src="js/state.js"></script>
+<script defer src="js/economy.js"></script>
+<script defer src="js/path.js"></script>
+<script defer src="js/disciples.js"></script>
+<script defer src="js/realm.js"></script>
+<script defer src="js/events.js"></script>
+<script defer src="js/llm.js"></script>
+<script defer src="js/save.js"></script>
+<script defer src="js/save-panel.js"></script>
+<script defer src="js/mapart.js"></script>
+<script defer src="js/ui.js"></script>
+<script defer src="js/ambient.js"></script>
+<script defer src="js/fx_render.js"></script>
+<script defer src="js/battle_fx.js"></script>
+<script defer src="js/battle.js"></script>
+<script defer src="js/trial.js"></script>
+<script defer src="js/quest.js"></script>
+<script defer src="js/market.js"></script>
+<script defer src="js/page.js"></script>
+<script defer src="js/tick.js"></script>
+<script defer src="js/dev.js"></script>
+<script defer src="js/guidance.js"></script>
+<script defer src="js/boot.js"></script>
 </body>
 </html>

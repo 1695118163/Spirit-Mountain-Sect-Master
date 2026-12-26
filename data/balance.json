@@ -1,2026 +1,2554 @@
 {
-  "version": "v0.22.2",
-  "value_ceiling": 27000000000000000,
-  "resources": [
-    {
-      "id": "lingqi",
-      "name": "灵气",
-      "icon": "气"
-    },
-    {
-      "id": "xiufu",
-      "name": "修为",
-      "icon": "道"
-    },
-    {
-      "id": "lingshi",
-      "name": "灵石",
-      "icon": "石"
-    },
-    {
-      "id": "danyao",
-      "name": "丹药",
-      "icon": "丹"
-    },
-    {
-      "id": "chuancheng",
-      "name": "传承点",
-      "icon": "承"
-    }
-  ],
-  "click": {
-    "qi_base": 1,
-    "xp_per_tunafa_level": 0.14
+ "version": "v1.5.2",
+ "value_ceiling": 27000000000000000,
+ "resources": [
+  {
+   "id": "lingqi",
+   "name": "灵气",
+   "icon": "气"
   },
-  "xiuwei_rate_factor": 0.1,
-  "breakthrough": {
-    "cost_mode": "consume",
-    "anim_ms": 1500,
-    "success_rate_by_realm": [
-      1,
-      1,
-      0.95,
-      0.9,
-      0.85,
-      0.8,
-      0.75,
-      0.7,
-      0.65,
-      0.6
+  {
+   "id": "xiufu",
+   "name": "修为",
+   "icon": "道"
+  },
+  {
+   "id": "lingshi",
+   "name": "灵石",
+   "icon": "石"
+  },
+  {
+   "id": "danyao",
+   "name": "丹药",
+   "icon": "丹"
+  },
+  {
+   "id": "chuancheng",
+   "name": "传承点",
+   "icon": "承"
+  }
+ ],
+ "click": {
+  "qi_base": 1,
+  "xp_per_tunafa_level": 0.14
+ },
+ "xiuwei_rate_factor": 0.1,
+ "breakthrough": {
+  "cost_mode": "consume",
+  "anim_ms": 1500,
+  "success_rate_by_realm": [
+   1,
+   1,
+   0.95,
+   0.9,
+   0.85,
+   0.8,
+   0.75,
+   0.7,
+   0.65,
+   0.6
+  ],
+  "dao_heart_bonus": {
+   "high": 30,
+   "low": -30,
+   "pct": 0.05
+  },
+  "fail_keep_xp_ratio": 0.5,
+  "qihuo": {
+   "base_chance": 0.25,
+   "chance_growth_per_realm": 0.05,
+   "max_chance": 0.65,
+   "xp_loss_ratio": 0.5,
+   "debuff_mult": 0.5,
+   "debuff_duration_s_min": 120,
+   "debuff_duration_s_max": 300
+  },
+  "pity_success": 3,
+  "fail_cooldown_s": 30,
+  "tactics": {
+   "steady": {
+    "key": "steady",
+    "name": "稳扎稳打",
+    "desc": "成功率加成，突破奖励灵石折损",
+    "rate_add": 0.1,
+    "reward_mult": 0.6
+   },
+   "normal": {
+    "key": "normal",
+    "name": "常规冲关",
+    "desc": "按当前境界正常成功率",
+    "rate_add": 0,
+    "reward_mult": 1
+   },
+   "bold": {
+    "key": "bold",
+    "name": "兵行险着",
+    "desc": "成功率折损，突破奖励灵石翻倍",
+    "rate_add": -0.1,
+    "reward_mult": 2
+   }
+  },
+  "pill_guard": {
+   "name": "破障丹护法",
+   "pills": 1,
+   "rate_add": 0.15,
+   "desc": "突破前服下一颗破障丹，成功率显著提升"
+  },
+  "tribulation": {
+   "base_p": 0.7,
+   "cap": 0.85,
+   "per_strike_xp_loss": 0.3,
+   "death_layers": 2,
+   "strikes": 9
+  },
+  "death": {
+   "base": 0.05,
+   "per_realm": 0.02,
+   "xinmo_mult": [
+    1,
+    2,
+    3
+   ]
+  }
+ },
+ "buildings": [
+  {
+   "id": "tunafa",
+   "name": "吐纳法",
+   "desc": "掌门亲传的入门吐纳口诀，一口真气一口灵气",
+   "unlock_realm": 0,
+   "base_cost": {
+    "lingqi": 10
+   },
+   "cost_growth": 6,
+   "effects": {
+    "click_qi_per_level": 1,
+    "click_xp_per_level": 0.5
+   }
+  },
+  {
+   "id": "lingtian",
+   "name": "灵田",
+   "desc": "山坡上几畦灵谷，日日吐纳晨露化灵气",
+   "unlock_realm": 0,
+   "base_cost": {
+    "lingqi": 15
+   },
+   "cost_growth": 2.3,
+   "effects": {
+    "rate": {
+     "lingqi": 0.9
+    }
+   }
+  },
+  {
+   "id": "lingquan",
+   "name": "灵泉",
+   "desc": "山腰涌出一眼灵泉，泉眼越挖越旺",
+   "unlock_realm": 0,
+   "base_cost": {
+    "lingqi": 200
+   },
+   "cost_growth": 2.2,
+   "effects": {
+    "rate": {
+     "lingqi": 3
+    }
+   }
+  },
+  {
+   "id": "liandanlu",
+   "name": "炼丹炉",
+   "desc": "三足丹炉昼夜不熄，把灵气炼成丹药",
+   "unlock_realm": 1,
+   "base_cost": {
+    "lingqi": 1000
+   },
+   "cost_growth": 2,
+   "effects": {
+    "pill_per_level": true
+   }
+  },
+  {
+   "id": "fangshi",
+   "name": "坊市",
+   "desc": "山门外开了个小集市，散修来买灵谷灵水",
+   "unlock_realm": 1,
+   "base_cost": {
+    "lingshi": 100
+   },
+   "cost_growth": 1.7,
+   "effects": {
+    "rate": {
+     "lingshi": 0.2
+    }
+   }
+  },
+  {
+   "id": "jianzhong",
+   "name": "剑冢",
+   "desc": "落满历代残剑的深谷，剑意默化修为",
+   "unlock_realm": 2,
+   "base_cost": {
+    "lingshi": 500
+   },
+   "cost_growth": 1.9,
+   "effects": {
+    "xp_mult_per_level": 0.1
+   }
+  },
+  {
+   "id": "yaoyuan",
+   "name": "药园",
+   "desc": "灵田旁辟出的药圃，丹方火候愈发纯熟",
+   "unlock_realm": 2,
+   "base_cost": {
+    "lingshi": 2000
+   },
+   "cost_growth": 1.9,
+   "effects": {
+    "pill_speed_per_level": 0.2
+   }
+  },
+  {
+   "id": "cangjingge",
+   "name": "藏经阁",
+   "desc": "万卷道藏，阅之百业精进",
+   "unlock_realm": 3,
+   "base_cost": {
+    "lingshi": 10000
+   },
+   "cost_growth": 2.1,
+   "effects": {
+    "all_mult_per_level": 0.05
+   }
+  },
+  {
+   "id": "hushanzhen",
+   "name": "护山阵",
+   "desc": "护山大阵镇守山门，妖邪不敢近，闭关更安稳",
+   "unlock_realm": 3,
+   "base_cost": {
+    "lingshi": 20000
+   },
+   "cost_growth": 2,
+   "effects": {
+    "offline_eff_per_level": 0.05,
+    "neg_weight_per_level": -0.02
+   }
+  },
+  {
+   "id": "lingshoulan",
+   "name": "灵兽栏",
+   "desc": "收养灵鹤灵鹿，兽群踏山，灵气自聚",
+   "unlock_realm": 4,
+   "base_cost": {
+    "lingshi": 100000
+   },
+   "cost_growth": 1.9,
+   "effects": {
+    "rate": {
+     "lingqi": 50
+    },
+    "click_mult_per_level": 0.1
+   }
+  },
+  {
+   "id": "dongfu",
+   "name": "洞府",
+   "desc": "开凿灵脉洞天，静室悟道一日千里",
+   "unlock_realm": 5,
+   "base_cost": {
+    "lingshi": 500000
+   },
+   "cost_growth": 2.05,
+   "effects": {
+    "xp_mult_per_level": 0.25
+   }
+  },
+  {
+   "id": "zhuxianjianzhen",
+   "name": "诛仙剑阵",
+   "desc": "万剑归宗，气冲斗牛，一剑开天门",
+   "unlock_realm": 6,
+   "base_cost": {
+    "lingshi": 5000000,
+    "danyao": 5
+   },
+   "cost_growth": 2.5,
+   "effects": {
+    "all_mult_per_level": 0.5
+   }
+  }
+ ],
+ "realms": [
+  {
+   "index": 0,
+   "name": "练气",
+   "need_xp": null,
+   "reward_lingshi": 0,
+   "mult_passive": 1,
+   "unlock_buildings": [
+    "tunafa",
+    "lingtian",
+    "lingquan"
+   ],
+   "unlock_pool": "A",
+   "traits": [],
+   "bar": [
+    "#9fb3c8",
+    "#5f7388"
+   ]
+  },
+  {
+   "index": 1,
+   "name": "筑基",
+   "need_xp": 450,
+   "reward_lingshi": 100,
+   "mult_passive": 2,
+   "unlock_buildings": [
+    "liandanlu",
+    "fangshi"
+   ],
+   "unlock_pool": "B",
+   "traits": [],
+   "bar": [
+    "#6b9bd1",
+    "#3a6ba1"
+   ]
+  },
+  {
+   "index": 2,
+   "name": "金丹",
+   "need_xp": 4500,
+   "reward_lingshi": 500,
+   "mult_passive": 3,
+   "unlock_buildings": [
+    "jianzhong",
+    "yaoyuan"
+   ],
+   "unlock_pool": "C",
+   "traits": [
+    "interval_mult_0.9"
+   ],
+   "bar": [
+    "#e8c96a",
+    "#b8922e"
+   ]
+  },
+  {
+   "index": 3,
+   "name": "元婴",
+   "need_xp": 45000,
+   "reward_lingshi": 2500,
+   "mult_passive": 4,
+   "unlock_buildings": [
+    "cangjingge",
+    "hushanzhen"
+   ],
+   "unlock_pool": "D",
+   "traits": [
+    "auto_pill"
+   ],
+   "bar": [
+    "#b39ddb",
+    "#7e57c2"
+   ]
+  },
+  {
+   "index": 4,
+   "name": "化神",
+   "need_xp": 600000,
+   "reward_lingshi": 12500,
+   "mult_passive": 6,
+   "unlock_buildings": [
+    "lingshoulan"
+   ],
+   "unlock_pool": "E",
+   "traits": [
+    "unlock_rebirth"
+   ],
+   "bar": [
+    "#f0906a",
+    "#c25a38"
+   ]
+  },
+  {
+   "index": 5,
+   "name": "炼虚",
+   "need_xp": 9000000,
+   "reward_lingshi": 60000,
+   "mult_passive": 10,
+   "unlock_buildings": [
+    "dongfu"
+   ],
+   "unlock_pool": "F",
+   "traits": [],
+   "bar": [
+    "#63d8d8",
+    "#2ea3a3"
+   ]
+  },
+  {
+   "index": 6,
+   "name": "合体",
+   "need_xp": 150000000,
+   "reward_lingshi": 300000,
+   "mult_passive": 15,
+   "unlock_buildings": [
+    "zhuxianjianzhen"
+   ],
+   "unlock_pool": "G",
+   "traits": [],
+   "bar": [
+    "#e07ba8",
+    "#b84a78"
+   ]
+  },
+  {
+   "index": 7,
+   "name": "大乘",
+   "need_xp": 12000000000,
+   "reward_lingshi": 1500000,
+   "mult_passive": 25,
+   "unlock_buildings": [],
+   "unlock_pool": "H",
+   "traits": [
+    "rarity_high"
+   ],
+   "bar": [
+    "#ffd700",
+    "#c9a400"
+   ]
+  },
+  {
+   "index": 8,
+   "name": "渡劫",
+   "need_xp": 900000000000,
+   "reward_lingshi": 7500000,
+   "mult_passive": 40,
+   "unlock_buildings": [],
+   "unlock_pool": "I",
+   "traits": [
+    "prestige_gain_mult_1.2"
+   ],
+   "bar": [
+    "#ff6b6b",
+    "#c0392b"
+   ]
+  },
+  {
+   "index": 9,
+   "name": "飞升",
+   "need_xp": 75000000000000,
+   "reward_lingshi": 37500000,
+   "mult_passive": 100,
+   "unlock_buildings": [],
+   "unlock_pool": "J",
+   "traits": [
+    "ascension"
+   ],
+   "bar": [
+    "#fff2cc",
+    "#d4b86a"
+   ]
+  },
+  {
+   "index": 10,
+   "name": "大帝",
+   "need_xp": 18000000000000000,
+   "reward_lingshi": 150000000,
+   "mult_passive": 200,
+   "unlock_pool": "K",
+   "traits": [
+    "dadi"
+   ],
+   "bar": [
+    "#ff9a3c",
+    "#c0392b"
+   ]
+  }
+ ],
+ "realm_break_text": [
+  {
+   "index": 0,
+   "text": "你在灵山脚下醒来，一口浊气自己沉进丹田——山收下了你。"
+  },
+  {
+   "index": 1,
+   "text": "气海初成，如屋立梁。你听见体内有溪水改道的声音。"
+  },
+  {
+   "index": 2,
+   "text": "丹田凝出一粒金丹，圆转不休。从此山中岁月，都是你的药引。"
+  },
+  {
+   "index": 3,
+   "text": "金丹碎处元婴生，识海里的小人影冲你拱了拱手。"
+  },
+  {
+   "index": 4,
+   "text": "元婴一步踏出识海。你同时看见了山下，与山外。"
+  },
+  {
+   "index": 5,
+   "text": "你试着把自己散进风里，又完好无损地收了回来。"
+  },
+  {
+   "index": 6,
+   "text": "散与聚再无分别。你与这座山的呼吸，终于对上了同一个节拍。"
+  },
+  {
+   "index": 7,
+   "text": "天地规则自掌心流过，你轻轻握住，没有惊动任何人。"
+  },
+  {
+   "index": 8,
+   "text": "你的名字被天听见了。云层深处，有什么正翻开花名册。"
+  },
+  {
+   "index": 9,
+   "text": "雷声停了。天门开到最大，你回头望了一眼灵山——山也望了你一眼。"
+  },
+  "九霄雷尽，万道臣服——帝路尽头，你一步一步走上那独一个的位置。"
+ ],
+ "pools": [
+  {
+   "id": "A",
+   "name": "山门琐事",
+   "unlock_realm": 0,
+   "no_negative": true
+  },
+  {
+   "id": "B",
+   "name": "初入宗门",
+   "unlock_realm": 1,
+   "no_negative": true
+  },
+  {
+   "id": "C",
+   "name": "丹剑之道",
+   "unlock_realm": 2,
+   "no_negative": false
+  },
+  {
+   "id": "D",
+   "name": "神识出游",
+   "unlock_realm": 3,
+   "no_negative": false
+  },
+  {
+   "id": "E",
+   "name": "灵兽奇缘",
+   "unlock_realm": 4,
+   "no_negative": false
+  },
+  {
+   "id": "F",
+   "name": "虚空见闻",
+   "unlock_realm": 5,
+   "no_negative": false
+  },
+  {
+   "id": "G",
+   "name": "天人感应",
+   "unlock_realm": 6,
+   "no_negative": false
+  },
+  {
+   "id": "H",
+   "name": "大能垂青",
+   "unlock_realm": 7,
+   "no_negative": false
+  },
+  {
+   "id": "I",
+   "name": "天劫临头",
+   "unlock_realm": 8,
+   "no_negative": false
+  },
+  {
+   "id": "J",
+   "name": "仙界回响",
+   "unlock_realm": 9,
+   "no_negative": false
+  },
+  {
+   "id": "DARK",
+   "name": "魔心暗涌",
+   "unlock_realm": 1,
+   "no_negative": false
+  },
+  {
+   "id": "DISCIPLE",
+   "name": "弟子因果",
+   "unlock_realm": 1,
+   "no_negative": false
+  }
+ ],
+ "events": {
+  "first_delay_s": 60,
+  "interval_base_s": 120,
+  "interval_jitter_s": 30,
+  "interval_min_s": 60,
+  "modal_timeout_s": 30,
+  "choice_count": 5,
+  "rarity": {
+   "keys": [
+    "凡",
+    "灵",
+    "珍",
+    "仙"
+   ],
+   "weights_default": {
+    "凡": 60,
+    "灵": 25,
+    "珍": 12,
+    "仙": 3
+   },
+   "weights_high": {
+    "凡": 55,
+    "灵": 25,
+    "珍": 15,
+    "仙": 5
+   },
+   "high_realm_index": 7,
+   "pity_no_rare": 25,
+   "pity_no_xian": 50,
+   "recent_ids_max": 10,
+   "recent_repeat_block_ms": 600000
+  },
+  "karma": {
+   "hit_base": 0.3,
+   "weight_cap": 3
+  },
+  "negative": {
+   "share_cap": 0.25,
+   "consecutive_neg_then_pure": 2,
+   "hushanzhen_neg_floor": 0.05
+  },
+  "effect": {
+   "A": {
+    "qi_seconds_min": 30,
+    "qi_seconds_max": 300,
+    "lingshi_seconds_min": 60,
+    "lingshi_seconds_max": 600,
+    "pill_min": 1,
+    "pill_max": 10,
+    "xp_pct_of_need_min": 0.01,
+    "xp_pct_of_need_max": 0.15
+   },
+   "B": {
+    "qi_pct_min": 0.05,
+    "qi_pct_max": 0.2,
+    "xp_pct_of_need_min": 0.03,
+    "xp_pct_of_need_max": 0.1,
+    "pill_min": 1,
+    "pill_max": 5
+   },
+   "C": {
+    "duration_min_s": 60,
+    "duration_max_s": 300,
+    "mult_by_rarity": {
+     "凡": [
+      1.2,
+      1.5
+     ],
+     "灵": [
+      1.5,
+      2
+     ],
+     "珍": [
+      2,
+      3
+     ],
+     "仙": [
+      3,
+      5
+     ]
+    },
+    "click_mult_by_rarity": {
+     "凡": 2,
+     "灵": 3,
+     "珍": 4,
+     "仙": 5
+    }
+   },
+   "D": {
+    "perm_by_rarity": {
+     "凡": 1,
+     "灵": 2,
+     "珍": 3,
+     "仙": 5
+    },
+    "cap_pct": 100
+   },
+   "E": {
+    "chain_due_min": 2,
+    "chain_due_max": 4
+   },
+   "F": {
+    "duration_min_s": 60,
+    "duration_max_s": 180
+   }
+  },
+  "pool_weight": {
+   "dao_high_threshold": 30,
+   "dao_low_threshold": -30,
+   "boost_mult": 1.3,
+   "pools_dao_high": [
+    "A",
+    "E",
+    "G"
+   ],
+   "pools_dao_low": [
+    "B",
+    "C",
+    "H"
+   ],
+   "xinmo_high_threshold": 12,
+   "pools_xinmo_high": [
+    "DARK"
+   ],
+   "xinmo_boost_mult": 2.5,
+   "xinmo_linear_cap": 3.5,
+   "base_weights": {
+    "DISCIPLE": 1.3
+   }
+  },
+  "briefs": {
+   "prefix_by_rarity": {
+    "凡": "隐约",
+    "灵": "颇为",
+    "珍": "十分",
+    "仙": "无与伦比地"
+   },
+   "by_type": {
+    "A": "有一笔进项（增益）",
+    "B": "要破费折损（代价）",
+    "C": "精神一时大振（增益，很快消退）",
+    "D": "留下长远裨益（永久增益）",
+    "E": "暗留一线因果",
+    "F": "一处产业出了岔子（异状）"
+   }
+  }
+ },
+ "daoxin": {
+  "min": -100,
+  "max": 100,
+  "tiers": [
+   {
+    "min": 50,
+    "name": "至善"
+   },
+   {
+    "min": 10,
+    "name": "仁心"
+   },
+   {
+    "min": -10,
+    "name": "中正"
+   },
+   {
+    "min": -50,
+    "name": "戾气"
+   },
+   {
+    "min": -101,
+    "name": "魔念"
+   }
+  ]
+ },
+ "offline": {
+  "min_seconds": 60,
+  "efficiency_base": 0.5,
+  "efficiency_per_level": 0.05,
+  "eff_cap": 0.85,
+  "cap_hours": 8,
+  "pill_online_rate": 0.5,
+  "pill_max_per_settle": 20
+ },
+ "pill": {
+  "cost_lingqi_per_pill": 50,
+  "base_interval_s": 60,
+  "stock_cap": 999,
+  "serve_buff_mult": 2,
+  "serve_duration_s": 60,
+  "serve_cooldown_s": 90,
+  "auto_serve_threshold": 5,
+  "auto_serve_interval_s": 300
+ },
+ "prestige": {
+  "unlock_realm_index": 4,
+  "points_formula": {
+   "base": 10,
+   "dimin": 0.8,
+   "dimin_floor": 0.5,
+   "dujie_mult": 1.2
+  },
+  "upgrades": [
+   {
+    "id": "tuna_yaojue",
+    "name": "吐纳要诀",
+    "max_lv": 5,
+    "costs": [
+     40,
+     70,
+     120,
+     200,
+     340
     ],
-    "dao_heart_bonus": {
-      "high": 30,
-      "low": -30,
-      "pct": 0.05
-    },
-    "fail_keep_xp_ratio": 0.5,
-    "qihuo": {
-      "base_chance": 0.25,
-      "chance_growth_per_realm": 0.05,
-      "max_chance": 0.65,
-      "xp_loss_ratio": 0.5,
-      "debuff_mult": 0.5,
-      "debuff_duration_s_min": 120,
-      "debuff_duration_s_max": 300
-    },
-    "pity_success": 3,
-    "fail_cooldown_s": 30,
-    "tactics": {
-      "steady": {
-        "key": "steady",
-        "name": "稳扎稳打",
-        "desc": "成功率加成，突破奖励灵石折损",
-        "rate_add": 0.1,
-        "reward_mult": 0.6
-      },
-      "normal": {
-        "key": "normal",
-        "name": "常规冲关",
-        "desc": "按当前境界正常成功率",
-        "rate_add": 0,
-        "reward_mult": 1
-      },
-      "bold": {
-        "key": "bold",
-        "name": "兵行险着",
-        "desc": "成功率折损，突破奖励灵石翻倍",
-        "rate_add": -0.1,
-        "reward_mult": 2
-      }
-    },
-    "pill_guard": {
-      "name": "破障丹护法",
-      "pills": 1,
-      "rate_add": 0.15,
-      "desc": "突破前服下一颗破障丹，成功率显著提升"
-    },
-    "tribulation": {
-      "base_p": 0.7,
-      "cap": 0.85,
-      "per_strike_xp_loss": 0.3,
-      "death_layers": 2,
-      "strikes": 9
-    },
-    "death": {
-      "base": 0.05,
-      "per_realm": 0.02,
-      "xinmo_mult": [
-        1,
-        2,
-        3
-      ]
-    }
-  },
-  "buildings": [
-    {
-      "id": "tunafa",
-      "name": "吐纳法",
-      "desc": "掌门亲传的入门吐纳口诀，一口真气一口灵气",
-      "unlock_realm": 0,
-      "base_cost": {
-        "lingqi": 10
-      },
-      "cost_growth": 6,
-      "effects": {
-        "click_qi_per_level": 1,
-        "click_xp_per_level": 0.5
-      }
-    },
-    {
-      "id": "lingtian",
-      "name": "灵田",
-      "desc": "山坡上几畦灵谷，日日吐纳晨露化灵气",
-      "unlock_realm": 0,
-      "base_cost": {
-        "lingqi": 15
-      },
-      "cost_growth": 2.3,
-      "effects": {
-        "rate": {
-          "lingqi": 0.9
-        }
-      }
-    },
-    {
-      "id": "lingquan",
-      "name": "灵泉",
-      "desc": "山腰涌出一眼灵泉，泉眼越挖越旺",
-      "unlock_realm": 0,
-      "base_cost": {
-        "lingqi": 200
-      },
-      "cost_growth": 2.2,
-      "effects": {
-        "rate": {
-          "lingqi": 3
-        }
-      }
-    },
-    {
-      "id": "liandanlu",
-      "name": "炼丹炉",
-      "desc": "三足丹炉昼夜不熄，把灵气炼成丹药",
-      "unlock_realm": 1,
-      "base_cost": {
-        "lingqi": 1000
-      },
-      "cost_growth": 2,
-      "effects": {
-        "pill_per_level": true
-      }
-    },
-    {
-      "id": "fangshi",
-      "name": "坊市",
-      "desc": "山门外开了个小集市，散修来买灵谷灵水",
-      "unlock_realm": 1,
-      "base_cost": {
-        "lingshi": 100
-      },
-      "cost_growth": 1.7,
-      "effects": {
-        "rate": {
-          "lingshi": 0.2
-        }
-      }
-    },
-    {
-      "id": "jianzhong",
-      "name": "剑冢",
-      "desc": "落满历代残剑的深谷，剑意默化修为",
-      "unlock_realm": 2,
-      "base_cost": {
-        "lingshi": 500
-      },
-      "cost_growth": 1.9,
-      "effects": {
-        "xp_mult_per_level": 0.1
-      }
-    },
-    {
-      "id": "yaoyuan",
-      "name": "药园",
-      "desc": "灵田旁辟出的药圃，丹方火候愈发纯熟",
-      "unlock_realm": 2,
-      "base_cost": {
-        "lingshi": 2000
-      },
-      "cost_growth": 1.9,
-      "effects": {
-        "pill_speed_per_level": 0.2
-      }
-    },
-    {
-      "id": "cangjingge",
-      "name": "藏经阁",
-      "desc": "万卷道藏，阅之百业精进",
-      "unlock_realm": 3,
-      "base_cost": {
-        "lingshi": 10000
-      },
-      "cost_growth": 2.1,
-      "effects": {
-        "all_mult_per_level": 0.05
-      }
-    },
-    {
-      "id": "hushanzhen",
-      "name": "护山阵",
-      "desc": "护山大阵镇守山门，妖邪不敢近，闭关更安稳",
-      "unlock_realm": 3,
-      "base_cost": {
-        "lingshi": 20000
-      },
-      "cost_growth": 2,
-      "effects": {
-        "offline_eff_per_level": 0.05,
-        "neg_weight_per_level": -0.02
-      }
-    },
-    {
-      "id": "lingshoulan",
-      "name": "灵兽栏",
-      "desc": "收养灵鹤灵鹿，兽群踏山，灵气自聚",
-      "unlock_realm": 4,
-      "base_cost": {
-        "lingshi": 100000
-      },
-      "cost_growth": 1.9,
-      "effects": {
-        "rate": {
-          "lingqi": 50
-        },
-        "click_mult_per_level": 0.1
-      }
-    },
-    {
-      "id": "dongfu",
-      "name": "洞府",
-      "desc": "开凿灵脉洞天，静室悟道一日千里",
-      "unlock_realm": 5,
-      "base_cost": {
-        "lingshi": 500000
-      },
-      "cost_growth": 2.05,
-      "effects": {
-        "xp_mult_per_level": 0.25
-      }
-    },
-    {
-      "id": "zhuxianjianzhen",
-      "name": "诛仙剑阵",
-      "desc": "万剑归宗，气冲斗牛，一剑开天门",
-      "unlock_realm": 6,
-      "base_cost": {
-        "lingshi": 5000000,
-        "danyao": 5
-      },
-      "cost_growth": 2.5,
-      "effects": {
-        "all_mult_per_level": 0.5
-      }
-    }
-  ],
-  "realms": [
-    {
-      "index": 0,
-      "name": "练气",
-      "need_xp": null,
-      "reward_lingshi": 0,
-      "mult_passive": 1,
-      "unlock_buildings": [
-        "tunafa",
-        "lingtian",
-        "lingquan"
-      ],
-      "unlock_pool": "A",
-      "traits": [],
-      "bar": [
-        "#9fb3c8",
-        "#5f7388"
-      ]
-    },
-    {
-      "index": 1,
-      "name": "筑基",
-      "need_xp": 450,
-      "reward_lingshi": 100,
-      "mult_passive": 2,
-      "unlock_buildings": [
-        "liandanlu",
-        "fangshi"
-      ],
-      "unlock_pool": "B",
-      "traits": [],
-      "bar": [
-        "#6b9bd1",
-        "#3a6ba1"
-      ]
-    },
-    {
-      "index": 2,
-      "name": "金丹",
-      "need_xp": 4500,
-      "reward_lingshi": 500,
-      "mult_passive": 3,
-      "unlock_buildings": [
-        "jianzhong",
-        "yaoyuan"
-      ],
-      "unlock_pool": "C",
-      "traits": [
-        "interval_mult_0.9"
-      ],
-      "bar": [
-        "#e8c96a",
-        "#b8922e"
-      ]
-    },
-    {
-      "index": 3,
-      "name": "元婴",
-      "need_xp": 45000,
-      "reward_lingshi": 2500,
-      "mult_passive": 4,
-      "unlock_buildings": [
-        "cangjingge",
-        "hushanzhen"
-      ],
-      "unlock_pool": "D",
-      "traits": [
-        "auto_pill"
-      ],
-      "bar": [
-        "#b39ddb",
-        "#7e57c2"
-      ]
-    },
-    {
-      "index": 4,
-      "name": "化神",
-      "need_xp": 600000,
-      "reward_lingshi": 12500,
-      "mult_passive": 6,
-      "unlock_buildings": [
-        "lingshoulan"
-      ],
-      "unlock_pool": "E",
-      "traits": [
-        "unlock_rebirth"
-      ],
-      "bar": [
-        "#f0906a",
-        "#c25a38"
-      ]
-    },
-    {
-      "index": 5,
-      "name": "炼虚",
-      "need_xp": 9000000,
-      "reward_lingshi": 60000,
-      "mult_passive": 10,
-      "unlock_buildings": [
-        "dongfu"
-      ],
-      "unlock_pool": "F",
-      "traits": [],
-      "bar": [
-        "#63d8d8",
-        "#2ea3a3"
-      ]
-    },
-    {
-      "index": 6,
-      "name": "合体",
-      "need_xp": 150000000,
-      "reward_lingshi": 300000,
-      "mult_passive": 15,
-      "unlock_buildings": [
-        "zhuxianjianzhen"
-      ],
-      "unlock_pool": "G",
-      "traits": [],
-      "bar": [
-        "#e07ba8",
-        "#b84a78"
-      ]
-    },
-    {
-      "index": 7,
-      "name": "大乘",
-      "need_xp": 12000000000,
-      "reward_lingshi": 1500000,
-      "mult_passive": 25,
-      "unlock_buildings": [],
-      "unlock_pool": "H",
-      "traits": [
-        "rarity_high"
-      ],
-      "bar": [
-        "#ffd700",
-        "#c9a400"
-      ]
-    },
-    {
-      "index": 8,
-      "name": "渡劫",
-      "need_xp": 900000000000,
-      "reward_lingshi": 7500000,
-      "mult_passive": 40,
-      "unlock_buildings": [],
-      "unlock_pool": "I",
-      "traits": [
-        "prestige_gain_mult_1.2"
-      ],
-      "bar": [
-        "#ff6b6b",
-        "#c0392b"
-      ]
-    },
-    {
-      "index": 9,
-      "name": "飞升",
-      "need_xp": 75000000000000,
-      "reward_lingshi": 37500000,
-      "mult_passive": 100,
-      "unlock_buildings": [],
-      "unlock_pool": "J",
-      "traits": [
-        "ascension"
-      ],
-      "bar": [
-        "#fff2cc",
-        "#d4b86a"
-      ]
-    },
-    {
-      "index": 10,
-      "name": "大帝",
-      "need_xp": 18000000000000000,
-      "reward_lingshi": 150000000,
-      "mult_passive": 200,
-      "unlock_pool": "K",
-      "traits": [
-        "dadi"
-      ],
-      "bar": [
-        "#ff9a3c",
-        "#c0392b"
-      ]
-    }
-  ],
-  "realm_break_text": [
-    {
-      "index": 0,
-      "text": "你在灵山脚下醒来，一口浊气自己沉进丹田——山收下了你。"
-    },
-    {
-      "index": 1,
-      "text": "气海初成，如屋立梁。你听见体内有溪水改道的声音。"
-    },
-    {
-      "index": 2,
-      "text": "丹田凝出一粒金丹，圆转不休。从此山中岁月，都是你的药引。"
-    },
-    {
-      "index": 3,
-      "text": "金丹碎处元婴生，识海里的小人影冲你拱了拱手。"
-    },
-    {
-      "index": 4,
-      "text": "元婴一步踏出识海。你同时看见了山下，与山外。"
-    },
-    {
-      "index": 5,
-      "text": "你试着把自己散进风里，又完好无损地收了回来。"
-    },
-    {
-      "index": 6,
-      "text": "散与聚再无分别。你与这座山的呼吸，终于对上了同一个节拍。"
-    },
-    {
-      "index": 7,
-      "text": "天地规则自掌心流过，你轻轻握住，没有惊动任何人。"
-    },
-    {
-      "index": 8,
-      "text": "你的名字被天听见了。云层深处，有什么正翻开花名册。"
-    },
-    {
-      "index": 9,
-      "text": "雷声停了。天门开到最大，你回头望了一眼灵山——山也望了你一眼。"
-    },
-    "九霄雷尽，万道臣服——帝路尽头，你一步一步走上那独一个的位置。"
-  ],
-  "pools": [
-    {
-      "id": "A",
-      "name": "山门琐事",
-      "unlock_realm": 0,
-      "no_negative": true
-    },
-    {
-      "id": "B",
-      "name": "初入宗门",
-      "unlock_realm": 1,
-      "no_negative": true
-    },
-    {
-      "id": "C",
-      "name": "丹剑之道",
-      "unlock_realm": 2,
-      "no_negative": false
-    },
-    {
-      "id": "D",
-      "name": "神识出游",
-      "unlock_realm": 3,
-      "no_negative": false
-    },
-    {
-      "id": "E",
-      "name": "灵兽奇缘",
-      "unlock_realm": 4,
-      "no_negative": false
-    },
-    {
-      "id": "F",
-      "name": "虚空见闻",
-      "unlock_realm": 5,
-      "no_negative": false
-    },
-    {
-      "id": "G",
-      "name": "天人感应",
-      "unlock_realm": 6,
-      "no_negative": false
-    },
-    {
-      "id": "H",
-      "name": "大能垂青",
-      "unlock_realm": 7,
-      "no_negative": false
-    },
-    {
-      "id": "I",
-      "name": "天劫临头",
-      "unlock_realm": 8,
-      "no_negative": false
-    },
-    {
-      "id": "J",
-      "name": "仙界回响",
-      "unlock_realm": 9,
-      "no_negative": false
-    },
-    {
-      "id": "DARK",
-      "name": "魔心暗涌",
-      "unlock_realm": 1,
-      "no_negative": false
-    },
-    {
-      "id": "DISCIPLE",
-      "name": "弟子因果",
-      "unlock_realm": 1,
-      "no_negative": false
-    }
-  ],
-  "events": {
-    "first_delay_s": 60,
-    "interval_base_s": 120,
-    "interval_jitter_s": 30,
-    "interval_min_s": 60,
-    "modal_timeout_s": 30,
-    "choice_count": 5,
-    "rarity": {
-      "keys": [
-        "凡",
-        "灵",
-        "珍",
-        "仙"
-      ],
-      "weights_default": {
-        "凡": 60,
-        "灵": 25,
-        "珍": 12,
-        "仙": 3
-      },
-      "weights_high": {
-        "凡": 55,
-        "灵": 25,
-        "珍": 15,
-        "仙": 5
-      },
-      "high_realm_index": 7,
-      "pity_no_rare": 25,
-      "pity_no_xian": 50,
-      "recent_ids_max": 10,
-      "recent_repeat_block_ms": 600000
-    },
-    "karma": {
-      "hit_base": 0.3,
-      "weight_cap": 3
-    },
-    "negative": {
-      "share_cap": 0.25,
-      "consecutive_neg_then_pure": 2,
-      "hushanzhen_neg_floor": 0.05
-    },
-    "effect": {
-      "A": {
-        "qi_seconds_min": 30,
-        "qi_seconds_max": 300,
-        "lingshi_seconds_min": 60,
-        "lingshi_seconds_max": 600,
-        "pill_min": 1,
-        "pill_max": 10,
-        "xp_pct_of_need_min": 0.01,
-        "xp_pct_of_need_max": 0.15
-      },
-      "B": {
-        "qi_pct_min": 0.05,
-        "qi_pct_max": 0.2,
-        "xp_pct_of_need_min": 0.03,
-        "xp_pct_of_need_max": 0.1,
-        "pill_min": 1,
-        "pill_max": 5
-      },
-      "C": {
-        "duration_min_s": 60,
-        "duration_max_s": 300,
-        "mult_by_rarity": {
-          "凡": [
-            1.2,
-            1.5
-          ],
-          "灵": [
-            1.5,
-            2
-          ],
-          "珍": [
-            2,
-            3
-          ],
-          "仙": [
-            3,
-            5
-          ]
-        },
-        "click_mult_by_rarity": {
-          "凡": 2,
-          "灵": 3,
-          "珍": 4,
-          "仙": 5
-        }
-      },
-      "D": {
-        "perm_by_rarity": {
-          "凡": 1,
-          "灵": 2,
-          "珍": 3,
-          "仙": 5
-        },
-        "cap_pct": 100
-      },
-      "E": {
-        "chain_due_min": 2,
-        "chain_due_max": 4
-      },
-      "F": {
-        "duration_min_s": 60,
-        "duration_max_s": 180
-      }
-    },
-    "pool_weight": {
-      "dao_high_threshold": 30,
-      "dao_low_threshold": -30,
-      "boost_mult": 1.3,
-      "pools_dao_high": [
-        "A",
-        "E",
-        "G"
-      ],
-      "pools_dao_low": [
-        "B",
-        "C",
-        "H"
-      ],
-      "xinmo_high_threshold": 12,
-      "pools_xinmo_high": [
-        "DARK"
-      ],
-      "xinmo_boost_mult": 2.5,
-      "xinmo_linear_cap": 3.5,
-      "pools_disciple": [
-        "DISCIPLE"
-      ]
-    },
-    "briefs": {
-      "prefix_by_rarity": {
-        "凡": "隐约",
-        "灵": "颇为",
-        "珍": "十分",
-        "仙": "无与伦比地"
-      },
-      "by_type": {
-        "A": "有一笔进项（增益）",
-        "B": "要破费折损（代价）",
-        "C": "精神一时大振（增益，很快消退）",
-        "D": "留下长远裨益（永久增益）",
-        "E": "暗留一线因果",
-        "F": "一处产业出了岔子（异状）"
-      }
-    }
-  },
-  "daoxin": {
-    "min": -100,
-    "max": 100,
-    "tiers": [
-      {
-        "min": 50,
-        "name": "至善"
-      },
-      {
-        "min": 10,
-        "name": "仁心"
-      },
-      {
-        "min": -10,
-        "name": "中正"
-      },
-      {
-        "min": -50,
-        "name": "戾气"
-      },
-      {
-        "min": -101,
-        "name": "魔念"
-      }
-    ]
-  },
-  "offline": {
-    "min_seconds": 60,
-    "efficiency_base": 0.5,
-    "efficiency_per_level": 0.05,
-    "eff_cap": 0.85,
-    "cap_hours": 8,
-    "pill_online_rate": 0.5,
-    "pill_max_per_settle": 20
-  },
-  "pill": {
-    "cost_lingqi_per_pill": 50,
-    "base_interval_s": 60,
-    "stock_cap": 999,
-    "serve_buff_mult": 2,
-    "serve_duration_s": 60,
-    "serve_cooldown_s": 90,
-    "auto_serve_threshold": 5,
-    "auto_serve_interval_s": 300
-  },
-  "prestige": {
-    "unlock_realm_index": 4,
-    "points_formula": {
-      "base": 10,
-      "dimin": 0.8,
-      "dimin_floor": 0.5,
-      "dujie_mult": 1.2
-    },
-    "upgrades": [
-      {
-        "id": "tuna_yaojue",
-        "name": "吐纳要诀",
-        "max_lv": 5,
-        "costs": [
-          40,
-          70,
-          120,
-          200,
-          340
-        ],
-        "desc": "点击产量 ×1.5/级（复利，满级 ×7.6）"
-      },
-      {
-        "id": "linggen_mu",
-        "name": "灵根·木",
-        "max_lv": 5,
-        "costs": [
-          30,
-          60,
-          100,
-          160,
-          250
-        ],
-        "desc": "灵气建筑产量 +10%/级（满 +50%）"
-      },
-      {
-        "id": "linggen_jin",
-        "name": "灵根·金",
-        "max_lv": 5,
-        "costs": [
-          30,
-          60,
-          100,
-          160,
-          250
-        ],
-        "desc": "灵石建筑产量 +10%/级（满 +50%）"
-      },
-      {
-        "id": "wuxing",
-        "name": "悟性",
-        "max_lv": 5,
-        "costs": [
-          50,
-          90,
-          150,
-          250,
-          400
-        ],
-        "desc": "修为获取 +12%/级（满 +60%）"
-      },
-      {
-        "id": "dandao",
-        "name": "丹道心得",
-        "max_lv": 5,
-        "costs": [
-          30,
-          50,
-          80,
-          130,
-          210
-        ],
-        "desc": "炼丹速度 +15%/级（满 +75%）"
-      },
-      {
-        "id": "fuyuan",
-        "name": "福缘",
-        "max_lv": 3,
-        "costs": [
-          50,
-          90,
-          150
-        ],
-        "desc": "奇遇间隔 −5%/级，仙品权重 +1/级"
-      },
-      {
-        "id": "hushenfu",
-        "name": "护身符",
-        "max_lv": 3,
-        "costs": [
-          50,
-          90,
-          150
-        ],
-        "desc": "负面奇遇权重 −15%/级，离线效率 +3%/级"
-      },
-      {
-        "id": "chushiziben",
-        "name": "初始资本",
-        "max_lv": 3,
-        "costs": [
-          30,
-          60,
-          120
-        ],
-        "desc": "开局获灵气/灵石（500气100石 → 2500气800石 → 1万气3000石）"
-      },
-      {
-        "id": "qianshijiyuan",
-        "name": "前世机缘",
-        "max_lv": 3,
-        "costs": [
-          60,
-          120,
-          240
-        ],
-        "desc": "转生后首次奇遇品质提升：必灵 → 必珍 → 必仙"
-      },
-      {
-        "id": "tiandao_qin",
-        "name": "天道酬勤",
-        "max_lv": 3,
-        "costs": [
-          80,
-          160,
-          320
-        ],
-        "desc": "大帝九重雷劫每重通过率 +4%/级"
-      },
-      {
-        "id": "shenwai_huashen",
-        "name": "身外化身",
-        "max_lv": 3,
-        "costs": [
-          40,
-          80,
-          140
-        ],
-        "desc": "离线效率 +3%/级，离线结算封顶 +2 小时/级"
-      }
+    "desc": "点击产量 ×1.5/级（复利，满级 ×7.6）"
+   },
+   {
+    "id": "linggen_mu",
+    "name": "灵根·木",
+    "max_lv": 5,
+    "costs": [
+     30,
+     60,
+     100,
+     160,
+     250
     ],
-    "dadi_mult": 1.3
-  },
-  "sim": {
-    "click_per_second": 3,
-    "buy_priority": [
-      "tunafa",
-      "lingtian",
-      "lingquan",
-      "fangshi",
-      "liandanlu",
-      "jianzhong",
-      "yaoyuan",
-      "cangjingge",
-      "hushanzhen",
-      "lingshoulan",
-      "dongfu",
-      "zhuxianjianzhen"
+    "desc": "灵气建筑产量 +10%/级（满 +50%）"
+   },
+   {
+    "id": "linggen_jin",
+    "name": "灵根·金",
+    "max_lv": 5,
+    "costs": [
+     30,
+     60,
+     100,
+     160,
+     250
     ],
-    "event_policy": "A",
-    "runaway_ratio": 2,
-    "runaway_window_s": 600,
-    "stall_minutes": 20,
-    "acceptance": {
-      "t_first_breakthrough_s": {
-        "min": 90,
-        "max": 180
-      },
-      "t_second_breakthrough_s": {
-        "min": 180,
-        "max": 600
-      },
-      "active1h_min_realm": 2,
-      "active1h_stretch_realm": 3,
-      "active4h_min_realm": 4,
-      "idle24h_min_realm": 4,
-      "idle24h_stretch_realm": 5,
-      "active1h_min_lingshi": 1000,
-      "max_unreachable_buildings": 0,
-      "offline_8h_over_online_8h": {
-        "min": 0.4,
-        "max": 0.6,
-        "hard_cap": 0.85
-      },
-      "events_per_hour_online": {
-        "min": 12,
-        "max": 15
-      },
-      "negative_share_cap": 0.25
-    }
+    "desc": "灵石建筑产量 +10%/级（满 +50%）"
+   },
+   {
+    "id": "wuxing",
+    "name": "悟性",
+    "max_lv": 5,
+    "costs": [
+     50,
+     90,
+     150,
+     250,
+     400
+    ],
+    "desc": "修为获取 +12%/级（满 +60%）"
+   },
+   {
+    "id": "dandao",
+    "name": "丹道心得",
+    "max_lv": 5,
+    "costs": [
+     30,
+     50,
+     80,
+     130,
+     210
+    ],
+    "desc": "炼丹速度 +15%/级（满 +75%）"
+   },
+   {
+    "id": "fuyuan",
+    "name": "福缘",
+    "max_lv": 3,
+    "costs": [
+     50,
+     90,
+     150
+    ],
+    "desc": "奇遇间隔 −5%/级，仙品权重 +1/级"
+   },
+   {
+    "id": "hushenfu",
+    "name": "护身符",
+    "max_lv": 3,
+    "costs": [
+     50,
+     90,
+     150
+    ],
+    "desc": "负面奇遇权重 −15%/级，离线效率 +3%/级"
+   },
+   {
+    "id": "chushiziben",
+    "name": "初始资本",
+    "max_lv": 3,
+    "costs": [
+     30,
+     60,
+     120
+    ],
+    "desc": "开局获灵气/灵石（500气100石 → 2500气800石 → 1万气3000石）"
+   },
+   {
+    "id": "qianshijiyuan",
+    "name": "前世机缘",
+    "max_lv": 3,
+    "costs": [
+     60,
+     120,
+     240
+    ],
+    "desc": "转生后首次奇遇品质提升：必灵 → 必珍 → 必仙"
+   },
+   {
+    "id": "tiandao_qin",
+    "name": "天道酬勤",
+    "max_lv": 3,
+    "costs": [
+     80,
+     160,
+     320
+    ],
+    "desc": "大帝九重雷劫每重通过率 +4%/级"
+   },
+   {
+    "id": "shenwai_huashen",
+    "name": "身外化身",
+    "max_lv": 3,
+    "costs": [
+     40,
+     80,
+     140
+    ],
+    "desc": "离线效率 +3%/级，离线结算封顶 +2 小时/级"
+   }
+  ],
+  "dadi_mult": 1.3
+ },
+ "sim": {
+  "click_per_second": 3,
+  "buy_priority": [
+   "tunafa",
+   "lingtian",
+   "lingquan",
+   "fangshi",
+   "liandanlu",
+   "jianzhong",
+   "yaoyuan",
+   "cangjingge",
+   "hushanzhen",
+   "lingshoulan",
+   "dongfu",
+   "zhuxianjianzhen"
+  ],
+  "event_policy": "A",
+  "runaway_ratio": 2,
+  "runaway_window_s": 600,
+  "stall_minutes": 20,
+  "acceptance": {
+   "t_first_breakthrough_s": {
+    "min": 90,
+    "max": 240
+   },
+   "t_second_breakthrough_s": {
+    "min": 180,
+    "max": 600
+   },
+   "active1h_min_realm": 2,
+   "active1h_stretch_realm": 3,
+   "active4h_min_realm": 4,
+   "idle24h_min_realm": 4,
+   "idle24h_stretch_realm": 5,
+   "active1h_min_lingshi": 1000,
+   "max_unreachable_buildings": 0,
+   "offline_8h_over_online_8h": {
+    "min": 0.4,
+    "max": 0.6,
+    "hard_cap": 0.85
+   },
+   "events_per_hour_online": {
+    "min": 12,
+    "max": 15
+   },
+   "negative_share_cap": 0.25
+  }
+ },
+ "bg": {
+  "seed": 20260829,
+  "layer_alphas": [
+   0.1,
+   0.18,
+   0.3
+  ]
+ },
+ "texts": {
+  "offline_title": "山中无甲子",
+  "offline_body_std": "你离山 {duration}，弟子们不敢懈怠：灵气 +{qi}，修为 +{xiufu}，灵石 +{lingshi}，丹药 +{danyao}。离山之人道心有旁骛，所获折半；护山阵荫庇，效率 +{bonus}。",
+  "offline_body_capped": "你这一去太久，山中灵气攒到 {cap_duration} 就满了，再多的随风散去。灵气 +{qi}，修为 +{xiufu}，灵石 +{lingshi}，丹药 +{danyao}。封顶 {cap_hours} 个时辰——常回来看看山。",
+  "offline_body_tiny": "不过转身倒茶的工夫，山中一切如旧。",
+  "offline_capped_hint": "闭关已至八时辰之限，再久灵机涣散",
+  "rebirth_first_hint": "你隐约窥见轮回门径：兵解转世，来世可携传承重修。",
+  "rebirth_panel_title": "兵解 · 转世",
+  "rebirth_panel_quote": "肉身如舟，渡到此岸便够了。",
+  "rebirth_confirm": "轮回一开，此世灵气、灵石、丹药、修为、建筑、境界尽数归尘（丹毒也随之消散）；传承点、传承加成、道心、图鉴、碑林与隔世故人随行。确定转世？",
+  "rebirth_after_log": "你又在上次醒来的地方醒来。有些东西，跟着你一起回来了。",
+  "event_forewarn": "远处隐有异动…",
+  "event_leave": "离去",
+  "tutorial": [
+   "吐纳：连点或按住可加快吐纳。修为是突破的门槛，突破则境界、灵石两开花。",
+   "建筑：随时间自动产出。先买便宜的把产出滚起来，永远别让灵石闲着。",
+   "奇遇会不时上门。留意每个选项的影响和剩余时间，因果会随你的选择而变。"
+  ],
+  "guide_by_realm": [
+   "点「吐纳」攒灵气修为，先买吐纳法和灵田——修为满一百五十，点金色突破。",
+   "炼丹炉和坊市解锁了：丹药能临时翻倍产量，坊市开始给你赚灵石。",
+   "剑冢加修为、药园加炼丹速度。从这层起冲关有失败率——怕疼就选「稳扎稳打」。",
+   "藏经阁全局增产、护山阵提升离线收益。丹药攒到五颗会自动服用。",
+   "转生解锁了！右栏「转生」可兵解转世：修为换传承点，买永久加成，下一世飞快。",
+   "洞府大幅加速修为。卡关太久会有顿悟或心魔——道心是善是恶，看你的选择。",
+   "诛仙剑阵是压箱底的大杀器，全局产量猛增。灵石紧张就多升坊市。",
+   "大乘之后仙品奇遇更多。当年结下的因果，故人可能陆续上门——恩怨都有回响。",
+   "渡劫了！天劫池事件高风险高回报。突破飞升后，本世山志将刻入碑林。",
+   "一世圆满。兵解转世吧——传承、碑林、隔世的故人都跟着你，再修一世。"
+  ],
+  "hints": {
+   "first_max_xp": "修为已满，可以尝试突破。成功后多出的修为会留到下一境。",
+   "first_pill_stock": "丹房开张：顶栏「丹房」可查库存与丹毒。同种丹从低品质先服，好丹留着关键时刻。",
+   "first_toxic": "丹毒积身了：每 10 点产量降一截，会随时间消散，「清心丹」可大幅化解——劣品丹少吃。",
+   "first_visitor": "故人上门：当年的选择有了回响。恩人护法、仇人搅局——怎么应对，看你。",
+   "first_buff": "灵机入体：顶栏这枚标记是限时增益，倒计时走完便散，抓紧用。",
+   "first_rebirth_ready": "化神已至：右栏「转生」点亮。兵解转世——修为换传承点，买永久加成，下一世快得多。",
+   "first_fail": "突破失败别慌：连败 3 次必定成功，修为保留一半，稳扎稳打更稳。",
+   "first_insight": "顿悟：卡关太久山灵自会点拨——白得的修为，继续。",
+   "first_xinmo": "心魔：产量暂时受损，会自己散去；道心高的人少遇心魔。",
+   "difficulty_pick": "选个难度：随时可在设置里更改，只影响节奏不影响内容。"
+  }
+ },
+ "stagnation": {
+  "min_stay_s_by_realm": [
+   480,
+   600,
+   720,
+   840,
+   960,
+   1080,
+   1200,
+   1320,
+   1440,
+   1560
+  ],
+  "good_weight": 0.6,
+  "insight": {
+   "xp_pct_of_need_min": 0.3,
+   "xp_pct_of_need_max": 0.5,
+   "click_buff_mult": 3,
+   "click_buff_duration_s": 60
   },
-  "bg": {
-    "seed": 20260829,
-    "layer_alphas": [
-      0.1,
-      0.18,
-      0.3
-    ]
+  "xinmo": {
+   "xp_lose_pct_min": 0.05,
+   "xp_lose_pct_max": 0.15,
+   "debuff_mult": 0.7,
+   "debuff_duration_s_min": 60,
+   "debuff_duration_s_max": 180
   },
   "texts": {
-    "offline_title": "山中无甲子",
-    "offline_body_std": "你离山 {duration}，弟子们不敢懈怠：灵气 +{qi}，修为 +{xiufu}，灵石 +{lingshi}，丹药 +{danyao}。离山之人道心有旁骛，所获折半；护山阵荫庇，效率 +{bonus}。",
-    "offline_body_capped": "你这一去太久，山中灵气攒到 {cap_duration} 就满了，再多的随风散去。灵气 +{qi}，修为 +{xiufu}，灵石 +{lingshi}，丹药 +{danyao}。封顶 {cap_hours} 个时辰——常回来看看山。",
-    "offline_body_tiny": "不过转身倒茶的工夫，山中一切如旧。",
-    "offline_capped_hint": "闭关已至八时辰之限，再久灵机涣散",
-    "rebirth_first_hint": "你隐约窥见轮回门径：兵解转世，来世可携传承重修。",
-    "rebirth_panel_title": "兵解 · 转世",
-    "rebirth_panel_quote": "肉身如舟，渡到此岸便够了。",
-    "rebirth_confirm": "轮回一开，此世灵气、灵石、丹药、修为、建筑、境界尽数归尘（丹毒也随之消散）；传承点、传承加成、道心、图鉴、碑林与隔世故人随行。确定转世？",
-    "rebirth_after_log": "你又在上次醒来的地方醒来。有些东西，跟着你一起回来了。",
-    "event_forewarn": "远处隐有异动…",
-    "event_leave": "离去",
-    "tutorial": [
-      "吐纳：连点或按住可加快吐纳。修为是突破的门槛，突破则境界、灵石两开花。",
-      "建筑：随时间自动产出。先买便宜的把产出滚起来，永远别让灵石闲着。",
-      "奇遇：约每炷香上门，三选一。「离去」永远安全——但故事都是选出来的人才有。"
-    ],
-    "guide_by_realm": [
-      "点「吐纳」攒灵气修为，先买吐纳法和灵田——修为满一百五十，点金色突破。",
-      "炼丹炉和坊市解锁了：丹药能临时翻倍产量，坊市开始给你赚灵石。",
-      "剑冢加修为、药园加炼丹速度。从这层起冲关有失败率——怕疼就选「稳扎稳打」。",
-      "藏经阁全局增产、护山阵提升离线收益。丹药攒到五颗会自动服用。",
-      "转生解锁了！右栏「转生」可兵解转世：修为换传承点，买永久加成，下一世飞快。",
-      "洞府大幅加速修为。卡关太久会有顿悟或心魔——道心是善是恶，看你的选择。",
-      "诛仙剑阵是压箱底的大杀器，全局产量猛增。灵石紧张就多升坊市。",
-      "大乘之后仙品奇遇更多。当年结下的因果，故人可能陆续上门——恩怨都有回响。",
-      "渡劫了！天劫池事件高风险高回报。突破飞升后，本世山志将刻入碑林。",
-      "一世圆满。兵解转世吧——传承、碑林、隔世的故人都跟着你，再修一世。"
-    ],
-    "hints": {
-      "first_max_xp": "修为已攒满——点中央下方的金色「突破」即可破境（突破会清零修为，重新积累）。",
-      "first_pill_stock": "丹房开张：顶栏「丹房」可查库存与丹毒。同种丹从低品质先服，好丹留着关键时刻。",
-      "first_toxic": "丹毒积身了：每 10 点产量降一截，会随时间消散，「清心丹」可大幅化解——劣品丹少吃。",
-      "first_visitor": "故人上门：当年的选择有了回响。恩人护法、仇人搅局——怎么应对，看你。",
-      "first_buff": "灵机入体：顶栏这枚标记是限时增益，倒计时走完便散，抓紧用。",
-      "first_rebirth_ready": "化神已至：右栏「转生」点亮。兵解转世——修为换传承点，买永久加成，下一世快得多。",
-      "first_fail": "突破失败别慌：连败 3 次必定成功，修为保留一半，稳扎稳打更稳。",
-      "first_insight": "顿悟：卡关太久山灵自会点拨——白得的修为，继续。",
-      "first_xinmo": "心魔：产量暂时受损，会自己散去；道心高的人少遇心魔。",
-      "difficulty_pick": "选个难度：随时可在设置里更改，只影响节奏不影响内容。"
-    }
+   "insight_title": "顿悟",
+   "insight_text": "你在此境枯坐已久，忽有一线灵光自识海亮起——原来如此，原来如此！",
+   "xinmo_title": "心魔",
+   "xinmo_text": "久困此境，道心蒙尘。夜半打坐时，你竟分不清哪一缕真气是自己的。",
+   "fail_title": "突破未成",
+   "fail_text": "轰然一震，气海震荡。境界壁垒纹丝不动，你吐出一口浊气，盘膝再修。",
+   "qihuo_title": "走火入魔",
+   "qihuo_text": "真气逆行乱窜，如万蚁噬脉！你强压翻涌的气血，许久才把这口血咽回去。"
+  }
+ },
+ "game_time": {
+  "year_name": "灵曜",
+  "start_year": 3,
+  "months_per_year": 12,
+  "days_per_month": 30,
+  "day_per_second": 1
+ },
+ "active_abilities": {
+  "liandanlu": {
+   "key": "kailu",
+   "name": "开炉",
+   "desc": "猛火催丹，立得丹药",
+   "cooldown_s": 600,
+   "pills": 5
   },
-  "stagnation": {
-    "min_stay_s_by_realm": [
-      480,
-      600,
-      720,
-      840,
-      960,
-      1080,
-      1200,
-      1320,
-      1440,
-      1560
-    ],
-    "good_weight": 0.6,
-    "insight": {
-      "xp_pct_of_need_min": 0.3,
-      "xp_pct_of_need_max": 0.5,
-      "click_buff_mult": 3,
-      "click_buff_duration_s": 60
-    },
-    "xinmo": {
-      "xp_lose_pct_min": 0.05,
-      "xp_lose_pct_max": 0.15,
-      "debuff_mult": 0.7,
-      "debuff_duration_s_min": 60,
-      "debuff_duration_s_max": 180
-    },
-    "texts": {
-      "insight_title": "顿悟",
-      "insight_text": "你在此境枯坐已久，忽有一线灵光自识海亮起——原来如此，原来如此！",
-      "xinmo_title": "心魔",
-      "xinmo_text": "久困此境，道心蒙尘。夜半打坐时，你竟分不清哪一缕真气是自己的。",
-      "fail_title": "突破未成",
-      "fail_text": "轰然一震，气海震荡。境界壁垒纹丝不动，你吐出一口浊气，盘膝再修。",
-      "qihuo_title": "走火入魔",
-      "qihuo_text": "真气逆行乱窜，如万蚁噬脉！你强压翻涌的气血，许久才把这口血咽回去。"
-    }
+  "fangshi": {
+   "key": "ganji",
+   "name": "赶集",
+   "desc": "差人下山张罗，奇遇提前上门",
+   "cooldown_s": 300,
+   "next_event_in_s": 30
   },
-  "game_time": {
-    "year_name": "灵曜",
-    "start_year": 3,
-    "months_per_year": 12,
-    "days_per_month": 30,
-    "day_per_second": 1
+  "lianxuedanlu": {
+   "key": "kailu",
+   "name": "开炉",
+   "desc": "血煞催丹，立得魔丹",
+   "cooldown_s": 600,
+   "pills": 5
   },
-  "active_abilities": {
-    "liandanlu": {
-      "key": "kailu",
-      "name": "开炉",
-      "desc": "猛火催丹，立得丹药",
-      "cooldown_s": 600,
-      "pills": 5
-    },
-    "fangshi": {
-      "key": "ganji",
-      "name": "赶集",
-      "desc": "差人下山张罗，奇遇提前上门",
-      "cooldown_s": 300,
-      "next_event_in_s": 30
-    }
-  },
-  "codex": {
-    "tag_names": {
-      "qigai": "雪中老乞",
-      "shanzei": "山道贼首",
-      "huolang": "夜行货郎",
-      "gujian": "剑冢故剑",
-      "huyao": "报恩白狐",
-      "qinshi": "月下琴师"
-    }
-  },
-  "visitors": {
-    "pre_breakthrough_chance": 0.5,
-    "offline_chance": 0.45,
-    "entries": [
-      {
-        "karma": "qigai",
-        "title": "乞翁护法",
-        "stance": "恩",
-        "desc": "你将出关，山门外却立着那雪中老乞，拄杖而笑：当年一饭之恩，今日愿为掌门护法。",
-        "options": [
-          {
-            "text": "请他护法",
-            "fits": [
-              "C"
-            ],
-            "daoxin": 2,
-            "effect": "boost"
-          },
-          {
-            "text": "婉谢好意",
-            "fits": [
-              "A"
-            ],
-            "daoxin": 1,
-            "effect": "none"
-          }
-        ]
-      },
-      {
-        "karma": "shanzei",
-        "title": "贼首堵门",
-        "stance": "怨",
-        "desc": "冲关的紧要关头，山道贼首竟聚众堵了山门，鼓噪之声直上山头。",
-        "options": [
-          {
-            "text": "严阵喝退",
-            "fits": [
-              "C"
-            ],
-            "daoxin": 2,
-            "effect": "none"
-          },
-          {
-            "text": "闭门强闯",
-            "fits": [
-              "B"
-            ],
-            "daoxin": -1,
-            "effect": "disturb"
-          }
-        ]
-      },
-      {
-        "karma": "huolang",
-        "title": "货郎登门",
-        "stance": "债",
-        "desc": "夜行货郎笑吟吟立在阶下，摊开账本：赊的账，也该清了。",
-        "options": [
-          {
-            "text": "如数奉还",
-            "fits": [
-              "B"
-            ],
-            "daoxin": 2,
-            "effect": "pay_lingshi"
-          },
-          {
-            "text": "以物抵债",
-            "fits": [
-              "B"
-            ],
-            "daoxin": -1,
-            "effect": "pay_pill"
-          }
-        ]
-      },
-      {
-        "karma": "gujian",
-        "title": "故剑助阵",
-        "stance": "恩",
-        "desc": "出关前夕，冢中故剑自鸣不止，剑音清越，似愿随你入阵一战。",
-        "options": [
-          {
-            "text": "携剑入关",
-            "fits": [
-              "C"
-            ],
-            "daoxin": 1,
-            "effect": "boost"
-          },
-          {
-            "text": "留剑守山",
-            "fits": [
-              "A"
-            ],
-            "daoxin": 0,
-            "effect": "none"
-          }
-        ]
-      },
-      {
-        "karma": "huyao",
-        "title": "狐妖赠礼",
-        "stance": "缘",
-        "desc": "月下白狐衔着一只木匣登门，匣中丹丸异香扑鼻，放下便走，头也不回。",
-        "options": [
-          {
-            "text": "收下丹丸",
-            "fits": [
-              "A"
-            ],
-            "daoxin": 1,
-            "effect": "gift_pill"
-          },
-          {
-            "text": "追去还礼",
-            "fits": [
-              "C"
-            ],
-            "daoxin": 3,
-            "effect": "none"
-          }
-        ]
-      },
-      {
-        "karma": "qinshi",
-        "title": "琴师抚弦",
-        "stance": "缘",
-        "desc": "冲关前夜，琴师踏月而至：闻你气机不稳，特来抚琴一段，为你压惊。",
-        "options": [
-          {
-            "text": "听琴安神",
-            "fits": [
-              "C"
-            ],
-            "daoxin": 2,
-            "effect": "calm"
-          },
-          {
-            "text": "心绪自定",
-            "fits": [
-              "A"
-            ],
-            "daoxin": 0,
-            "effect": "none"
-          }
-        ]
-      }
-    ],
-    "boost_rate_add": 0.1,
-    "disturb_rate_add": -0.1,
-    "pay_lingshi_pct": 0.05,
-    "pay_pill_n": 5,
-    "gift_pill_n": 5
-  },
-  "offline_dreams": {
-    "chance": 0.55,
-    "tiers": [
-      {
-        "min_hours": 2,
-        "max_hours": 4,
-        "events": [
-          {
-            "title": "夜灯无影",
-            "desc": "弟子来报：这几夜灵田里总有灯影晃动，提灯去查，又空无一人。",
-            "options": [
-              {
-                "text": "彻查灯影",
-                "fits": [
-                  "C"
-                ],
-                "daoxin": 1
-              },
-              {
-                "text": "由它去吧",
-                "fits": [
-                  "A"
-                ],
-                "daoxin": 0
-              }
-            ]
-          },
-          {
-            "title": "灵泉泛沫",
-            "desc": "弟子来报：灵泉眼这几日泛起细沫，泉水却比往日甘冽。",
-            "options": [
-              {
-                "text": "取水验之",
-                "fits": [
-                  "A"
-                ],
-                "daoxin": 0
-              },
-              {
-                "text": "封泉静养",
-                "fits": [
-                  "C"
-                ],
-                "daoxin": 1
-              }
-            ]
-          },
-          {
-            "title": "鹤栖檐角",
-            "desc": "弟子来报：有鹤连宿檐角，赶也赶不走，只歪头看你窗户。",
-            "options": [
-              {
-                "text": "撒谷喂鹤",
-                "fits": [
-                  "A"
-                ],
-                "daoxin": 2
-              },
-              {
-                "text": "登高送鹤",
-                "fits": [
-                  "C"
-                ],
-                "daoxin": 1
-              }
-            ]
-          },
-          {
-            "title": "客留空帖",
-            "desc": "弟子来报：有客来访未遇，留下一张空帖，帖角有淡淡剑气。",
-            "options": [
-              {
-                "text": "收帖供奉",
-                "fits": [
-                  "E"
-                ],
-                "daoxin": 0
-              },
-              {
-                "text": "随手搁置",
-                "fits": [
-                  "A"
-                ],
-                "daoxin": 0
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "min_hours": 4,
-        "max_hours": 8,
-        "events": [
-          {
-            "title": "山中夜话",
-            "desc": "弟子来报：夜半闻得林中有人对弈，落子清越，寻去只见两方石凳尚温。",
-            "options": [
-              {
-                "text": "席地对弈",
-                "fits": [
-                  "D"
-                ],
-                "daoxin": 0
-              },
-              {
-                "text": "敛容一拜",
-                "fits": [
-                  "C"
-                ],
-                "daoxin": 2
-              }
-            ]
-          },
-          {
-            "title": "草庐新痕",
-            "desc": "弟子来报：后山多出一座空草庐，灶是热的，人却无踪。",
-            "options": [
-              {
-                "text": "留庐待人",
-                "fits": [
-                  "C"
-                ],
-                "daoxin": 1
-              },
-              {
-                "text": "入庐小憩",
-                "fits": [
-                  "A"
-                ],
-                "daoxin": 0
-              }
-            ]
-          },
-          {
-            "title": "药香满谷",
-            "desc": "弟子来报：这几日满谷药香不散，蜂蝶皆醉，落在檐下不飞。",
-            "options": [
-              {
-                "text": "采香入药",
-                "fits": [
-                  "A"
-                ],
-                "daoxin": 0
-              },
-              {
-                "text": "静谷养香",
-                "fits": [
-                  "D"
-                ],
-                "daoxin": 2
-              }
-            ]
-          },
-          {
-            "title": "稚子献桃",
-            "desc": "弟子来报：山下来了个牧童，送上一篮鲜桃，说是给山上老神仙的。",
-            "options": [
-              {
-                "text": "回赠灵果",
-                "fits": [
-                  "A"
-                ],
-                "daoxin": 3
-              },
-              {
-                "text": "笑纳鲜桃",
-                "fits": [
-                  "C"
-                ],
-                "daoxin": 1
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "min_hours": 8,
-        "max_hours": 99,
-        "events": [
-          {
-            "title": "碑前生花",
-            "desc": "弟子来报：后山旧碑之前，竟开出一丛雪色花，夜夜有光，如有人日日浇灌。",
-            "options": [
-              {
-                "text": "移花入册",
-                "fits": [
-                  "D"
-                ],
-                "daoxin": 0
-              },
-              {
-                "text": "筑栏护花",
-                "fits": [
-                  "C"
-                ],
-                "daoxin": 2
-              }
-            ]
-          },
-          {
-            "title": "星坠成潭",
-            "desc": "弟子来报：夜里有星坠入灵泉，泉水至今泛着碎星，掬水一捧，掌心微热。",
-            "options": [
-              {
-                "text": "引星入体",
-                "fits": [
-                  "D"
-                ],
-                "daoxin": 0
-              },
-              {
-                "text": "守潭不取",
-                "fits": [
-                  "C"
-                ],
-                "daoxin": 1
-              }
-            ]
-          },
-          {
-            "title": "故人音书",
-            "desc": "弟子来报：案头多出一封无署名的信，字迹被水洇过，只辨得「珍重」二字。",
-            "options": [
-              {
-                "text": "焚香回信",
-                "fits": [
-                  "E"
-                ],
-                "daoxin": 2
-              },
-              {
-                "text": "收信入怀",
-                "fits": [
-                  "A"
-                ],
-                "daoxin": 0
-              }
-            ]
-          },
-          {
-            "title": "山鸣如应",
-            "desc": "弟子来报：你离山这几日，每到深夜，主峰便低鸣一声，像是在数着日子。",
-            "options": [
-              {
-                "text": "登顶相和",
-                "fits": [
-                  "C"
-                ],
-                "daoxin": 2
-              },
-              {
-                "text": "静听其意",
-                "fits": [
-                  "A"
-                ],
-                "daoxin": 1
-              }
-            ]
-          }
-        ]
-      }
+  "xueshafang": {
+   "key": "ganji",
+   "name": "赶集",
+   "desc": "差人下山张罗，奇遇提前上门",
+   "cooldown_s": 300,
+   "next_event_in_s": 30
+  }
+ },
+ "codex": {
+  "tag_names": {
+   "qigai": "雪中老乞",
+   "shanzei": "山道贼首",
+   "huolang": "夜行货郎",
+   "gujian": "剑冢故剑",
+   "huyao": "报恩白狐",
+   "qinshi": "月下琴师"
+  }
+ },
+ "visitors": {
+  "pre_breakthrough_chance": 0.5,
+  "offline_chance": 0.45,
+  "entries": [
+   {
+    "karma": "qigai",
+    "title": "乞翁护法",
+    "stance": "恩",
+    "desc": "你将出关，山门外却立着那雪中老乞，拄杖而笑：当年一饭之恩，今日愿为掌门护法。",
+    "options": [
+     {
+      "text": "请他护法",
+      "fits": [
+       "C"
+      ],
+      "daoxin": 2,
+      "effect": "boost"
+     },
+     {
+      "text": "婉谢好意",
+      "fits": [
+       "A"
+      ],
+      "daoxin": 1,
+      "effect": "none"
+     }
     ]
-  },
-  "chronicle": {
-    "cap": 40,
-    "templates": {
-      "breakthrough": "{date}，破境入{name}，钟鸣竟日。",
-      "event": "{date}，遇「{title}」，{choice}。",
-      "visitor": "{date}，{title}，山中一叙。",
-      "insight": "{date}，静极生悟，道心一澄。",
-      "qihuo": "{date}，走火入魔，闭关调息。",
-      "xinmo": "{date}，心魔来袭，折修自省。",
-      "dream": "{date}，梦中山事，醒来怅然。",
-      "rebirth": "{date}，兵解转世，此世终。",
-      "ascension": "{date}，飞升，山鸣谷应。"
-      ,"disciple_expel": "{date}，逐{name}出山门，师徒缘尽。"
-    },
-    "stele_title": "灵曜{year}年 · 第{n}世",
-    "stele_max_lines": 10,
-    "stele_footer": "——{realm}之世"
-  },
-  "seasons": [
-    {
-      "name": "春",
-      "tints": [
-        "rgba(105,155,105,.20)",
-        "rgba(130,175,120,.16)",
-        "rgba(140,160,140,.12)"
-      ]
-    },
-    {
-      "name": "夏",
-      "tints": [
-        "rgba(35,70,95,.26)",
-        "rgba(55,115,80,.18)",
-        "rgba(65,80,115,.20)"
-      ]
-    },
-    {
-      "name": "秋",
-      "tints": [
-        "rgba(175,105,50,.20)",
-        "rgba(185,140,55,.16)",
-        "rgba(130,110,85,.18)"
-      ]
-    },
-    {
-      "name": "冬",
-      "tints": [
-        "rgba(150,152,160,.24)",
-        "rgba(172,178,190,.20)",
-        "rgba(85,110,135,.18)"
-      ]
-    }
-  ],
-  "spirit_root": {
-    "types": [
-      {
-        "key": "伪",
-        "weight": 40,
-        "xp_mult": 0.85,
-        "desc": "五行混杂，吸纳灵气效果差——但传闻伪灵根自有造化。"
-      },
-      {
-        "key": "真",
-        "weight": 30,
-        "xp_mult": 1,
-        "desc": "两三行灵根，寻常资质。"
-      },
-      {
-        "key": "异",
-        "weight": 20,
-        "xp_mult": 1.15,
-        "desc": "雷冰风等变异灵根，宗门争抢的天之骄子。"
-      },
-      {
-        "key": "天",
-        "weight": 10,
-        "xp_mult": 1.35,
-        "desc": "五行单一圆满，修炼一日千里。"
-      }
-    ],
-    "element_note": "灵根偏向五行之一，斗法中同属性功法威力+8%。"
-  },
-  "battle": {
-    "ranks": [
-      {
-        "min": 0,
-        "name": "凡品"
-      },
-      {
-        "min": 40,
-        "name": "灵品"
-      },
-      {
-        "min": 120,
-        "name": "珍品"
-      },
-      {
-        "min": 300,
-        "name": "仙品"
-      }
-    ],
-    "endgame": {
-      "mode": "ko",
-      "exhaust_on": true,
-      "exhaust_start_round": 13,
-      "exhaust_pct_per_round": 0.03,
-      "exhaust_cap_pct": 0.3
-    }
-  },
-  "difficulty": {
-    "easy": {
-      "label": "简单",
-      "xp_mult": 3.5,
-      "fail_rate_add": 0.1,
-      "qihuo_add": -0.05,
-      "desc": "修为获取大幅提升，冲关更稳——适合休闲看剧情"
-    },
-    "normal": {
-      "label": "正常",
-      "xp_mult": 2,
-      "fail_rate_add": 0,
-      "qihuo_add": 0,
-      "desc": "标准节奏：熟练操作约 40 分钟一世"
-    },
-    "hard": {
-      "label": "困难",
-      "xp_mult": 1,
-      "fail_rate_add": -0.1,
-      "qihuo_add": 0.1,
-      "desc": "修为获取减半，失败率更高——硬核渡劫"
-    }
-  },
-  "update_notes": {
-    "version": "v0.21.0",
-    "title": "更 新 公 告",
-    "lines": [
-      "【仙侠新颜】全屏背景重绘：远山剪影、云雾带、宣纸细纹——手机两侧与顶部不再裸露纯色；长按吐纳的蓝色色块已彻底去除。",
-      "【地图导航】右栏新增「地图」：整页切换的水墨灵山舆图，首批开放丹房、市场两处地点（更多去处陆续开化）；所有页面顶部都有「返回首页/上一页」。",
-      "【市场开张】地图进市场：息壤/聚灵符/悟道茶（价格随产业水涨船高），还能把多余丹药与重复装备折价卖给散修。",
-      "【主线·掌门之路】右栏新增「主线」：十个章节跟随境界推进（序章继任掌门→终章帝路成帝），31 个任务、章节剧情与灵石奖励。",
-      "【传承·掌门亲传】主线第一章收亲传弟子，可投喂丹药加速其成长；掌门化神传位太上长老、弟子升代理掌门；弟子成材触发「代际传承」四选一——继续掌门/太上长老/云游/闭关，四种结局给下一代不同起点，代代轮回。",
-      "【新手引导】首次进入 5 步分步引导（吐纳/资源/突破/丹房地图/主线试炼），可跳过，设置页可重看。"
+   },
+   {
+    "karma": "shanzei",
+    "title": "贼首堵门",
+    "stance": "怨",
+    "desc": "冲关的紧要关头，山道贼首竟聚众堵了山门，鼓噪之声直上山头。",
+    "options": [
+     {
+      "text": "严阵喝退",
+      "fits": [
+       "C"
+      ],
+      "daoxin": 2,
+      "effect": "none"
+     },
+     {
+      "text": "闭门强闯",
+      "fits": [
+       "B"
+      ],
+      "daoxin": -1,
+      "effect": "disturb"
+     }
     ]
-  },
-  "relics": [
-    {
-      "id": "mingdao",
-      "name": "名刀·司命",
-      "kind": "life_save",
-      "element": "金",
-      "price": 250000,
-      "reforge_price": 125000,
-      "desc": "致死一击时碎裂免死：渡劫改判普通失败（修为折半）；大帝雷劫容错+1。碎裂后花半价重铸。"
-    },
-    {
-      "id": "huanhunjia",
-      "name": "九转还魂甲",
-      "kind": "life_save",
-      "element": "土",
-      "price": 50000000,
-      "desc": "死亡时不入轮回，原地复活：修为折半+走火，渡劫终止。一世一次，转生重置。"
-    }
+   },
+   {
+    "karma": "huolang",
+    "title": "货郎登门",
+    "stance": "债",
+    "desc": "夜行货郎笑吟吟立在阶下，摊开账本：赊的账，也该清了。",
+    "options": [
+     {
+      "text": "如数奉还",
+      "fits": [
+       "B"
+      ],
+      "daoxin": 2,
+      "effect": "pay_lingshi"
+     },
+     {
+      "text": "以物抵债",
+      "fits": [
+       "B"
+      ],
+      "daoxin": -1,
+      "effect": "pay_pill"
+     }
+    ]
+   },
+   {
+    "karma": "gujian",
+    "title": "故剑助阵",
+    "stance": "恩",
+    "desc": "出关前夕，冢中故剑自鸣不止，剑音清越，似愿随你入阵一战。",
+    "options": [
+     {
+      "text": "携剑入关",
+      "fits": [
+       "C"
+      ],
+      "daoxin": 1,
+      "effect": "boost"
+     },
+     {
+      "text": "留剑守山",
+      "fits": [
+       "A"
+      ],
+      "daoxin": 0,
+      "effect": "none"
+     }
+    ]
+   },
+   {
+    "karma": "huyao",
+    "title": "狐妖赠礼",
+    "stance": "缘",
+    "desc": "月下白狐衔着一只木匣登门，匣中丹丸异香扑鼻，放下便走，头也不回。",
+    "options": [
+     {
+      "text": "收下丹丸",
+      "fits": [
+       "A"
+      ],
+      "daoxin": 1,
+      "effect": "gift_pill"
+     },
+     {
+      "text": "追去还礼",
+      "fits": [
+       "C"
+      ],
+      "daoxin": 3,
+      "effect": "none"
+     }
+    ]
+   },
+   {
+    "karma": "qinshi",
+    "title": "琴师抚弦",
+    "stance": "缘",
+    "desc": "冲关前夜，琴师踏月而至：闻你气机不稳，特来抚琴一段，为你压惊。",
+    "options": [
+     {
+      "text": "听琴安神",
+      "fits": [
+       "C"
+      ],
+      "daoxin": 2,
+      "effect": "calm"
+     },
+     {
+      "text": "心绪自定",
+      "fits": [
+       "A"
+      ],
+      "daoxin": 0,
+      "effect": "none"
+     }
+    ]
+   }
   ],
-  "xinmo": {
-    "unlock": 30,
-    "decay_per_game_year": 0.5,
-    "intrusion_base": 0.05,
-    "intrusion_xinmo_add": 0.1,
-    "intrusion_cap_xinmo": 60,
-    "intrusion_rate_penalty": 0.15,
-    "rage_chance": 0.15,
-    "rage_xiufu_loss_pct": 0.5,
-    "acts": {
-      "guanxiang": {
-        "name": "妄念观想",
-        "cd_s": 180,
-        "xinmo": 3,
-        "unlock_xinmo": 0,
-        "min_realm": 0,
-        "xiufu_pct": 0.005,
-        "desc": "放任杂念游走一周天——少量增长心魔，并取得些许修为"
-      },
-      "jinyan": {
-        "name": "偷阅禁卷",
-        "cd_s": 480,
-        "xinmo": 5,
-        "unlock_xinmo": 0,
-        "min_realm": 1,
-        "daoxin": -1,
-        "xiufu_pct": 0.01,
-        "desc": "翻阅封存禁法——增长心魔与修为，道心略损"
-      },
-      "lve": {
-        "name": "下山劫掠",
-        "cd_s": 480,
-        "xinmo": 12,
-        "desc": "拦路夺过路修士的灵石袋——灵石（120~240息产量×心魔加成）+修为（下境需求3%）"
-      },
-      "xueji": {
-        "name": "血祭修炼",
-        "cd_s": 1800,
-        "xinmo": 20,
-        "desc": "以生魂祭鼎——全局产量×2，一炷香（120秒）",
-        "no_decay_s": 120
-      },
-      "heishi": {
-        "name": "黑市购丹",
-        "cd_s": 1800,
-        "xinmo": 6,
-        "desc": "来路不明的便宜丹——两颗劣/凡品丹，半价"
-      }
-    },
-    "thresholds": [
-      {
-        "min": 30,
-        "name": "心魔滋生",
-        "desc": "解锁邪修；大帝雷劫 −6%；突破 −5%；凶事更多"
-      },
-      {
-        "min": 60,
-        "name": "心魔缠身",
-        "desc": "帝劫 −12%；突破 −12%；走火率 +10%；清心丹排毒减半"
-      },
-      {
-        "min": 85,
-        "name": "入魔",
-        "desc": "帝劫 −20%；突破 −20%；每次突破 15% 心魔暴走（修为−50%）"
-      }
+  "boost_rate_add": 0.1,
+  "disturb_rate_add": -0.1,
+  "pay_lingshi_pct": 0.05,
+  "pay_pill_n": 5,
+  "gift_pill_n": 5
+ },
+ "offline_dreams": {
+  "chance": 0.55,
+  "tiers": [
+   {
+    "min_hours": 2,
+    "max_hours": 4,
+    "events": [
+     {
+      "title": "夜灯无影",
+      "desc": "弟子来报：这几夜灵田里总有灯影晃动，提灯去查，又空无一人。",
+      "options": [
+       {
+        "text": "彻查灯影",
+        "fits": [
+         "C"
+        ],
+        "daoxin": 1
+       },
+       {
+        "text": "由它去吧",
+        "fits": [
+         "A"
+        ],
+        "daoxin": 0
+       }
+      ]
+     },
+     {
+      "title": "灵泉泛沫",
+      "desc": "弟子来报：灵泉眼这几日泛起细沫，泉水却比往日甘冽。",
+      "options": [
+       {
+        "text": "取水验之",
+        "fits": [
+         "A"
+        ],
+        "daoxin": 0
+       },
+       {
+        "text": "封泉静养",
+        "fits": [
+         "C"
+        ],
+        "daoxin": 1
+       }
+      ]
+     },
+     {
+      "title": "鹤栖檐角",
+      "desc": "弟子来报：有鹤连宿檐角，赶也赶不走，只歪头看你窗户。",
+      "options": [
+       {
+        "text": "撒谷喂鹤",
+        "fits": [
+         "A"
+        ],
+        "daoxin": 2
+       },
+       {
+        "text": "登高送鹤",
+        "fits": [
+         "C"
+        ],
+        "daoxin": 1
+       }
+      ]
+     },
+     {
+      "title": "客留空帖",
+      "desc": "弟子来报：有客来访未遇，留下一张空帖，帖角有淡淡剑气。",
+      "options": [
+       {
+        "text": "收帖供奉",
+        "fits": [
+         "E"
+        ],
+        "daoxin": 0
+       },
+       {
+        "text": "随手搁置",
+        "fits": [
+         "A"
+        ],
+        "daoxin": 0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "min_hours": 4,
+    "max_hours": 8,
+    "events": [
+     {
+      "title": "山中夜话",
+      "desc": "弟子来报：夜半闻得林中有人对弈，落子清越，寻去只见两方石凳尚温。",
+      "options": [
+       {
+        "text": "席地对弈",
+        "fits": [
+         "D"
+        ],
+        "daoxin": 0
+       },
+       {
+        "text": "敛容一拜",
+        "fits": [
+         "C"
+        ],
+        "daoxin": 2
+       }
+      ]
+     },
+     {
+      "title": "草庐新痕",
+      "desc": "弟子来报：后山多出一座空草庐，灶是热的，人却无踪。",
+      "options": [
+       {
+        "text": "留庐待人",
+        "fits": [
+         "C"
+        ],
+        "daoxin": 1
+       },
+       {
+        "text": "入庐小憩",
+        "fits": [
+         "A"
+        ],
+        "daoxin": 0
+       }
+      ]
+     },
+     {
+      "title": "药香满谷",
+      "desc": "弟子来报：这几日满谷药香不散，蜂蝶皆醉，落在檐下不飞。",
+      "options": [
+       {
+        "text": "采香入药",
+        "fits": [
+         "A"
+        ],
+        "daoxin": 0
+       },
+       {
+        "text": "静谷养香",
+        "fits": [
+         "D"
+        ],
+        "daoxin": 2
+       }
+      ]
+     },
+     {
+      "title": "稚子献桃",
+      "desc": "弟子来报：山下来了个牧童，送上一篮鲜桃，说是给山上老神仙的。",
+      "options": [
+       {
+        "text": "回赠灵果",
+        "fits": [
+         "A"
+        ],
+        "daoxin": 3
+       },
+       {
+        "text": "笑纳鲜桃",
+        "fits": [
+         "C"
+        ],
+        "daoxin": 1
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "min_hours": 8,
+    "max_hours": 99,
+    "events": [
+     {
+      "title": "碑前生花",
+      "desc": "弟子来报：后山旧碑之前，竟开出一丛雪色花，夜夜有光，如有人日日浇灌。",
+      "options": [
+       {
+        "text": "移花入册",
+        "fits": [
+         "D"
+        ],
+        "daoxin": 0
+       },
+       {
+        "text": "筑栏护花",
+        "fits": [
+         "C"
+        ],
+        "daoxin": 2
+       }
+      ]
+     },
+     {
+      "title": "星坠成潭",
+      "desc": "弟子来报：夜里有星坠入灵泉，泉水至今泛着碎星，掬水一捧，掌心微热。",
+      "options": [
+       {
+        "text": "引星入体",
+        "fits": [
+         "D"
+        ],
+        "daoxin": 0
+       },
+       {
+        "text": "守潭不取",
+        "fits": [
+         "C"
+        ],
+        "daoxin": 1
+       }
+      ]
+     },
+     {
+      "title": "故人音书",
+      "desc": "弟子来报：案头多出一封无署名的信，字迹被水洇过，只辨得「珍重」二字。",
+      "options": [
+       {
+        "text": "焚香回信",
+        "fits": [
+         "E"
+        ],
+        "daoxin": 2
+       },
+       {
+        "text": "收信入怀",
+        "fits": [
+         "A"
+        ],
+        "daoxin": 0
+       }
+      ]
+     },
+     {
+      "title": "山鸣如应",
+      "desc": "弟子来报：你离山这几日，每到深夜，主峰便低鸣一声，像是在数着日子。",
+      "options": [
+       {
+        "text": "登顶相和",
+        "fits": [
+         "C"
+        ],
+        "daoxin": 2
+       },
+       {
+        "text": "静听其意",
+        "fits": [
+         "A"
+        ],
+        "daoxin": 1
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "chronicle": {
+  "cap": 40,
+  "templates": {
+   "breakthrough": "{date}，破境入{name}，钟鸣竟日。",
+   "event": "{date}，遇「{title}」，{choice}。",
+   "visitor": "{date}，{title}，山中一叙。",
+   "insight": "{date}，静极生悟，道心一澄。",
+   "qihuo": "{date}，走火入魔，闭关调息。",
+   "xinmo": "{date}，心魔来袭，折修自省。",
+   "dream": "{date}，梦中山事，醒来怅然。",
+   "rebirth": "{date}，兵解转世，此世终。",
+   "ascension": "{date}，飞升，山鸣谷应。",
+   "disciple_expel": "{date}，逐{name}出山门，师徒缘尽。",
+   "disciple_jail": "{date}，{name}因子身之罪押入后山，禁闭 {term} 日。",
+   "disciple_reform": "{date}，{name}刑满自新，重入山门。",
+   "disciple_leave": "{date}，{name}疑心已绝，不告而别。",
+   "disciple_execute": "{date}，{name}因掌门处置而亡，山门自此多了一段无声因果。"
+  },
+  "stele_title": "灵曜{year}年 · 第{n}世",
+  "stele_max_lines": 10,
+  "stele_footer": "——{realm}之世"
+ },
+ "seasons": [
+  {
+   "name": "春",
+   "tints": [
+    "rgba(105,155,105,.20)",
+    "rgba(130,175,120,.16)",
+    "rgba(140,160,140,.12)"
+   ]
+  },
+  {
+   "name": "夏",
+   "tints": [
+    "rgba(35,70,95,.26)",
+    "rgba(55,115,80,.18)",
+    "rgba(65,80,115,.20)"
+   ]
+  },
+  {
+   "name": "秋",
+   "tints": [
+    "rgba(175,105,50,.20)",
+    "rgba(185,140,55,.16)",
+    "rgba(130,110,85,.18)"
+   ]
+  },
+  {
+   "name": "冬",
+   "tints": [
+    "rgba(150,152,160,.24)",
+    "rgba(172,178,190,.20)",
+    "rgba(85,110,135,.18)"
+   ]
+  }
+ ],
+ "spirit_root": {
+  "types": [
+   {
+    "key": "伪",
+    "weight": 40,
+    "xp_mult": 0.85,
+    "desc": "五行混杂，吸纳灵气效果差——但传闻伪灵根自有造化。"
+   },
+   {
+    "key": "真",
+    "weight": 30,
+    "xp_mult": 1,
+    "desc": "两三行灵根，寻常资质。"
+   },
+   {
+    "key": "异",
+    "weight": 20,
+    "xp_mult": 1.15,
+    "desc": "雷冰风等变异灵根，宗门争抢的天之骄子。"
+   },
+   {
+    "key": "天",
+    "weight": 10,
+    "xp_mult": 1.35,
+    "desc": "五行单一圆满，修炼一日千里。"
+   }
+  ],
+  "element_note": "灵根偏向五行之一，斗法中同属性功法威力+8%。"
+ },
+ "battle": {
+  "ranks": [
+   {
+    "min": 0,
+    "name": "凡品"
+   },
+   {
+    "min": 40,
+    "name": "灵品"
+   },
+   {
+    "min": 120,
+    "name": "珍品"
+   },
+   {
+    "min": 300,
+    "name": "仙品"
+   }
+  ],
+  "endgame": {
+   "mode": "ko",
+   "exhaust_on": true,
+   "exhaust_start_round": 13,
+   "exhaust_pct_per_round": 0.03,
+   "exhaust_cap_pct": 0.3
+  }
+ },
+ "difficulty": {
+  "easy": {
+   "label": "简单",
+   "xp_mult": 3.5,
+   "fail_rate_add": 0.1,
+   "qihuo_add": -0.05,
+   "desc": "修为获取大幅提升，冲关更稳——适合休闲看剧情"
+  },
+  "normal": {
+   "label": "正常",
+   "xp_mult": 2,
+   "fail_rate_add": 0,
+   "qihuo_add": 0,
+   "desc": "标准节奏：熟练操作约 40 分钟一世"
+  },
+  "hard": {
+   "label": "困难",
+   "xp_mult": 1,
+   "fail_rate_add": -0.1,
+   "qihuo_add": 0.1,
+   "desc": "修为获取减半，失败率更高——硬核渡劫"
+  }
+ },
+ "update_notes": {
+  "version": "v0.21.0",
+  "title": "更 新 公 告",
+  "lines": [
+   "【仙侠新颜】全屏背景重绘：远山剪影、云雾带、宣纸细纹——手机两侧与顶部不再裸露纯色；长按吐纳的蓝色色块已彻底去除。",
+   "【地图导航】右栏新增「地图」：整页切换的水墨灵山舆图，首批开放丹房、市场两处地点（更多去处陆续开化）；所有页面顶部都有「返回首页/上一页」。",
+   "【市场开张】地图进市场：息壤/聚灵符/悟道茶（价格随产业水涨船高），还能把多余丹药与重复装备折价卖给散修。",
+   "【主线·掌门之路】右栏新增「主线」：十个章节跟随境界推进（序章继任掌门→终章帝路成帝），31 个任务、章节剧情与灵石奖励。",
+   "【传承·掌门亲传】主线第一章收亲传弟子，可投喂丹药加速其成长；掌门化神传位太上长老、弟子升代理掌门；弟子成材触发「代际传承」四选一——继续掌门/太上长老/云游/闭关，四种结局给下一代不同起点，代代轮回。",
+   "【新手引导】首次进入 5 步分步引导（吐纳/资源/突破/丹房地图/主线试炼），可跳过，设置页可重看。"
+  ]
+ },
+ "relics": [
+  {
+   "id": "mingdao",
+   "name": "名刀·司命",
+   "kind": "life_save",
+   "element": "金",
+   "price": 250000,
+   "reforge_price": 125000,
+   "desc": "致死一击时碎裂免死：渡劫改判普通失败（修为折半）；大帝雷劫容错+1。碎裂后花半价重铸。"
+  },
+  {
+   "id": "huanhunjia",
+   "name": "九转还魂甲",
+   "kind": "life_save",
+   "element": "土",
+   "price": 50000000,
+   "desc": "死亡时不入轮回，原地复活：修为折半+走火，渡劫终止。一世一次，转生重置。"
+  }
+ ],
+ "xinmo": {
+  "unlock": 30,
+  "decay_per_game_year": 0.5,
+  "intrusion_base": 0.05,
+  "intrusion_xinmo_add": 0.1,
+  "intrusion_cap_xinmo": 60,
+  "intrusion_rate_penalty": 0.15,
+  "rage_chance": 0.15,
+  "rage_xiufu_loss_pct": 0.5,
+  "acts": {
+   "guanxiang": {
+    "name": "妄念观想",
+    "cd_s": 180,
+    "xinmo": 3,
+    "unlock_xinmo": 0,
+    "min_realm": 0,
+    "xiufu_pct": 0.005,
+    "desc": "放任杂念游走一周天——少量增长心魔，并取得些许修为"
+   },
+   "jinyan": {
+    "name": "偷阅禁卷",
+    "cd_s": 480,
+    "xinmo": 5,
+    "unlock_xinmo": 0,
+    "min_realm": 1,
+    "daoxin": -1,
+    "xiufu_pct": 0.01,
+    "desc": "翻阅封存禁法——增长心魔与修为，道心略损"
+   },
+   "lve": {
+    "name": "下山劫掠",
+    "cd_s": 480,
+    "xinmo": 12,
+    "desc": "拦路夺过路修士的灵石袋——灵石（120~240息产量×心魔加成）+修为（下境需求3%）"
+   },
+   "xueji": {
+    "name": "血祭修炼",
+    "cd_s": 1800,
+    "xinmo": 20,
+    "desc": "以生魂祭鼎——全局产量×2，一炷香（120秒）",
+    "no_decay_s": 120
+   },
+   "heishi": {
+    "name": "黑市购丹",
+    "cd_s": 1800,
+    "xinmo": 6,
+    "price": 2000,
+    "base_price": 4000,
+    "currency": "lingshi",
+    "quantity": 2,
+    "pill_ids": ["xiuling", "zhuoyuan", "qingxin"],
+    "qualities": ["劣", "凡"],
+    "desc": "来路不明的便宜丹——两颗劣/凡品丹，半价（2000魔晶）"
+   }
+  },
+  "thresholds": [
+   {
+    "min": 30,
+    "name": "心魔滋生",
+    "desc": "解锁邪修；大帝雷劫 −6%；突破 −5%；凶事更多"
+   },
+   {
+    "min": 60,
+    "name": "心魔缠身",
+    "desc": "帝劫 −12%；突破 −12%；走火率 +10%；清心丹排毒减半"
+   },
+   {
+    "min": 85,
+    "name": "入魔",
+    "desc": "帝劫 −20%；突破 −20%；每次突破 15% 心魔暴走（修为−50%）"
+   }
+  ],
+  "decay_ms_per_year": 120000
+ },
+ "path": {
+  "enter": {
+   "name": "堕魔",
+   "xinmo_min": 40,
+   "chain_xinmo_min": 30,
+   "chapter_min": 2,
+   "chain_id": "mo_xin_chu_dong",
+   "dark_pool": "DARK",
+   "once_per_life": true,
+   "refuse_flag": "refused_dark",
+   "desc": "心魔积到一定程度，夜半自有人叩门。走完「魔心初动」三幕，末幕由你决定跳不跳。"
+  },
+  "xie": {
+   "name": "魔道",
+   "deep_xinmo": 75,
+   "deep_daoxing_cost": 0.3,
+    "deep_optional": true,
+    "xinmo_suppress_cap": 0.70,
+    "battle_pool": "replace",
+   "rebirth_gain_per_entry": 0.1,
+   "breakthrough": {
+     "base": 0.8,
+     "xinmo_step": 20,
+    "xinmo_add": 0.05,
+     "cap": 0.9,
+     "pity_success": 3,
+     "fail_keep_xp_ratio": 0.5,
+     "fail_cooldown_s": 10,
+     "fail_xinmo": 15
+   },
+   "tribulation": {
+    "base_p": 0.65,
+    "strikes": 9,
+    "death_layers": 3,
+    "fail_xiufu_pct_per_layer": 0.35
+   },
+   "exit": {
+    "xinmo_max": 29,
+    "daoxin_penalty": 5,
+    "xuesha_zero": true,
+    "building_seal": true
+   },
+   "xinmo_as_currency": {
+    "per_breakthrough_cost": 40,
+    "desc": "渡魔劫时献祭 40 心魔，换一次必成（不可逆）"
+   },
+   "rebirth_reset": {
+    "clears": [
+     "path",
+     "xuesha",
+     "xinmo",
+     "xie_chapter",
+     "mo_realm",
+     "mo_buildings_level",
+     "mo_cards_owned",
+     "refused_dark"
     ],
-    "decay_ms_per_year": 120000
+    "keeps": [
+     "steles",
+     "chronicle_lines"
+    ],
+    "note": "转生后回到练气、正道、心魔 0。每一世重新决定是否堕魔。"
+   }
   },
-  "path": {
-    "enter": {
-      "name": "堕魔",
-      "xinmo_min": 40,
-      "chain_xinmo_min": 30,
-      "chapter_min": 2,
-      "chain_id": "mo_xin_chu_dong",
-      "dark_pool": "DARK",
-      "once_per_life": true,
-      "refuse_flag": "refused_dark",
-      "desc": "心魔积到一定程度，夜半自有人叩门。走完「魔心初动」三幕，末幕由你决定跳不跳。"
-    },
-    "xie": {
-      "name": "魔道",
-      "deep_xinmo": 75,
-      "deep_daoxing_cost": 0.3,
-      "deep_optional": true,
-      "battle_pool": "replace",
-      "rebirth_gain_per_entry": 0.1,
-      "breakthrough": {
-        "base": 0.6,
-        "xinmo_step": 20,
-        "xinmo_add": 0.05,
-        "cap": 0.9,
-        "fail_xinmo": 15
-      },
-      "tribulation": {
-        "base_p": 0.65,
-        "strikes": 9,
-        "death_layers": 3,
-        "fail_xiufu_pct_per_layer": 0.35
-      },
-      "exit": {
-        "xinmo_max": 29,
-        "daoxin_penalty": 5,
-        "xuesha_zero": true,
-        "building_seal": true
-      },
-      "xinmo_as_currency": {
-        "per_breakthrough_cost": 40,
-        "desc": "渡魔劫时献祭 40 心魔，换一次必成（不可逆）"
-      },
-      "rebirth_reset": {
-        "clears": [
-          "path",
-          "xuesha",
-          "xinmo",
-          "xie_chapter",
-          "mo_realm",
-          "mo_buildings_level",
-          "mo_cards_owned",
-          "refused_dark"
-        ],
-        "keeps": [
-          "steles",
-          "chronicle_lines"
-        ],
-        "note": "转生后回到练气、正道、心魔 0。每一世重新决定是否堕魔。"
-      }
-    },
-    "zheng": {
-      "name": "正道"
-    }
+  "zheng": {
+   "name": "正道"
+  }
+ },
+ "xuesha": {
+    "cap": 1000000,
+  "sources": {
+   "lve": 8,
+   "xueji": 25,
+   "heishi": 0,
+   "kill_ambush": 12,
+   "disciple_devour": 30
   },
-  "xuesha": {
-    "cap": 100000,
-    "sources": {
-      "lve": 8,
-      "xueji": 25,
-      "heishi": 0,
-      "kill_ambush": 12,
-      "disciple_devour": 30
-    },
-    "decay_per_game_day": 0.5,
-    "desc": "血煞：拦路、血祭、斩杀强敌所凝的凶煞之气。魔道建筑与魔道突破皆用它。"
-  },
+  "decay_per_game_day": 0.5,
+  "desc": "血煞：拦路、血祭、斩杀强敌所凝的凶煞之气。魔道建筑与魔道突破皆用它。"
+ },
   "mo_realms": [
-    {
-      "key": 0,
-      "name": "炼血",
-      "need_xp_mult": 0.15,
-      "need_xuesha": 20,
-      "xinmo_suppress": 0.12,
-      "xuesha_rate_mult": 1.2,
-      "cp_mult": 1.1,
-      "unlock_cards": []
-    },
-    {
-      "key": 1,
-      "name": "凝血",
-      "need_xp_mult": 0.25,
-      "need_xuesha": 45,
-      "xinmo_suppress": 0.12,
-      "xuesha_rate_mult": 1.4,
-      "cp_mult": 1.2,
-      "unlock_cards": []
-    },
-    {
-      "key": 2,
-      "name": "噬魂",
-      "need_xp_mult": 0.4,
-      "need_xuesha": 90,
-      "xinmo_suppress": 0.12,
-      "xuesha_rate_mult": 1.6,
-      "cp_mult": 1.3,
-      "unlock_cards": [
-        "shi_xue_shu"
-      ]
-    },
-    {
-      "key": 3,
-      "name": "魔胎",
-      "need_xp_mult": 0.6,
-      "need_xuesha": 180,
-      "xinmo_suppress": 0.12,
-      "xuesha_rate_mult": 1.8,
-      "cp_mult": 1.4,
-      "unlock_cards": [
-        "mo_yin"
-      ]
-    },
-    {
-      "key": 4,
-      "name": "化魔",
-      "need_xp_mult": 0.9,
-      "need_xuesha": 360,
-      "xinmo_suppress": 0.12,
-      "xuesha_rate_mult": 2,
-      "cp_mult": 1.55,
-      "unlock_cards": [
-        "zhou_sha"
-      ]
-    },
-    {
-      "key": 5,
-      "name": "魔君",
-      "need_xp_mult": 1.3,
-      "need_xuesha": 720,
-      "xinmo_suppress": 0.12,
-      "xuesha_rate_mult": 2.2,
-      "cp_mult": 1.7,
-      "unlock_cards": [
-        "duo_xiuwei"
-      ]
-    }
+   {
+    "id": "lianxue",
+    "key": 0,
+    "name": "炼血",
+    "need_xp_mult": 0.15,
+    "need_xuesha": 20,
+    "xinmo_suppress": 0.12,
+    "xuesha_rate_mult": 1.2,
+    "growth_mult": 1.15,
+    "cp_mult": 1.1,
+    "bar": ["#c85a52", "#6e1e2a"],
+    "unlock_cards": []
+   },
+   {
+    "id": "ningxue",
+    "key": 1,
+    "name": "凝血",
+    "need_xp_mult": 0.25,
+    "need_xuesha": 30,
+    "xinmo_suppress": 0.12,
+    "xuesha_rate_mult": 1.4,
+    "growth_mult": 1.35,
+    "cp_mult": 1.2,
+    "bar": ["#d06a4c", "#76232b"],
+    "unlock_cards": []
+   },
+   {
+    "id": "shihun",
+    "key": 2,
+    "name": "噬魂",
+    "need_xp_mult": 0.4,
+    "need_xuesha": 60,
+    "xinmo_suppress": 0.12,
+    "xuesha_rate_mult": 1.6,
+    "growth_mult": 1.65,
+    "cp_mult": 1.3,
+    "bar": ["#b85a78", "#57213f"],
+    "unlock_cards": ["mo_benming"]
+   },
+   {
+    "id": "motai",
+    "key": 3,
+    "name": "魔胎",
+    "need_xp_mult": 0.6,
+    "need_xuesha": 100,
+    "xinmo_suppress": 0.12,
+    "xuesha_rate_mult": 1.8,
+    "growth_mult": 2,
+    "cp_mult": 1.4,
+    "bar": ["#9c4d91", "#3f1b50"],
+    "unlock_cards": ["mo_hunyuanyiqi"]
+   },
+   {
+    "id": "huamo",
+    "key": 4,
+    "name": "化魔",
+    "need_xp_mult": 0.9,
+    "need_xuesha": 200,
+    "xinmo_suppress": 0.12,
+    "xuesha_rate_mult": 2,
+    "growth_mult": 2.5,
+    "cp_mult": 1.55,
+    "bar": ["#b04b48", "#4d1c28"],
+    "unlock_cards": ["mo_dayan_shenlei"]
+   },
+   {
+    "id": "xuemo",
+    "key": 5,
+    "name": "血魔",
+    "need_xp_mult": 1,
+    "need_xuesha": 300,
+    "xinmo_suppress": 0.04,
+    "xuesha_rate_mult": 2.3,
+    "growth_mult": 3,
+    "cp_mult": 1.8,
+    "bar": ["#b93f45", "#421629"],
+    "unlock_cards": ["mo_wulei_zhengfa"]
+   },
+   {
+    "id": "moguzhan",
+    "key": 6,
+    "name": "魔骨",
+    "need_xp_mult": 1.1,
+    "need_xuesha": 500,
+    "xinmo_suppress": 0.03,
+    "xuesha_rate_mult": 2.5,
+    "growth_mult": 3.2,
+    "cp_mult": 1.9,
+    "bar": ["#8d536d", "#301a3b"],
+    "unlock_cards": ["mo_zhanxian_feidao"]
+   },
+   {
+    "id": "jietai",
+    "key": 7,
+    "name": "劫胎",
+    "need_xp_mult": 1.2,
+    "need_xuesha": 800,
+    "xinmo_suppress": 0.02,
+    "xuesha_rate_mult": 2.7,
+    "growth_mult": 3.4,
+    "cp_mult": 2,
+    "bar": ["#6c537f", "#211735"],
+    "unlock_cards": ["mo_taiqing_zaohua"]
+   },
+   {
+    "id": "mojun",
+    "key": 8,
+    "name": "魔君",
+    "need_xp_mult": 1.3,
+    "need_xuesha": 1200,
+    "xinmo_suppress": 0.01,
+    "xuesha_rate_mult": 3,
+    "growth_mult": 3.6,
+    "cp_mult": 2.1,
+    "bar": ["#c9a227", "#4b2411"],
+   "unlock_cards": ["mo_zhoutian_xingdou"]
+   },
+   {
+    "id": "tianmo",
+    "key": 9,
+    "name": "天魔",
+    "need_xp_mult": 1.6,
+    "need_xuesha": 1800,
+    "xinmo_suppress": 0.005,
+    "xuesha_rate_mult": 3.4,
+    "growth_mult": 4,
+    "cp_mult": 2.3,
+    "bar": ["#e0b33b", "#3b1220"],
+    "unlock_cards": []
+   }
   ],
-  "mo_realms_note": "魔道境界是独立六阶，始终从炼血起步；心魔压制逐阶累加，上限 60%。",
-  "mo_buildings": [
-    {
-      "id": "xuechi",
-      "name": "血池",
-      "unlock_realm": 2,
-      "unlock_path": "xie",
-      "base_cost": {
-        "lingshi": 5000,
-        "xuesha": 20
-      },
-      "cost_growth": 2.4,
-      "sells": [
-        "凡",
-        "灵"
-      ],
-      "sell_kinds": [
-        "weapon",
-        "technique"
-      ],
-      "effects": {
-        "rate": {
-          "xuesha": 0.05
-        },
-        "all_mult_per_level": 0.02,
-        "note": "血煞自产；同时给产量 +2%/级；售卖凡/灵品魔道法宝秘籍"
-      }
+  "mo_realms_note": "魔道境界为十阶，始终从炼血起步；中后期依次解锁血魔、魔骨、劫胎，最后抵达天魔。",
+ "mo_buildings": [
+  {
+   "id": "xuechi",
+   "name": "血池",
+   "desc": "以血煞养池，凝炼煞气并供养魔兵魔典。",
+   "unlock_mo_realm": 0,
+   "unlock_path": "xie",
+    "base_cost": {
+     "lingshi": 800,
+     "xuesha": 8
     },
-    {
-      "id": "hunhfan",
-      "name": "魂幡",
-      "unlock_realm": 3,
-      "unlock_path": "xie",
-      "base_cost": {
-        "lingshi": 20000,
-        "xuesha": 40
-      },
-      "cost_growth": 2.6,
-      "effects": {
-        "perm_all_pct": 0.03,
-        "xinmo_per_min": 0.2
-      }
+    "cost_growth": 1.8,
+    "cost_growth_by_resource": {
+     "xuesha": 1.45
     },
-    {
-      "id": "lianhungu",
-      "name": "炼魂窟",
-      "unlock_realm": 4,
-      "unlock_path": "xie",
-      "base_cost": {
-        "lingshi": 120000,
-        "xuesha": 80
-      },
-      "cost_growth": 2.8,
-      "effects": {
-        "xinmo_cd_mult": 0.8
-      }
+    "effects": {
+     "rate": {
+      "xuesha": 0.12,
+      "lingqi": 0.06
+     },
+    "all_mult_per_level": 0.03,
+    "note": "血煞自产 rate 0.12/级；全局 +3%/级；售卖凡/灵品魔道法宝秘籍"
+   }
+  },
+  {
+   "id": "xuetian",
+   "name": "血田",
+   "desc": "血色沃土遍植血粟，日日催生血煞煞气。",
+   "unlock_mo_realm": 0,
+   "unlock_path": "xie",
+    "base_cost": {
+     "lingshi": 300,
+     "xuesha": 4
+    },
+    "cost_growth": 2,
+    "effects": {
+     "rate": {
+      "xuesha": 0.9,
+      "lingqi": 0.45
+     }
+   }
+  },
+  {
+   "id": "xuequan",
+   "name": "血泉",
+   "desc": "地底涌出殷红血泉，泉眼越挖越旺；浊处析出魔晶。",
+   "unlock_mo_realm": 0,
+   "unlock_path": "xie",
+    "base_cost": {
+     "lingshi": 1200,
+     "xuesha": 12
+    },
+    "cost_growth": 2,
+    "effects": {
+     "rate": {
+      "xuesha": 3,
+     "lingqi": 1.5,
+     "lingshi": 0.2
+    },
+    "note": "血煞 3/级 + 魔晶 0.2/级（魔晶主辅分担·辅）"
+   }
+  },
+  {
+   "id": "xueshafang",
+   "name": "血煞坊",
+   "desc": "坊市一角辟出的血煞集市，散修愿以魔晶换煞气，坊中亦自生晶利。",
+   "unlock_mo_realm": 1,
+   "unlock_path": "xie",
+    "base_cost": {
+     "lingshi": 8000,
+     "xuesha": 30
+    },
+    "cost_growth": 1.6,
+    "effects": {
+     "rate": {
+     "xuesha": 0.2,
+     "lingqi": 0.1,
+     "lingshi": 0.36
+    },
+    "note": "血煞 0.2/级 + 魔晶 0.36/级（魔道坊市镜像·主产，刻意高于正道坊市）"
+   }
+  },
+  {
+   "id": "lianxuedanlu",
+   "name": "魔丹窟",
+   "desc": "以血煞为薪的魔窟丹鼎，昼夜不熄炼化精血成丹。",
+   "unlock_mo_realm": 1,
+   "unlock_path": "xie",
+    "base_cost": {
+     "lingshi": 8000,
+     "xuesha": 30
+    },
+    "cost_growth": 1.8,
+   "effects": {
+    "pill_per_level": true,
+    "xuesha_cost_per_pill": 2
+   }
+  },
+  {
+   "id": "xuezhuang",
+   "name": "魔冢",
+   "desc": "葬殁亡者骸兵之地，残念煞意暗淬魔道修为。",
+   "unlock_mo_realm": 2,
+   "unlock_path": "xie",
+    "base_cost": {
+     "lingshi": 40000,
+     "xuesha": 60
+    },
+    "cost_growth": 1.7,
+   "effects": {
+    "xp_mult_per_level": 0.1
+   }
+  },
+  {
+   "id": "xueyaoyuan",
+   "name": "血药园",
+   "desc": "浸以血煞的魔药圃，丹方愈烈愈纯。",
+   "unlock_mo_realm": 2,
+   "unlock_path": "xie",
+    "base_cost": {
+     "lingshi": 40000,
+     "xuesha": 60
+    },
+    "cost_growth": 1.7,
+   "effects": {
+    "pill_speed_per_level": 0.2
+   }
+  },
+  {
+   "id": "hunhfan",
+   "name": "魂幡",
+   "desc": "万魂幡摄魂养念，催旺魔门诸业，也令心魔随岁月暗长。",
+   "unlock_mo_realm": 3,
+   "unlock_path": "xie",
+    "base_cost": {
+     "lingshi": 6000,
+     "xuesha": 20
+    },
+    "cost_growth": 1.8,
+    "cost_growth_by_resource": {
+     "xuesha": 1.5
+    },
+   "effects": {
+    "perm_all_pct": 0.05,
+    "xinmo_per_min": 0.2,
+    "note": "心魔每分钟 +0.2/级"
+   }
+  },
+  {
+   "id": "wanmofen",
+   "name": "万魔坟",
+   "desc": "万魔沉眠之地，魔息镇守山门，闭关反噬更安。",
+   "unlock_mo_realm": 3,
+   "unlock_path": "xie",
+    "base_cost": {
+     "lingshi": 200000,
+     "xuesha": 160
+    },
+    "cost_growth": 1.8,
+   "effects": {
+    "offline_eff_per_level": 0.05,
+    "neg_weight_per_level": -0.02
+   }
+  },
+  {
+   "id": "lianhungu",
+   "name": "炼魂窟",
+   "desc": "窟中炼魂淬念，为魔门后续邪法奠下根基。",
+    "unlock_mo_realm": 4,
+    "unlock_path": "xie",
+    "base_cost": {
+     "lingshi": 30000,
+     "xuesha": 40
+    },
+    "cost_growth": 1.8,
+   "cost_growth_by_resource": {
+    "xuesha": 1.65
+   },
+   "effects": {
+    "xinmo_cd_mult": 0.8,
+    "all_mult_per_level": 0.08,
+    "note": "全局产量 +8%/级；魔道境界「化魔」开放"
+   }
+  },
+  {
+   "id": "xuefu",
+   "name": "血府",
+   "desc": "以血煞开凿血府洞天，静室悟魔道一日千里；府库亦封着魔晶。",
+    "unlock_mo_realm": 8,
+    "unlock_path": "xie",
+    "base_cost": {
+     "lingshi": 1000000,
+     "xuesha": 800
+    },
+    "cost_growth": 1.85,
+    "cost_growth_by_resource": {
+     "xuesha": 1.6
+    },
+    "effects": {
+     "xp_mult_per_level": 0.25,
+     "rate": {
+      "xuesha": 0.4,
+      "lingshi": 0.1
+     },
+    "note": "修为 +25%/级 + 魔晶 0.1/级（魔晶主辅分担·辅）"
+   }
+  },
+   {
+    "id": "wanxuejianzhen",
+    "name": "万魔剑阵",
+    "desc": "万魔同吼，血煞冲霄，一剑开魔门天门。",
+     "unlock_mo_realm": 8,
+     "unlock_path": "xie",
+     "base_cost": {
+      "lingshi": 8000000,
+      "xuesha": 4000
+     },
+     "cost_growth": 2.2,
+    "effects": {
+     "all_mult_per_level": 0.5,
+     "rate": {
+      "xuesha": 1.5
+     }
     }
+   },
+   {
+    "id": "xuedian",
+    "name": "血魔殿",
+    "desc": "血煞凝成殿宇，血魔在其中熬骨，煞气与魔晶一并滋生。",
+    "unlock_mo_realm": 5,
+    "unlock_path": "xie",
+    "base_cost": {
+     "lingshi": 300000,
+     "xuesha": 180
+    },
+    "cost_growth": 1.9,
+    "cost_growth_by_resource": {
+     "xuesha": 1.5
+    },
+    "effects": {
+     "rate": {
+      "xuesha": 0.8,
+      "lingqi": 0.4,
+      "lingshi": 0.08
+     },
+     "all_mult_per_level": 0.04
+    }
+   },
+   {
+    "id": "moguzhan",
+    "name": "魔骨塔",
+    "desc": "以万骨筑塔，魔骨鸣响，血煞化作稳定的魔道根基。",
+    "unlock_mo_realm": 6,
+    "unlock_path": "xie",
+    "base_cost": {
+     "lingshi": 1000000,
+     "xuesha": 500
+    },
+    "cost_growth": 2,
+    "cost_growth_by_resource": {
+     "xuesha": 1.6
+    },
+    "effects": {
+     "rate": {
+      "xuesha": 1.2,
+      "lingqi": 0.8,
+      "lingshi": 0.12
+     },
+     "all_mult_per_level": 0.05
+    }
+   },
+   {
+    "id": "jiemota",
+    "name": "劫魔祭坛",
+    "desc": "以魔劫炼魂，祭坛上每一次雷火都留下可用的血煞。",
+    "unlock_mo_realm": 7,
+    "unlock_path": "xie",
+    "base_cost": {
+     "lingshi": 3000000,
+     "xuesha": 1000
+    },
+    "cost_growth": 2.1,
+    "cost_growth_by_resource": {
+     "xuesha": 1.7
+    },
+    "effects": {
+     "rate": {
+      "xuesha": 1.8,
+      "lingqi": 1.2,
+      "lingshi": 0.16
+     },
+     "all_mult_per_level": 0.08
+    }
+   }
   ],
   "disciple": {
-    "max_slots": 20,
-    "battle_slots": {
-      "default": 3,
-      "realm_4_plus": 3,
-      "max": 3
+  "max_slots": 20,
+  "battle_slots": {
+   "default": 3,
+   "realm_4_plus": 3,
+   "max": 3
+  },
+  "recruit": {
+   "first_delay_s": 600,
+   "interval_s": 900,
+   "candidates": 3,
+   "briefs": [
+    "山门外有人长跪不起…",
+    "三个孩子结伴上山，说要拜师。"
+   ]
+  },
+  "stages": [
+   {
+    "key": 0,
+    "name": "入门",
+    "realm_min": 0,
+    "reveal_traits": 1,
+    "reveal_skills": 1
+   },
+   {
+    "key": 1,
+    "name": "受箓",
+    "realm_min": 1,
+    "reveal_traits": 2,
+    "reveal_skills": 1
+   },
+   {
+    "key": 2,
+    "name": "亲传",
+    "realm_min": 2,
+    "reveal_traits": 3,
+    "reveal_skills": 2
+   },
+   {
+    "key": 3,
+    "name": "大成",
+    "realm_min": 3,
+    "reveal_traits": 4,
+    "reveal_skills": 3
+    }
+  ],
+  "roles": [
+    {
+     "id": "zheng_chuanggong",
+     "path": "zheng",
+     "name": "传功长老",
+     "desc": "坐镇讲堂，替掌门照看门下修行。",
+     "cooldown_days": 30,
+     "duty": "growth",
+     "duty_amount": 8,
+     "effects": {
+      "growth_mult": 0.18,
+      "xp_mult": 0.05
+     }
     },
-    "recruit": {
-      "first_delay_s": 600,
-      "interval_s": 900,
-      "candidates": 3,
-      "briefs": [
-        "山门外有人长跪不起…",
-        "三个孩子结伴上山，说要拜师。"
-      ]
+    {
+     "id": "zheng_danfang",
+     "path": "zheng",
+     "name": "丹房执事",
+     "desc": "整理丹方，稳住丹炉的火候。",
+     "cooldown_days": 30,
+     "duty": "pill",
+     "duty_amount": 1,
+     "effects": {
+      "pill_speed": 0.18
+     }
     },
-    "stages": [
-      {
-        "key": 0,
-        "name": "入门",
-        "realm_min": 0,
-        "reveal_traits": 1,
-        "reveal_skills": 1
-      },
-      {
-        "key": 1,
-        "name": "受箓",
-        "realm_min": 1,
-        "reveal_traits": 2,
-        "reveal_skills": 1
-      },
-      {
-        "key": 2,
-        "name": "亲传",
-        "realm_min": 2,
-        "reveal_traits": 3,
-        "reveal_skills": 2
-      },
-      {
-        "key": 3,
-        "name": "大成",
-        "realm_min": 3,
-        "reveal_traits": 4,
-        "reveal_skills": 3
-      }
-    ],
-    "betray": {
-      "suspicion_max": 100,
-      "warn_threshold": 55,
-      "trigger_hp_pct": 0.3,
-      "warn_only_first": true,
-      "per_battle_cap": 0.25,
-      "real_dmg_pct": 0.1,
-      "path_xie_mult": 1.5,
-      "desc": "首次只迟疑不出手，第二次才真正背刺"
+    {
+     "id": "zheng_xunshan",
+     "path": "zheng",
+     "name": "巡山弟子",
+     "desc": "巡看山门，护送灵脉，也带回山外消息。",
+     "cooldown_days": 30,
+     "duty": "patrol",
+     "duty_amount": 180,
+     "effects": {
+      "offline_eff": 0.03,
+      "event_freq": 0.05
+     }
     },
-    "expel": {
-      "daoxin_cost": 5,
-      "revenge_chance": 0.5,
-      "revenge_delay_days": 240,
-      "desc": "逐出师门：道心 -5，半数弟子日后会回来寻仇"
+    {
+     "id": "zheng_kufang",
+     "path": "zheng",
+     "name": "库房管事",
+     "desc": "清点库藏，让每一份灵石都用在刀刃上。",
+     "cooldown_days": 30,
+     "duty": "store",
+     "duty_amount": 240,
+     "effects": {
+      "stone_mult": 0.08
+     }
     },
-    "growth": {
-      "base_rate": 0.02,
-      "agent_mult": 2,
-      "negative_reveal_delay_chance": 0.3,
-      "feed_progress": {
-        "劣": 0.5,
-        "凡": 1,
-        "灵": 2,
-        "珍": 4,
-        "仙": 8
-      }
+    {
+     "id": "xie_xuelidao",
+     "path": "xie",
+     "name": "血炼导师",
+     "desc": "以血煞淬炼弟子，修为越深，心魔越重。",
+     "cooldown_days": 30,
+     "duty": "growth",
+     "duty_amount": 8,
+     "effects": {
+      "growth_mult": 0.18,
+      "xuesha_mult": 0.05
+     }
     },
-    "ask_heart": {
-      "lingshi_cost": 5000,
-      "progress_cost": 10
+    {
+     "id": "xie_modanshi",
+     "path": "xie",
+     "name": "魔丹师",
+     "desc": "掌魔丹窟的火候，把血煞炼成可用之物。",
+     "cooldown_days": 30,
+     "duty": "pill",
+     "duty_amount": 1,
+     "effects": {
+      "pill_speed": 0.18,
+      "xuesha_mult": 0.05
+     }
     },
-    "negative_weight_xie": 2
-  }
+    {
+     "id": "xie_souhun",
+     "path": "xie",
+     "name": "搜魂使者",
+     "desc": "出入阴地，替魔山带回血煞与消息。",
+     "cooldown_days": 30,
+     "duty": "patrol",
+     "duty_amount": 180,
+     "effects": {
+      "offline_eff": 0.03,
+      "event_freq": 0.05,
+      "xuesha_mult": 0.05
+     }
+    },
+    {
+     "id": "xie_xueku",
+     "path": "xie",
+     "name": "血库使者",
+     "desc": "掌管血库，魔晶与血煞都在他手里过秤。",
+     "cooldown_days": 30,
+     "duty": "store",
+     "duty_amount": 240,
+     "effects": {
+      "stone_mult": 0.08,
+      "xuesha_mult": 0.05
+     }
+    }
+  ],
+  "betray": {
+   "suspicion_max": 100,
+   "warn_threshold": 55,
+   "trigger_hp_pct": 0.3,
+   "warn_only_first": true,
+   "per_battle_cap": 0.25,
+   "real_dmg_pct": 0.1,
+   "path_xie_mult": 1.5,
+   "mood_doubting": 40,
+   "mood_resentful": 80,
+   "leave_threshold": 80,
+   "desc": "首次只迟疑不出手，第二次才真正背刺"
+  },
+  "expel": {
+   "daoxin_cost": 5,
+   "revenge_chance": 0.5,
+   "revenge_delay_days": 240,
+   "desc": "逐出师门：道心 -5，半数弟子日后会回来寻仇"
+  },
+  "leave": {
+   "retain_daoxin": 8,
+   "retain_xuesha": 200,
+   "calm_suspicion": 30,
+   "calm_suspicion_soft": 15,
+   "desc": "弟子疑心已决欲去：正道可折心追回（道心 -8），魔道可强押带回（血煞 +200）；亦可不费代价只消疑心，但疑心未必全消"
+  },
+  "growth": {
+   "base_rate": 0.02,
+   "agent_mult": 2,
+   "negative_reveal_delay_chance": 0.3,
+   "feed_progress": {
+    "劣": 0.5,
+    "凡": 1,
+    "灵": 2,
+    "珍": 4,
+    "仙": 8
+   }
+  },
+  "ask_heart": {
+   "lingshi_cost": 5000,
+   "progress_cost": 10
+  },
+  "transmit": {
+   "min_stage": 1,
+   "zheng": {
+    "label": "传道",
+    "suspicion": 8
+   },
+   "xie": {
+    "label": "传魔功",
+    "suspicion": 20,
+    "xuesha": 30
+   }
+  },
+  "interactions": {
+   "exam": {
+    "lingshi_cost": 2000,
+    "progress_cost": 5,
+    "progress_reward": 10
+   },
+   "appease": {
+    "lingshi_cost": 3000,
+    "suspicion": 20
+   },
+   "interrogate": {
+    "lingshi_cost": 1000,
+    "suspicion": 10
+   },
+    "execute": {
+     "zheng": {
+      "daoxin_cost": 15,
+      "suspicion_other": 10
+     },
+     "xie": {
+      "progress_mult": 10,
+      "realm_mult": 100,
+      "stage_mult": 0,
+      "suspicion_other": 10
+     }
+    },
+    "jail": {
+     "days": 240,
+     "lingshi_cost": 8000,
+     "calm_sin": 20,
+     "regain_sin": 10,
+     "suspicion_low": 30,
+     "suspicion_mid": 8,
+     "suspicion_high": 0,
+     "reform_need": 3,
+     "zheng": {
+      "daoxin": 3
+     },
+     "xie": {
+      "xuesha": 60
+     }
+    }
+   },
+   "sin": {
+    "max": 100,
+    "high_threshold": 60,
+    "jail_min": 30,
+    "per_day": 0.003,
+    "drain_skill_add": 6,
+    "witness_add": 8,
+    "calm_by_heart": 5,
+    "transmit_xie_add": 6,
+    "dark_recruit_add": 10,
+   "zheng": {
+    "guilty_daoxin": 3,
+    "guilty_suspicion_other": -10,
+    "innocent_suspicion_other": 18
+   },
+   "xie": {
+    "guilty_gain_mult": 1.6,
+    "guilty_xuesha": 30,
+    "innocent_gain_mult": 0.5
+   },
+    "desc": "罪孽深重（≥深重线）的弟子处死反而有收益：正道斩立决可正道心、令同门归心；魔道可食其罪孽多得修为与血煞。罪孽浅者处死则两头不讨好——正道杀无辜令同门寒心，魔道无罪可食只得半数修为。罪孽在冤狱线与深重线之间时既不宜杀也不宜放，关押正是为这一段而设：押后罪孽消解，刑期内改造够了便是自新出狱。冤狱（罪孽低于冤狱线）而囚则人心尽寒，怀疑暴涨，弟子极可能背刺或离山。罪孽上行有四路：弟子事件、性情日积、掌门自身的处置、以及日久自然发酵；下行只有问心、关押与自新。关押中的弟子不会被弟子事件找上（人关在禁闭室里），刑期照常走完，但罪孽在离线期间不累积（挂机不罚人）。注意本作现实一秒即山上一天（game_time.day_per_second=1），per_day 与性情 sin_rate 都是「每游戏日」的量：底噪 0.003 约合挂机一小时 +11 点，负面词条最重的一档再加 +11。"
+  },
+  "skill_power": {
+   "cultivation_base": 1.0,
+   "cultivation_max": 1.35,
+   "trait_flip": 0.6,
+   "affinity_mult": 1.12,
+   "cap": 2.5,
+   "desc": "弟子术法强度 = 修炼系数(进度0→100 映射 1.0→1.35) × 性情系数 × 相性。性情按路翻转极性：正道正面词条加成、负面词条减益；魔道负面词条加成、正面词条减益（减益按 trait_flip 软化）。总系数受 cap 封顶。"
+  },
+  "negative_weight_xie": 2
+ }
 }

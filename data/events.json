@@ -378,6 +378,46 @@
       { "text": "探手入门", "fits": ["A", "B"] },
       { "text": "记其方位", "fits": ["E"] } ] },
 
+  { "id": "mo_blood_hunt", "pool": "DARK", "path": "xie", "rarity": "凡", "title": "血河猎影", "min_realm": 0,
+    "desc": "血河里浮起一枚旧日仇家的令牌，煞气顺着指尖往经脉里钻。", "options": [
+      { "key": "A", "text": "顺着血迹追去", "fits": ["A"], "xuesha": 12 },
+      { "key": "B", "text": "以血煞淬炼令牌", "fits": ["B"], "xuesha": 8, "next_xp_pct": 0.04 },
+      { "key": "C", "text": "将令牌投入血池", "fits": ["C"], "xuesha": 5 },
+      { "key": "D", "text": "抹去神识退开", "fits": ["D"], "xuesha": -3 },
+      { "key": "E", "text": "记下仇名，来日清算", "fits": ["E"], "xinmo_add": 3 }
+    ] },
+  { "id": "mo_soul_lantern", "pool": "DARK", "path": "xie", "rarity": "灵", "title": "魂灯借火", "min_realm": 1,
+    "desc": "荒庙魂灯将熄，灯芯里藏着一缕无主神魂。", "options": [
+      { "key": "A", "text": "吞下灯火", "fits": ["A"], "xuesha": 20, "next_xp_pct": 0.06 },
+      { "key": "B", "text": "以魂火炼器", "fits": ["B"], "xuesha": 14 },
+      { "key": "C", "text": "替它寻一具尸身", "fits": ["C"], "xuesha": 8 },
+      { "key": "D", "text": "熄灯离去", "fits": ["D"] },
+      { "key": "E", "text": "留下印记收作耳目", "fits": ["E"], "xuesha": 10 }
+    ] },
+  { "id": "mo_bone_gate", "pool": "DARK", "path": "xie", "rarity": "凡", "title": "白骨关", "min_realm": 1,
+    "desc": "白骨堆成的关门挡在山道中，骨缝间传来低声求饶。", "options": [
+      { "key": "A", "text": "踏骨而过", "fits": ["A"], "xuesha": 9 },
+      { "key": "B", "text": "拆骨筑阵", "fits": ["B"], "xuesha": 15 },
+      { "key": "C", "text": "收下看门骨灵", "fits": ["C"], "xuesha": 6 },
+      { "key": "D", "text": "绕路避开", "fits": ["D"] },
+      { "key": "E", "text": "问它生前姓名", "fits": ["E"], "xinmo_add": 2 }
+    ] },
+  { "id": "mo_red_rain", "pool": "DARK", "path": "xie", "rarity": "灵", "title": "赤雨落山", "min_realm": 2,
+    "desc": "天幕落下赤色雨丝，所过之处草木枯萎，血煞却异常浓郁。", "options": [
+      { "key": "A", "text": "张口吞雨", "fits": ["A"], "xuesha": 24 },
+      { "key": "B", "text": "引雨灌入魔阵", "fits": ["B"], "xuesha": 18, "next_xp_pct": 0.05 },
+      { "key": "C", "text": "收集赤雨炼丹", "fits": ["C"], "xuesha": 12 },
+      { "key": "D", "text": "闭关避雨", "fits": ["D"] },
+      { "key": "E", "text": "追查赤雨源头", "fits": ["E"], "xuesha": 8 }
+    ] },
+  { "id": "mo_night_oath", "pool": "DARK", "path": "xie", "rarity": "珍", "title": "夜誓血盟", "min_realm": 2,
+    "desc": "三名魔修在月下邀你共立血誓，誓约尽头连着一座沉睡的魔窟。", "options": [
+      { "key": "A", "text": "以血立誓", "fits": ["A"], "xuesha": 35, "next_xp_pct": 0.08 },
+      { "key": "B", "text": "反客为主吞并血盟", "fits": ["B"], "xuesha": 28 },
+      { "key": "C", "text": "只取魔窟坐标", "fits": ["C"], "xuesha": 18 },
+      { "key": "D", "text": "拒绝这份盟约", "fits": ["D"] },
+      { "key": "E", "text": "留下假名试探", "fits": ["E"], "xuesha": 10, "xinmo_add": 4 }
+    ] },
   { "id": "dark_whisper", "pool": "DARK", "rarity": "凡", "title": "识海私语", "min_realm": 1,
     "desc": "打坐时有陌生声音贴着识海低语，替你念出一段不敢承认的欲望。",
     "requires": { "not_flag": "refused_dark" }, "special": { "xinmo": 10, "next_xp_pct": 0.08 },
@@ -493,7 +533,8 @@
 
   { "id": "recruit_dark_adept", "pool": "DARK", "rarity": "珍", "title": "断刃投山", "min_realm": 1,
     "desc": "一名被正邪两道同时追杀的少年将断刃插在山门前，说愿献出旧名，只求一条能活下去的路。",
-    "requires": { "disciple_room": true, "not_flag": "refused_dark" }, "disciple_effect": { "recruit": "event_dark", "recruit_on": ["A"] },
+    "requires": { "disciple_room": true, "not_flag": "refused_dark" },
+    "disciple_effect": { "recruit": "event_dark", "recruit_on": ["A"], "recruit_sin": 10 },
     "options": [
       { "text": "收服为门下暗刃", "fits": ["A", "E"], "daoxin": -2 },
       { "text": "索要他的仇家名册", "fits": ["E"], "daoxin": -1 },
@@ -539,8 +580,15 @@
 
   { "id": "ds_li_men", "pool": "DISCIPLE", "rarity": "珍", "title": "离门", "min_realm": 1,
     "desc": "晨钟响过，弟子的房门敞着。榻上只留一枚裂开的门牌，山道脚印已被夜雨冲淡。",
-    "requires": { "active_disciple": true, "suspicion_min": 80 }, "disciple_effect": { "leave": true },
-    "options": [{ "text": "派人去追", "fits": ["E"] }, { "text": "由他离去", "fits": ["C"] }] },
+    "requires": { "active_disciple": true, "suspicion_min": 80 },
+    "disciple_effect": { "leave": true },
+    "leave_options": true,
+    "options": [
+      { "text": "折心去追", "fits": ["E"], "disciple_effect": { "retain": true } },
+      { "text": "由他离去", "fits": ["C"], "disciple_effect": { "leave": true } },
+      { "text": "当面问个明白", "fits": ["B"], "disciple_effect": { "calm": 30 } },
+      { "text": "召集门人共议", "fits": ["A", "C"], "disciple_effect": { "calm": 15 } },
+      { "text": "暂且静观其变", "fits": ["C", "F"], "disciple_effect": { "leave": true } } ] },
 
   { "id": "ds_qiu_dan", "pool": "DISCIPLE", "rarity": "凡", "title": "夜叩丹房", "min_realm": 1,
     "desc": "弟子深夜来求一颗破境丹。他说得恭敬，指节却因用力过度而发白。",
@@ -550,5 +598,50 @@
   { "id": "ds_zhen_cha", "pool": "DISCIPLE", "rarity": "灵", "title": "掌门审视", "min_realm": 1,
     "desc": "你让弟子坐到灯下，从入门旧事一路问到近日行止。他答得滴水不漏，却不敢看你。",
     "requires": { "active_disciple": true }, "disciple_effect": { "reveal_trait": 1, "suspicion": 5 },
-    "options": [{ "text": "继续追问", "fits": ["E"] }, { "text": "暂且作罢", "fits": ["C"] }] }
+    "options": [{ "text": "继续追问", "fits": ["E"] }, { "text": "暂且作罢", "fits": ["C"] }] },
+
+  { "id": "ds_si_dou", "pool": "DISCIPLE", "rarity": "凡", "title": "同门私斗", "min_realm": 1,
+    "desc": "两名弟子在演武场动了手。伤得不重，丢的是山门的脸。",
+    "requires": { "active_disciple": true, "sin_min": 1 }, "disciple_effect": { "sin": 6 },
+    "options": [{ "text": "各罚三月苦役", "fits": ["A"] }, { "text": "令其互赔丹石", "fits": ["B"] }] },
+
+  { "id": "ds_dan_fang_kui_kong", "pool": "DISCIPLE", "rarity": "凡", "title": "丹房亏空", "min_realm": 1,
+    "desc": "清点丹房时少了两瓶。守库的弟子说昨夜风大，窗棂也确实松了。",
+    "requires": { "active_disciple": true, "sin_min": 10 }, "disciple_effect": { "sin": 8, "suspicion": 5 },
+    "options": [{ "text": "命他补上亏空", "fits": ["A"] }, { "text": "暂且记下", "fits": ["C"] }] },
+
+  { "id": "ds_si_zi_xia_shan", "pool": "DISCIPLE", "rarity": "灵", "title": "私自下山", "min_realm": 1,
+    "desc": "有弟子夜里翻墙下山，天亮才回。他说去镇子上替你看了一炉丹。",
+    "requires": { "active_disciple": true, "sin_min": 20 }, "disciple_effect": { "sin": 10, "suspicion": 8 },
+    "options": [{ "text": "罚他守山三月", "fits": ["A"] }, { "text": "看他带回了什么", "fits": ["D"] }] },
+
+  { "id": "ds_dai_bei_guo", "pool": "DISCIPLE", "rarity": "凡", "title": "替师背锅", "min_realm": 1,
+    "desc": "灵田亏了收成，弟子跪下认了。他确实夜里去看过，只是那夜风大，没有人叫他去。",
+    "requires": { "active_disciple": true, "sin_min": 5 }, "disciple_effect": { "sin": 4 },
+    "options": [{ "text": "让他认下", "fits": ["A"] }, { "text": "不必他背", "fits": ["C"] }] },
+
+  { "id": "ds_mo_si_da_ren", "pool": "DISCIPLE", "path": "xie", "rarity": "凡", "title": "血池分润", "min_realm": 1,
+    "desc": "血池边上有两名弟子分润不均，动了刀。血池的水比往常红。",
+    "requires": { "active_disciple": true, "sin_min": 1 }, "disciple_effect": { "sin": 6, "suspicion": 5 },
+    "options": [{ "text": "强者该多食", "fits": ["A"] }, { "text": "同池而食，不得相残", "fits": ["B"] }] },
+
+  { "id": "mo_men_luo_kou", "pool": "DISCIPLE", "path": "xie", "rarity": "灵", "title": "魔门旧账", "min_realm": 1,
+    "desc": "有弟子的旧主寻上门来讨债。他把钱袋整个倒了出来，数目差了三分。",
+    "requires": { "active_disciple": true, "sin_min": 12 }, "disciple_effect": { "sin": 9, "suspicion": 6 },
+    "options": [{ "text": "替他还上", "fits": ["C"] }, { "text": "把他的债一并收下", "fits": ["A"] }] },
+
+  { "id": "mo_xi_bai_mo_lu", "pool": "DISCIPLE", "path": "xie", "rarity": "灵", "title": "私习血咒", "min_realm": 1,
+    "desc": "禁室里刻着一道没教完的血咒。他说是照着自己想的补的，补错了半句。",
+    "requires": { "active_disciple": true, "sin_min": 20 }, "disciple_effect": { "sin": 11, "suspicion": 8 },
+    "options": [{ "text": "罚他重修血咒", "fits": ["A"] }, { "text": "让他接着补", "fits": ["D"] }] },
+
+  { "id": "mo_shi_ren_ling", "pool": "DISCIPLE", "path": "xie", "rarity": "凡", "title": "食人炼骨", "min_realm": 1,
+    "desc": "有人用活人试了新的炼骨法。手法很干净，数目却对不上山门名册。",
+    "requires": { "active_disciple": true, "sin_min": 25 }, "disciple_effect": { "sin": 12 },
+    "options": [{ "text": "拆了法门", "fits": ["B"] }, { "text": "记下数目", "fits": ["E"] }] },
+
+  { "id": "ds_mo_zhuan_xie_xi", "pool": "DISCIPLE", "path": "xie", "rarity": "灵", "title": "同门仰慕", "min_realm": 1,
+    "desc": "新收的邪修露了一手，围观的同门眼睛都亮了。那天晚上丹房少了三颗丹。",
+    "requires": { "active_disciple": true, "sin_min": 8 }, "disciple_effect": { "sin": 7, "suspicion": 4 },
+    "options": [{ "text": "当众申斥", "fits": ["A"] }, { "text": "只当没看见", "fits": ["C"] }] }
 ]

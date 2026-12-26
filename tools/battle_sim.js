@@ -12,6 +12,18 @@ const root = path.join(__dirname, '..');
 // ── 假计时器：endTurn 的 setTimeout(startTurn,700) 同步直推 ──
 global.setTimeout = (fn) => { fn(); return 0; };
 
+// ── 固定随机种子：斗法含概率判定，裸 Math.random 会让门禁在 29%/30% 之间抖动；
+//    固定种子后同版本结果可复现。排查时可用 BATTLE_SIM_SEED=123 换种子复测。 ──
+const SEED = Number(process.env.BATTLE_SIM_SEED) || 20260926;
+let rngState = SEED >>> 0;
+Math.random = function () {
+  rngState = (rngState + 0x6D2B79F5) >>> 0;
+  let t = rngState;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
 // ── 数据 ──
 global.LS = {
   BAL: JSON.parse(fs.readFileSync(path.join(root, 'data/balance.json'), 'utf8')),

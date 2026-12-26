@@ -1,53 +1,60 @@
 #!/usr/bin/env node
 /**
- * server.js —— 《灵山掌门》本地代理（127.0.0.1:8787）
+ * server.js —— 《灵山掌门》本地代理（默认 0.0.0.0:8090，端口见 config.json）
  * 职责：转发方舟 GLM-5.3-Flash（OpenAI 兼容 /chat/completions）+ CORS + 静态托管 + 健康检查。
- * 零依赖：仅 Node 内置模块 http/fs/path/url。绝不内置任何付费调用路径。
+ * 安全：静态托管只放行游戏运行必需目录，config.json / docs / tools 等一律 404；
+ *       /api/key 仅允许本机回环地址调用，局域网设备可正常游玩但不能改写密钥。
+ * 端口：8090 被占用时自动回退 8787 / 8080 / 8091（config.port_fallbacks），
+ *       也可 node server.js --port 8787 临时指定，方便脚本测试与代跑。
+ * 仅本机：node server.js --local --port 8090 --no-fallback。
+ * 零依赖：仅使用 Node 内置模块。
  */
 'use strict';
 
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const url = require('url');
-const childProcess = require('child_process');
 
 const ROOT = __dirname;
-const VERSION = '1.0.0';
+const PROXY_VERSION = '1.0.0';
 
-function gameVersion() {
-  // 开发分支不自立版本号：只认 main 上可达的最高语义版本 Tag。
-  for (const ref of ['main', 'refs/remotes/origin/main']) {
-    try {
-      const tags = childProcess.execFileSync('git', ['tag', '--merged', ref, '--sort=-v:refname', '--list', 'v[0-9]*'], {
-        cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 1500
-      }).trim();
-      if (tags) return tags.split(/\r?\n/)[0];
-    } catch (e) {}
-  }
-  // 正式发布包不含 .git，由工作流预先写入 version.json。
-  try {
-    return JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'version.json'), 'utf8')).version || '';
-  } catch (e) { return ''; }
+function optionalData(file) {
+  try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data', file), 'utf8')); }
+  catch (e) { return null; }
+}
+
+function gameVersion(changelog, balance) {
+  // 与 js/boot.js 同源。版本发布时再按 Tag 写文件，运行时始终反映当前页面。
+  return optionalData('version.json')?.version
+    || (changelog ?? optionalData('changelog.json'))?.current_version
+    || (balance ?? optionalData('balance.json'))?.version || '';
 }
 
 /* ── 配置加载 ── */
 const CONFIG_PATH = path.join(ROOT, 'config.json');
 const CONFIG_EXAMPLE_PATH = path.join(ROOT, 'config.example.json');
 
+function validPort(n) { return Number.isInteger(n) && n > 0 && n < 65536; }
+
 function loadConfig() {
   if (!fs.existsSync(CONFIG_PATH)) {
     try {
       fs.copyFileSync(CONFIG_EXAMPLE_PATH, CONFIG_PATH);
-      console.log('[灵山掌门代理] 已从 config.example.json 生成 config.json，请填写 ark_api_key 后重启即可启用 LLM。');
+      console.log('[灵山掌门代理] 已从模板生成本机配置 config.json。');
     } catch (e) {
       console.error('[灵山掌门代理] 生成 config.json 失败：' + e.message);
     }
   }
   let cfg = {};
   try { cfg = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8')); } catch (e) { cfg = {}; }
+  const fallbacks = Array.isArray(cfg.port_fallbacks)
+    ? cfg.port_fallbacks.map(Number).filter(validPort)
+    : [];
   return {
-    port: cfg.port || 8787,
+    port: validPort(Number(cfg.port)) ? Number(cfg.port) : 8090,
+    // 备用端口：默认 8090 被占用时，依次尝试 8787 / 8080 / 8091，
+    // 便于脚本测试、代跑或同时开多套实例；可在 config.json 的 port_fallbacks 自定义。
+    port_fallbacks: fallbacks.length ? fallbacks : [8787, 8080, 8091],
     ark_base_url: cfg.ark_base_url || 'https://ark.cn-beijing.volces.com/api/v3',
     ark_model: cfg.ark_model || '',
     ark_api_key: cfg.ark_api_key || '',
@@ -235,13 +242,28 @@ function inLocalMode() {
   return Date.now() < state.local_mode_until;
 }
 
-/* ── 静态托管 ── */
+/* ── 静态托管 ──
+ * 白名单：只放行游戏运行必需的文件，避免把 config.json（含 API Key）、
+ * docs/tools/.claude 等开发文件暴露到局域网或公网。
+ * 新增资源目录时，记得同步扩充 PUBLIC_DIRS。 */
 const MIME = {
+  '.webp': 'image/webp',
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8'
 };
+
+const PUBLIC_DIRS = ['/css/', '/js/', '/data/', '/screenshots/'];
+const PUBLIC_FILES = new Set(['/index.html', '/修炼体系一览.html', '/art/day.webp', '/art/night.webp', '/art/xie.webp']);
+
+function isPublicStatic(rel) {
+  if (rel === '/' || PUBLIC_FILES.has(rel)) return true;
+  if (!PUBLIC_DIRS.some(prefix => rel.startsWith(prefix))) return false;
+  // data 目录只放行 JSON 数据，feedback.jsonl 等运行产物不对外
+  if (rel.startsWith('/data/')) return /\.json$/i.test(rel);
+  return true;
+}
 
 function serveStatic(req, res, pathname) {
   let p;
@@ -251,6 +273,13 @@ function serveStatic(req, res, pathname) {
   if (full !== ROOT && !full.startsWith(ROOT + path.sep)) {
     res.writeHead(403, corsHeaders());
     res.end('403');
+    return;
+  }
+  // 以归一化后的相对路径做白名单判定，防止 /js/../config.json 这类绕行
+  const rel = '/' + path.relative(ROOT, full).split(path.sep).join('/');
+  if (!isPublicStatic(rel)) {
+    res.writeHead(404, Object.assign({ 'Content-Type': 'application/json; charset=utf-8' }, corsHeaders()));
+    res.end(JSON.stringify({ ok: false, message: 'not found' }));
     return;
   }
   const ext = path.extname(full).toLowerCase();
@@ -263,10 +292,35 @@ function serveStatic(req, res, pathname) {
   fs.createReadStream(full).pipe(res);
 }
 
+/* ── 本机请求判定 ──
+ * 无论本机模式还是局域网模式，改写 API Key 都只允许本机：
+ * 1) 连接来源必须是回环地址；
+ * 2) 浏览器跨站请求（Origin 非本机）一律拒绝，避免任意网页借 CORS 改 Key。
+ * 不带 Origin 的 curl / 本机脚本仍可正常调用。 */
+function isLoopback(req) {
+  const addr = (req.socket && req.socket.remoteAddress) || '';
+  return addr === '127.0.0.1' || addr === '::1' || addr === '::ffff:127.0.0.1';
+}
+
+function isLocalOrigin(req) {
+  const origin = req.headers.origin;
+  if (!origin) return true;                 // 本机脚本 / curl
+  if (origin === 'null') return true;       // file:// 页面
+  try {
+    const u = new URL(origin);
+    if (u.protocol !== 'http:') return false;
+    // 同源（含用局域网 IP 打开本机页面）放行；跨站域名一律拒绝
+    const host = String(req.headers.host || '').toLowerCase();
+    if (host && u.host.toLowerCase() === host) return true;
+    return u.hostname === '127.0.0.1' || u.hostname === 'localhost' || u.hostname === '[::1]';
+  } catch (e) { return false; }
+}
+
 /* ── 路由 ── */
 async function handle(req, res) {
-  const parsed = url.parse(req.url);
-  const pathname = parsed.pathname || '/';
+  let pathname;
+  try { pathname = new URL(req.url, 'http://127.0.0.1').pathname; }
+  catch (e) { return sendJSON(res, 400, { ok: false, message: '请求地址格式不正确' }); }
 
   if (req.method === 'OPTIONS') {
     res.writeHead(204, corsHeaders());
@@ -274,15 +328,28 @@ async function handle(req, res) {
     return;
   }
 
+  // 独立本机入口只接受自己页面的写请求，避免其它网页触发计费或改配置。
+  // 不带 Origin 的本机命令行仍可使用。旧版联机启动方式仍兼容本机回退端口。
+  if (req.method === 'POST' && pathname.startsWith('/api/')) {
+    const origin = req.headers.origin;
+    const localPage = !origin || [`http://127.0.0.1:${activePort}`, `http://localhost:${activePort}`].includes(origin);
+    if ((CLI.local && !localPage) || !isLocalOrigin(req)) {
+      return sendJSON(res, 403, { ok: false, message: '请从本游戏服务的页面操作' });
+    }
+  }
+
   if (req.method === 'GET' && pathname === '/api/health') {
     return sendJSON(res, 200, {
       ok: true,
+      service: 'lingshan',
       model: CONFIG.ark_model || '',
       has_key: !!CONFIG.ark_api_key,
       local_mode: inLocalMode(),
       consecutive_failures: state.consecutive_failures,
       uptime_s: Math.floor((Date.now() - state.started_at) / 1000),
-      version: VERSION
+      port: activePort || CONFIG.port,
+      version: PROXY_VERSION,
+      game_version: gameVersion()
     });
   }
 
@@ -290,50 +357,44 @@ async function handle(req, res) {
     try {
       const balance = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'balance.json'), 'utf8'));
       const events = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'events.json'), 'utf8'));
-      let chains = [];
-      let pills = {};
-      let help = {};
-      let cultivation = {};
-      let disciples = {};
-      let offlineEvents = {};
-      let changelog = null;
-      try {
-        chains = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'chains.json'), 'utf8')).chains || [];
-      } catch (e) { /* chains.json 可选 */ }
-      try {
-        pills = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'pills.json'), 'utf8'));
-      } catch (e) { /* pills.json 可选 */ }
-      try {
-        help = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'help.json'), 'utf8'));
-      } catch (e) { /* help.json 可选 */ }
-      try {
-        cultivation = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'cultivation.json'), 'utf8'));
-      } catch (e) { /* cultivation.json 可选 */ }
-      try {
-        disciples = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'disciples.json'), 'utf8'));
-      } catch (e) { /* disciples.json 可选 */ }
-      try {
-        offlineEvents = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'offline_events.json'), 'utf8'));
-      } catch (e) { /* offline_events.json 可选 */ }
-      try {
-        changelog = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'changelog.json'), 'utf8'));
-      } catch (e) { /* changelog.json 可选，旧版客户端仍可从 balance.update_notes 回退 */ }
-      return sendJSON(res, 200, { ok: true, balance, events, chains, pills, help, cultivation, disciples, offline_events: offlineEvents, changelog, game_version: gameVersion() });
+      const chains = optionalData('chains.json')?.chains || [];
+      const pills = optionalData('pills.json') || {};
+      const help = optionalData('help.json') || {};
+      const cultivation = optionalData('cultivation.json') || {};
+      const disciples = optionalData('disciples.json') || {};
+      const offlineEvents = optionalData('offline_events.json') || {};
+      const changelog = optionalData('changelog.json');
+      // 通过代理回退时，页面也需要与直接读取 JSON 相同的境界和剧情数据。
+      for (const key of ['levels', 'story']) {
+        const data = optionalData(key + '.json');
+        if (data) balance[key] = data;
+      }
+      return sendJSON(res, 200, { ok: true, balance, events, chains, pills, help, cultivation, disciples, offline_events: offlineEvents, changelog, game_version: gameVersion(changelog, balance) });
     } catch (e) {
       return sendJSON(res, 500, { ok: false, message: '读取数据文件失败：' + e.message });
     }
   }
 
   if (req.method === 'POST' && pathname === '/api/key') {
+    if (!isLoopback(req) || !isLocalOrigin(req)) {
+      return sendJSON(res, 403, { ok: false, message: 'API Key 只允许在运行代理的本机上修改' });
+    }
     try {
       const body = JSON.parse(await readBody(req));
       const key = typeof body.ark_api_key === 'string' ? body.ark_api_key.trim() : '';
       if (!key) return sendJSON(res, 400, { ok: false, message: 'ark_api_key 不能为空' });
-      CONFIG.ark_api_key = key; // 热重载
-      let cfgObj = {};
-      try { cfgObj = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8')); } catch (e) { cfgObj = JSON.parse(fs.readFileSync(CONFIG_EXAMPLE_PATH, 'utf8')); }
+      const cfgObj = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
+      if (!cfgObj || typeof cfgObj !== 'object' || Array.isArray(cfgObj)) throw new Error('config.json 配置格式有误');
       cfgObj.ark_api_key = key;
-      fs.writeFileSync(CONFIG_PATH, JSON.stringify(cfgObj, null, 2) + '\n', 'utf8');
+      const pending = CONFIG_PATH + '.tmp';
+      const fd = fs.openSync(pending, 'wx', 0o600);
+      try {
+        try { fs.writeFileSync(fd, JSON.stringify(cfgObj, null, 2) + '\n', 'utf8'); }
+        finally { fs.closeSync(fd); }
+        fs.renameSync(pending, CONFIG_PATH);
+      }
+      catch (e) { fs.rmSync(pending, { force: true }); throw e; }
+      CONFIG.ark_api_key = key;
       console.log('[灵山掌门代理] API Key 已更新（热重载生效）。');
       return sendJSON(res, 200, { ok: true });
     } catch (e) {
@@ -378,7 +439,7 @@ async function handle(req, res) {
         version: body.version || '',
         ua: String(req.headers['user-agent'] || '').slice(0, 120)
       }) + '\n', 'utf8');
-      console.log('[灵山掌门代理] 收到一条留言：' + text.slice(0, 40));
+      console.log('[灵山掌门代理] 已保存一条留言。');
       return sendJSON(res, 200, { ok: true });
     } catch (e) {
       return sendJSON(res, 400, { ok: false, message: '留言提交失败：' + e.message });
@@ -395,29 +456,93 @@ async function handle(req, res) {
   res.end();
 }
 
-/* ── 启动 ── */
+/* ── 启动 ──
+ * 端口策略：默认 8090；被占用时按 port_fallbacks 依次回退（8787 / 8080 / 8091），
+ * 这样脚本测试、代跑或同时开多套实例都不必先杀进程。
+ * 临时指定：node server.js --port 8787        （优选该端口，仍可回退）
+ *           node server.js --port 8787 --no-fallback   （只用该端口，占用即退出）
+ */
+let activePort = 0;
+
+function cliOptions() {
+  const argv = process.argv.slice(2);
+  const opt = { port: 0, noFallback: false, local: false };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--no-fallback') opt.noFallback = true;
+    else if (a === '--local') opt.local = true;
+    else if (a === '--port' || a === '-p' || a.startsWith('--port=')) {
+      const value = a.startsWith('--port=') ? a.slice(7) : argv[++i];
+      if (!/^\d+$/.test(value) || !validPort(Number(value))) {
+        console.error('[灵山掌门代理] 端口应为 1 至 65535 之间的整数。');
+        process.exit(1);
+      }
+      opt.port = Number(value);
+    }
+  }
+  if (!opt.port) {
+    const envPort = Number(process.env.PORT);
+    if (validPort(envPort)) opt.port = envPort;
+  }
+  return opt;
+}
+
+const CLI = cliOptions();
+const HOST = CLI.local ? '127.0.0.1' : '0.0.0.0';
+const FIRST_PORT = CLI.port || CONFIG.port;
+const PORT_CANDIDATES = CLI.noFallback ? [FIRST_PORT]
+  : Array.from(new Set([FIRST_PORT, CONFIG.port, ...CONFIG.port_fallbacks]));
+
 const server = http.createServer((req, res) => {
   handle(req, res).catch((e) => {
     try { sendJSON(res, 500, { ok: false, message: '内部错误：' + e.message }); } catch (e2) {}
   });
 });
 
-server.listen(CONFIG.port, '0.0.0.0', () => { // 0.0.0.0：手机同 WiFi 可访问局域网 IP
-  console.log('[灵山掌门代理] 已启动 http://127.0.0.1:8787 （模型：' + (CONFIG.ark_model || '未配置') + ' / 密钥：' + (CONFIG.ark_api_key ? '已配置' : '未配置') + '）');
-  if (!CONFIG.ark_model || !CONFIG.ark_api_key) {
-    console.log('');
-    console.log('[灵山掌门代理] config.json 缺少必填项，请完成以下两步：');
-    console.log('1) 确认登录与可用模型：');
-    console.log('     arkcli auth status');
-    console.log('     arkcli resources list          ← 在输出的 items[].id 中找到 "glm-5-3-flash" 这一行，');
-    console.log('                                      把该完整 ID 填入 config.json 的 ark_model');
-    console.log('2) 获取 API Key 并填入 ark_api_key：');
-    console.log('     arkcli auth apikey             ← 按交互输出获取/确认 Key（以 arkcli 实际输出为准）');
-    console.log('可选自检： arkcli usage balance        ← 查看免费额度余量');
-    console.log('填好后重启本程序（重开 start.bat）。');
-    console.log('');
+let candidateIndex = 0;
+
+function onListening() {
+  const bound = server.address();
+  activePort = bound.port;
+  console.log('[灵山掌门代理] 已启动 ' + bound.address + ':' + activePort + '（本机访问 http://127.0.0.1:' + activePort + '/）');
+  if (candidateIndex > 0) {
+    console.log('[灵山掌门代理] 首选端口 ' + FIRST_PORT + ' 不可用，已回退到备用端口 ' + activePort + '。');
   }
-});
+  if (!CONFIG.ark_model || !CONFIG.ark_api_key) {
+    console.log('[灵山掌门代理] 正在使用内置奇遇，可直接开始游戏。AI 奇遇为可选功能。');
+  } else {
+    console.log('[灵山掌门代理] AI 奇遇已配置，模型：' + CONFIG.ark_model);
+  }
+}
+
+function bindPort() {
+  const port = PORT_CANDIDATES[candidateIndex];
+  const onReady = () => {
+    server.removeListener('error', onError);
+    onListening();
+  };
+  const onError = (e) => {
+    server.removeListener('listening', onReady);
+    const retriable = e.code === 'EADDRINUSE' || e.code === 'EACCES';
+    if (retriable && candidateIndex < PORT_CANDIDATES.length - 1) {
+      console.warn('[灵山掌门代理] 端口 ' + port + ' 不可用（' + e.code + '），尝试备用端口 ' + PORT_CANDIDATES[candidateIndex + 1] + ' …');
+      candidateIndex++;
+      bindPort();
+      return;
+    }
+    if (retriable) {
+      console.error('[灵山掌门代理] 以下端口不可用：' + PORT_CANDIDATES.join(' / '));
+      console.error('可手动指定： node server.js ' + (CLI.local ? '--local ' : '') + '--port 9000');
+    } else {
+      console.error('[灵山掌门代理] 启动失败：' + (e.message || e.code || e));
+    }
+    process.exit(1);
+  };
+  server.once('error', onError);
+  server.listen(port, HOST, onReady);
+}
+
+bindPort();
 
 process.on('uncaughtException', (e) => console.error('[灵山掌门代理] uncaught:', e.message));
 process.on('unhandledRejection', (e) => console.error('[灵山掌门代理] unhandled:', String(e).slice(0, 200)));

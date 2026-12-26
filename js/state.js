@@ -10,7 +10,7 @@
     const BAL = g.LS.BAL || {};
     const firstDelay = (BAL.events && BAL.events.first_delay_s) || 150;
     return {
-      v: 10,
+      v: 15,
       created_at: Date.now(),
       lastSeen: Date.now(),
       last_seen_max: Date.now(),
@@ -47,6 +47,8 @@
       xinmo: 0,
       path: 'zheng',
       mo_realm: { index: 0, progress: 0 },
+      mo_realm_index: 0,
+      mo_realm_version: 2,
       xuesha: 0,
       xie_chapter: 0,
       xie_idx: 0,
@@ -65,11 +67,17 @@
       disciple_recruit_at: 0,
       disciple_seek_ready_day: {},
       disciple_revenge: [],
-      // 强制迎战的弟子寻仇：弹窗/刷新期间保留，只有进入战斗后清除
+      // 强制迎战的弟子寻仇：弹窗/刷新期间保留，战斗结算（胜/败/逃/阵前取消）后清除
       forced_revenge_battle: null,
+      // 斗法进行中快照（刷新后恢复战斗进度；恢复点固定为「我方回合初」，结束后清除）
+      battle_snapshot: null,
       generation: 0,
       heirloom: null,
       generation_chosen: false,
+      generation_pending: false,
+      inheritance: null,
+      lineage: [],
+      successor_id: null,
       cards_owned: ['tunazhang', 'yujianshu', 'wuxingshu', 'hutigangqi', 'zhoutian'],
       deck: [],
       shop_sharp: 0,      // 市集「淬锋石」凿出的永久锋锐加成（2026-09-21 市集新增）
@@ -88,8 +96,8 @@
       chronicle_lines: [],
       steles: [],
       prestige: { count: 0, points: 0, total_points: 0, spent: 0, bought: [], lifetime_best_realm: 0, first_event_after_rebirth: false },
-      stats: { play_seconds: 0, clicks: 0, events_total: 0, events_llm: 0, events_fallback: 0, breakthroughs: 0, prestige_count: 0, offline_claimed: 0, negative_settled: 0, total_settled: 0 },
-      settings: { sound: true, llm_enabled: true, music: false, difficulty: 'normal',
+      stats: { play_seconds: 0, clicks: 0, events_total: 0, events_llm: 0, events_fallback: 0, breakthroughs: 0, prestige_count: 0, offline_claimed: 0, negative_settled: 0, total_settled: 0, disciples_executed: 0 },
+      settings: { sound: true, llm_enabled: false, startup_prompts: false, music: false, custom_music: false, difficulty: 'normal',
                   buyall: { mode: 'all', useStone: true, useDanyao: true } },   // 一键升级：默认一次花光
       spirit_root: null // 开局随机：{key, element}——伪/真/异/天
     };
@@ -98,14 +106,15 @@
   function getS() { return g.LS.S; }
 
   /** 开局随机灵根（凡人设定：伪40/真30/异20/天10），灵根偏向五行之一 */
-  function rollSpiritRoot() {
+  function rollSpiritRoot(luckOverride) {
     const cfg = (g.LS.BAL && g.LS.BAL.spirit_root) || {};
     const types = cfg.types || [
       { key: '伪', weight: 40, xp_mult: 0.85 }, { key: '真', weight: 30, xp_mult: 1.0 },
       { key: '异', weight: 20, xp_mult: 1.15 }, { key: '天', weight: 10, xp_mult: 1.35 }
     ];
     const els = ['金', '木', '水', '火', '土'];
-    const pick = g.LS.util.weightedPick(types, t => t.weight);
+    const rootLuck = Number(luckOverride != null ? luckOverride : (g.LS.S && g.LS.S.heirloom && g.LS.S.heirloom.root_luck) || 0);
+    const pick = U().weightedPick(types, t => t.weight * (t.key === '异' || t.key === '天' ? 1 + rootLuck : 1));
     return { key: pick.key, element: els[Math.floor(Math.random() * els.length)] };
   }
 
@@ -135,12 +144,19 @@
       case 'A':
       case 'B': {
         const res = slot.res;
+        if (res === 'xuesha') {
+          const before = S.xuesha || 0;
+          const after = g.LS.path && g.LS.path.addXuesha ? g.LS.path.addXuesha(slot.amount) : before;
+          return { res, delta: after - before };
+        }
         if (!(res in S.resources)) return null;
-        // 丹药奖励特判：细分为灵力丹入库（品质随机），不再堆通用计数
-        if (res === 'danyao' && slot.amount > 0 && g.LS.economy && g.LS.economy.grantPill) {
-          const q = g.LS.economy.rollPillQuality();
-          g.LS.economy.grantPill('lingli', q, Math.round(slot.amount));
-          return { res, delta: slot.amount };
+        // 丹药只认分品库存，满仓或扣不足时回报真实变化。
+        if (res === 'danyao') {
+          const eco = g.LS.economy;
+          const delta = slot.amount > 0
+            ? eco.grantPill('lingli', eco.rollPillQuality(), Math.round(slot.amount))
+            : -eco.consumePillStock(-slot.amount);
+          return { res, delta: delta || 0 };
         }
         const cur = S.resources[res] || 0;
         let nv = cur + slot.amount;

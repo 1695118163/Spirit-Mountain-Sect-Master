@@ -118,7 +118,7 @@ if (!Array.isArray(events)) {
 }
 
 // 规则 1：A-J 核心包仍须恰好 61 条；扩展系统可追加具名池事件。
-const coreEvents = events.filter((ev) => ev && typeof ev.pool === 'string' && POOLS.includes(ev.pool));
+const coreEvents = events.filter((ev) => ev && typeof ev.id === 'string' && /^[A-J][0-9]{2}$/.test(ev.id));
 if (coreEvents.length !== EXPECTED_TOTAL) {
   fail('-', 'events.json', `A-J 核心条数须为 ${EXPECTED_TOTAL}｜实际 ${coreEvents.length}`);
 }
@@ -157,7 +157,8 @@ for (let idx = 0; idx < events.length; idx++) {
     continue;
   }
   const id = typeof ev.id === 'string' ? ev.id : `#${idx}`;
-  const isCore = typeof ev.pool === 'string' && POOLS.includes(ev.pool);
+  // 扩展事件可以借用核心池的触发权重，只有“池字母+两位序号”的旧包事件受核心规格约束。
+  const isCore = typeof ev.id === 'string' && /^[A-J][0-9]{2}$/.test(ev.id);
 
   // 规则 2：必填字段
   for (const f of ['id', 'pool', 'rarity', 'title', 'desc', 'options']) {
@@ -182,12 +183,13 @@ for (let idx = 0; idx < events.length; idx++) {
     fail(id, 'rarity', `「${ev.rarity}」须为 凡/灵/珍/仙`);
   }
 
-  // options：恰为 2 项；text/fits/daoxin
+  // 核心包保持两选一；扩展事件支持新版五选一，但至少仍须提供两项。
   if (ev.options !== undefined) {
     if (!Array.isArray(ev.options)) {
       fail(id, 'options', '须为数组');
     } else {
-      if (ev.options.length !== 2) fail(id, 'options', `须恰为 2 项｜实际 ${ev.options.length}`);
+      if (isCore && ev.options.length !== 2) fail(id, 'options', `核心事件须恰为 2 项｜实际 ${ev.options.length}`);
+      if (!isCore && (ev.options.length < 2 || ev.options.length > 5)) fail(id, 'options', `扩展事件须为 2 至 5 项｜实际 ${ev.options.length}`);
       ev.options.forEach((opt, i) => {
         if (!opt || typeof opt !== 'object' || Array.isArray(opt)) {
           fail(id, `options[${i}]`, '须为对象');
@@ -268,7 +270,7 @@ for (let idx = 0; idx < events.length; idx++) {
   }
 
   // 规则 5：低池负面禁令（no_negative=true 的池，fits 不得含 B/F）
-  if (noNegPools.has(ev.pool) && Array.isArray(ev.options)) {
+  if (isCore && noNegPools.has(ev.pool) && Array.isArray(ev.options)) {
     ev.options.forEach((opt, i) => {
       if (opt && Array.isArray(opt.fits)) {
         const bad = [...new Set(opt.fits.filter((f) => f === 'B' || f === 'F'))];

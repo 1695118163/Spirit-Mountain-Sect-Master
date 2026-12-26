@@ -1,14 +1,19 @@
 /**
  * save.js —— 存档读写、版本迁移、自动存档调度、导出/导入。
- * 键名：lingshan_save_v1（主）/ lingshan_save_backup（备份）/ lingshan_save_tmp（写入防损）。
+ * 主档、备份、临时档相互独立；自动恢复前另行保留损坏的主档原文。
  */
 (function (g) { 'use strict';
   g.LS = g.LS || {};
 
-  const KEY = 'lingshan_save_v1';
-  const KEY_BACKUP = 'lingshan_save_backup';
-  const KEY_TMP = 'lingshan_save_tmp';
-  const SAVE_VERSION = 10;
+  // Chromium 可能让多个 file:// 文档共用同一片本机存储。
+  // 离线单文件跨版本共享自己的槽位，绝不把旧版双击入口的档当成自己的。
+  const prefix = g.LS.offlineOnly ? 'ls_offline_' : (g.location?.protocol === 'file:' ? 'ls_source_' : '');
+  const deviceKey = key => prefix + key;
+  const KEY = deviceKey('lingshan_save_v1');
+  const KEY_BACKUP = deviceKey('lingshan_save_backup');
+  const KEY_TMP = deviceKey('lingshan_save_tmp');
+  const KEYS = { main: KEY, tmp: KEY_TMP, backup: KEY_BACKUP, damaged: deviceKey('lingshan_save_damaged') };
+  const SAVE_VERSION = 15;
 
   const MIGRATIONS = {
     // v1 → v2：补 突破失败体系（bt）/ 停滞彩蛋（stagnation）/ 事件队列（queue）
@@ -41,22 +46,18 @@
       if (!Array.isArray(s.chronicle_lines)) s.chronicle_lines = [];
       if (!Array.isArray(s.steles)) s.steles = [];
       if (s.settings && s.settings.music === undefined) s.settings.music = false;
+      if (s.settings && s.settings.custom_music === undefined) s.settings.custom_music = false;
       if (s.bt && s.bt.visitor_effect === undefined) s.bt.visitor_effect = '';
       s.v = 5;
       return s;
     },
-    // v5 → v6：丹药细分（旧 danyao 计数 → 灵力丹·灵品库存）+ 丹毒
+    // v5 → v6：丹药细分与丹毒，旧计数统一在 migrate 校验后换算。
     5: (s) => {
       if (!s.pill_stock || typeof s.pill_stock !== 'object') s.pill_stock = {};
       if (typeof s.pill_toxic !== 'number' || !isFinite(s.pill_toxic)) s.pill_toxic = 0;
       if (s.pill_toxic_flag === undefined) s.pill_toxic_flag = false;
       if (s.bt && s.bt.breakthrough_bonus === undefined) s.bt.breakthrough_bonus = 0;
       if (s.bt && s.bt.guaranteed === undefined) s.bt.guaranteed = false;
-      const legacy = (s.resources && s.resources.danyao) || 0;
-      if (legacy > 0 && !Object.keys(s.pill_stock).length) {
-        s.pill_stock['lingli_灵'] = Math.min(99, Math.floor(legacy));
-        s.resources.danyao = Math.min(99, Math.floor(legacy));
-      }
       s.v = 6;
       return s;
     },
@@ -127,18 +128,175 @@
       if (typeof s.disciple_recruit_at !== 'number' || !isFinite(s.disciple_recruit_at)) s.disciple_recruit_at = 0;
       s.v = 10;
       return s;
+    },
+    10: (s) => {
+      if (s.path === 'xie') {
+        const oldIndex = Number(s.mo_realm && s.mo_realm.index);
+        const oldFinal = oldIndex === 5 || Number(s.mo_realm_index) === 5;
+        if (oldFinal) {
+          s.mo_realm = { index: 8, progress: 0 };
+          s.mo_realm_index = 8;
+          if (s.xie_chapter >= 6) {
+            const oldClaims = s.xie_claimed || {};
+            for (let i = 0; i < 4; i++) if (oldClaims['5_' + i]) oldClaims['8_' + i] = 1;
+            s.xie_claimed = oldClaims;
+            s.xie_chapter = 9;
+          }
+        } else {
+          s.mo_realm = { index: Number.isFinite(oldIndex) ? Math.max(0, Math.min(4, oldIndex)) : 0, progress: 0 };
+          s.mo_realm_index = s.mo_realm.index;
+        }
+        s.mo_realm_version = 2;
+      }
+      s.v = 11;
+      return s;
+    },
+    11: (s) => {
+      if (!Array.isArray(s.lineage)) s.lineage = [];
+      if (s.generation_pending === undefined) s.generation_pending = false;
+      if (s.inheritance === undefined) s.inheritance = null;
+      if (s.successor_id === undefined) s.successor_id = null;
+      if (Array.isArray(s.disciples)) {
+        s.disciples.forEach(disciple => {
+          if (!disciple.role) disciple.role = null;
+          if (disciple.role) disciple.battle_selected = false;
+          if (typeof disciple.role_ready_day !== 'number') disciple.role_ready_day = 0;
+          if (!disciple.inherited_from) disciple.inherited_from = null;
+          if (typeof disciple.inherited_generation !== 'number') disciple.inherited_generation = 0;
+        });
+      }
+      s.v = 12;
+      return s;
+    },
+    12: (s) => {
+       if (Array.isArray(s.disciples)) s.disciples.forEach(disciple => {
+        const oldXieTransmission = s.path === 'xie' && Array.isArray(disciple.skills) && disciple.skills.some(skill => skill.id === 'shi_xue');
+        if (typeof disciple.demonic_initiated !== 'boolean') disciple.demonic_initiated = oldXieTransmission;
+        if (typeof disciple.dao_initiated !== 'boolean') disciple.dao_initiated = false;
+        if (disciple.transmit_path === undefined) disciple.transmit_path = oldXieTransmission ? 'xie' : null;
+        if (disciple.transmit_skill_id === undefined) disciple.transmit_skill_id = oldXieTransmission ? 'shi_xue' : null;
+        if (disciple.executed_at === undefined) disciple.executed_at = null;
+        if (disciple.execution_path === undefined) disciple.execution_path = null;
+        if (typeof disciple.execution_gain !== 'number') disciple.execution_gain = 0;
+        if (disciple.disposition === undefined) disciple.disposition = null;
+        if (disciple.transmit_legacy_inferred === undefined) disciple.transmit_legacy_inferred = !!oldXieTransmission;
+      });
+      s.v = 13;
+      return s;
+    },
+    /* v13 → v14：弟子罪孽（2026-09-26）
+       旧档没有 sin 字段，一律补 0 —— 不用怀疑/性情反推，那会把旧号直接判成罪人。 */
+    13: (s) => {
+      if (Array.isArray(s.disciples)) s.disciples.forEach(disciple => {
+        if (typeof disciple.sin !== 'number' || !isFinite(disciple.sin)) disciple.sin = 0;
+        // 取整：浮点罪孽会显示成「罪孽 0.00225…」，并在 59.6 时与深重线判定打架
+        else disciple.sin = Math.max(0, Math.min(100, Math.round(disciple.sin)));
+        if (typeof disciple.execution_sin !== 'number') disciple.execution_sin = null;
+        if (typeof disciple.execution_guilty !== 'boolean') disciple.execution_guilty = null;
+      });
+      s.v = 14;
+      return s;
+    },
+    /* v14 → v15：关押（2026-09-26）
+       旧档一律不在狱中。jailed_until_day 用 game_days 记，写死 0 而不是
+       用当前天数补——凭空把人关进去是最难查也最难玩的一类坏档。 */
+    14: (s) => {
+      if (Array.isArray(s.disciples)) s.disciples.forEach(disciple => {
+        if (typeof disciple.jailed_until_day !== 'number' || !isFinite(disciple.jailed_until_day)) disciple.jailed_until_day = 0;
+        else disciple.jailed_until_day = Math.max(0, disciple.jailed_until_day);
+        if (typeof disciple.jail_count !== 'number' || !isFinite(disciple.jail_count)) disciple.jail_count = 0;
+        if (typeof disciple.reform !== 'number' || !isFinite(disciple.reform)) disciple.reform = 0;
+        if (typeof disciple.reformed !== 'boolean') disciple.reformed = false;
+      });
+      s.v = 15;
+      return s;
     }
   };
 
-  function ls() { return (typeof localStorage !== 'undefined') ? localStorage : null; }
+  // undefined 表示尚未读档，null 表示读过且无主档。写前直接比较原文，不重复解析。
+  let observed, recovery;
+  let locked = '', externalLock = '', lastIssue = '';
 
-  // 保存锁：重置游戏后置真，拦截卸载时的自动存档（否则旧档在 reload 时被写回=重置白做）
-  let saveLocked = false;
+  function fail(reason) { return { ok: false, reason }; }
+  function record(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
+  function objects(a) { return Array.isArray(a) && a.every(record); }
+  function numbers(m) { return record(m) && Object.values(m).every(Number.isFinite); }
+
+  // 资源和境界自 v1 就有，不能把仅带版本号的任意 JSON 补成空白存档。
+  function validCore(s) {
+    const bal = g.LS.BAL || {};
+    const mo = record(s.mo_realm) ? s.mo_realm.index : s.mo_realm;
+    const inRange = (n, realms) => Number.isInteger(n) && n >= 0 && (!realms || n < realms.length);
+    return numbers(s.resources) && record(s.realm) &&
+      ['lingqi', 'xiufu', 'lingshi', 'danyao', 'chuancheng'].some(k => k in s.resources) &&
+      inRange(s.realm.index, bal.realms) &&
+      (s.mo_realm === undefined || inRange(mo, bal.mo_realms)) &&
+      (s.mo_realm_index === undefined || inRange(s.mo_realm_index, bal.mo_realms)) &&
+      (s.path === undefined || s.path === 'zheng' || s.path === 'xie') &&
+      ['lastSeen', 'last_seen_max', 'game_days', 'xuesha'].every(k => s[k] === undefined || Number.isFinite(s[k]));
+  }
+
+  // 恢复时会直接渲染这些内容。结算单和旧版的离线候选没有普通事件的选项。
+  function validEvent(ev) {
+    if (!record(ev)) return false;
+    if (ev.kind === 'settle') {
+      const p = ev.payload;
+      return record(p) && numbers(p.gains) && [p.gap, p.secs, p.eff].every(Number.isFinite);
+    }
+    if (ev.kind === 'pick') {
+      return objects(ev.candidates) && ev.candidates.length > 0 &&
+        ev.candidates.every(c => typeof c.key === 'string' && typeof c.title === 'string');
+    }
+    return objects(ev.options) && ev.options.length > 0 &&
+      (!ev.builtinTags || objects(ev.builtinTags)) &&
+      ev.options.every(o => typeof o.key === 'string' && typeof o.text === 'string' && (!o.slot || record(o.slot)));
+  }
+
+  function validDisciple(d) {
+    return record(d) && (d.skills == null || objects(d.skills)) && (d.traits == null || objects(d.traits)) &&
+      (d.events_log == null || Array.isArray(d.events_log));
+  }
+
+  function validBattle(b) {
+    if (b === null) return true;
+    if (!record(b) || !['senior', 'shadow', 'trial', 'ambush'].includes(b.mode) ||
+        !Number.isSafeInteger(b.round) || b.round < 0 || !record(b.weather) || typeof b.weather.text !== 'string') return false;
+    // 第 0 回合只显示对阵牌，手牌尚未发放。之后只能从我方回合开始处恢复。
+    if (b.round > 0 && (b.phase !== 'my' || b.busy)) return false;
+    if (![b.my, b.op].every(side => record(side) && objects(side.hand) && Number.isFinite(side.hp) &&
+        Number.isFinite(side.hpMax) && side.hpMax > 0 && Number.isFinite(side.qi) &&
+        Number.isSafeInteger(side.qiMax) && side.qiMax > 0)) return false;
+    // 行动点上限为境界序号加一，界面按它逐个画点，不能让异常值阻塞渲染。
+    const bal = g.LS.BAL || {};
+    const maxQi = Math.max((bal.realms || []).length, (bal.mo_realms || []).length);
+    return (!maxQi || b.my.qiMax <= maxQi) && objects(b.my.handPool) &&
+      (b.op.intent == null || record(b.op.intent)) &&
+      (b.disciples == null || (Array.isArray(b.disciples) && b.disciples.every(validDisciple))) &&
+      (b.pending_result == null || typeof b.pending_result.win === 'boolean');
+  }
+
+  function validCollections(s) {
+    const events = s.event_state;
+    if (!validBattle(s.battle_snapshot) || (s.weather_state != null && !record(s.weather_state))) return false;
+    if (['ch', 'idx'].some(k => s.mainquest[k] != null && (!Number.isSafeInteger(s.mainquest[k]) || s.mainquest[k] < 0))) return false;
+    if (!['collection', 'chain_seen', 'buildings', 'mo_buildings_level', 'pill_stock', 'ability_cd']
+      .every(k => numbers(s[k]))) return false;
+    const ids = [s.prestige.bought, s.deck, s.cards_owned, s.mo_cards_owned, s.weapons_owned, s.techniques_owned];
+    return ids.every(a => Array.isArray(a) && a.every(id => typeof id === 'string')) &&
+      objects(events.recent_ids) && objects(events.log) &&
+      (events.open === null || validEvent(events.open)) &&
+      (events.pending_event == null || validEvent(events.pending_event)) &&
+      Array.isArray(events.queue) && events.queue.every(validEvent) &&
+      objects(s.buffs) && s.buffs.every(b => [b.mult, b.click_mult].every(n => n == null || Number.isFinite(n))) &&
+      objects(s.chains) && objects(s.friends) && s.disciples.every(validDisciple);
+  }
 
   function fillDefaults(s) {
     const fresh = g.LS.state.NEW_STATE();
     for (const k in fresh) {
       if (s[k] === undefined) s[k] = fresh[k];
+      else if (Array.isArray(fresh[k]) && !Array.isArray(s[k])) throw new Error(k);
+      else if (record(fresh[k]) && !record(s[k]) && k !== 'mo_realm') throw new Error(k);
     }
     // 旧档灵根补发（null 是合法缺省，须显式补随机）
     if (!s.spirit_root && g.LS.state && g.LS.state.rollSpiritRoot) s.spirit_root = g.LS.state.rollSpiritRoot();
@@ -151,6 +309,30 @@
     s.pill = Object.assign({}, fresh.pill, s.pill || {});
     if (!Array.isArray(s.buffs)) s.buffs = [];
     if (!Array.isArray(s.chains)) s.chains = [];
+    if (!Array.isArray(s.lineage)) s.lineage = [];
+    if (s.generation_pending === undefined) s.generation_pending = false;
+    if (s.inheritance === undefined) s.inheritance = null;
+    if (s.successor_id === undefined) s.successor_id = null;
+     if (Array.isArray(s.disciples)) s.disciples.forEach(disciple => {
+       const oldXieTransmission = s.path === 'xie' && Array.isArray(disciple.skills) && disciple.skills.some(skill => skill.id === 'shi_xue');
+       if (disciple.events_log == null) disciple.events_log = [];
+       if (!disciple.role) disciple.role = null;
+       if (disciple.role) disciple.battle_selected = false;
+       if (typeof disciple.role_ready_day !== 'number') disciple.role_ready_day = 0;
+       if (!disciple.inherited_from) disciple.inherited_from = null;
+       if (typeof disciple.inherited_generation !== 'number') disciple.inherited_generation = 0;
+       if (typeof disciple.demonic_initiated !== 'boolean') disciple.demonic_initiated = oldXieTransmission;
+       if (typeof disciple.dao_initiated !== 'boolean') disciple.dao_initiated = false;
+       if (disciple.transmit_path === undefined) disciple.transmit_path = oldXieTransmission ? 'xie' : null;
+       if (disciple.transmit_skill_id === undefined) disciple.transmit_skill_id = oldXieTransmission ? 'shi_xue' : null;
+       if (disciple.executed_at === undefined) disciple.executed_at = null;
+      if (disciple.execution_path === undefined) disciple.execution_path = null;
+      if (typeof disciple.execution_gain !== 'number') disciple.execution_gain = 0;
+      if (disciple.disposition === undefined) disciple.disposition = null;
+      // 罪孽：v14 起新增。每次读档都兜一遍，v13 及更早的档迁移后也不该是 undefined
+      if (typeof disciple.sin !== 'number' || !isFinite(disciple.sin)) disciple.sin = 0;
+      else disciple.sin = Math.max(0, Math.min(100, disciple.sin));
+    });
     if (!Array.isArray(s.cards_owned)) s.cards_owned = (fresh.cards_owned || []).slice();
     if (!Array.isArray(s.deck)) s.deck = [];
     // v0.20 天赋多级迁移：旧「吐纳要诀·初悟/深入」合并为 tuna_yaojue 的等级（bought 重复计数）
@@ -170,9 +352,16 @@
 
   function migrate(raw) {
     let s;
-    try { s = JSON.parse(raw); } catch (e) { return { ok: false, reason: 'parse' }; }
-    if (!s || typeof s.v !== 'number') return { ok: false, reason: 'no_version' };
     try {
+      s = JSON.parse(raw, (key, value) => {
+        if (key === '__proto__' || (typeof value === 'number' && !Number.isFinite(value))) throw new Error(key);
+        return value;
+      });
+    } catch (e) { return fail('parse'); }
+    if (!record(s) || !Number.isInteger(s.v) || s.v < 1) return fail('no_version');
+    if (s.v > SAVE_VERSION) return fail('future_version');
+    try {
+      const legacyPills = s.v < 6 || s.pill_stock === undefined;
       let guard = 0;
       while (s.v < SAVE_VERSION) {
         const m = MIGRATIONS[s.v];
@@ -180,60 +369,186 @@
         s = m(s);
         if (++guard > 50) throw new Error('migration loop');
       }
-    } catch (e) { return { ok: false, reason: 'migrate', state: s }; }
-    return { ok: true, state: fillDefaults(s) };
+      if (!validCore(s)) return fail('invalid');
+      fillDefaults(s);
+      if (!validCollections(s)) return fail('invalid');
+      // v6 起空库存也有意义，卖完、服完不能从残留旧计数反复补回。
+      if (legacyPills && s.resources.danyao >= 1 && !Object.keys(s.pill_stock).length) {
+        s.pill_stock['lingli_灵'] = Math.min(99, Math.floor(s.resources.danyao));
+      }
+      s.resources.danyao = 0;
+      return { ok: true, state: s };
+    } catch (e) { return fail('migrate'); }
   }
 
-  function save() {
-    if (saveLocked) return; // 重置后禁止落盘
-    const store = ls();
-    const s = g.LS.S;
-    if (!store || !s) return;
-    const now = Date.now();
-    s.lastSeen = now;
-    s.last_seen_max = Math.max(s.last_seen_max || 0, now);
+  function getBackup(source = 'backup') {
+    if (!Object.prototype.hasOwnProperty.call(KEYS, source)) return fail('invalid');
     try {
-      const raw = JSON.stringify(s);
-      store.setItem(KEY_TMP, raw);   // 先写临时键再替换，防写坏
-      store.setItem(KEY, raw);
-      store.removeItem(KEY_TMP);
-    } catch (e) { console.warn('[灵山掌门] 存档写入失败：', e.message); }
+      const raw = g.localStorage.getItem(KEYS[source]);
+      return raw === null ? fail('empty') : { ok: true, raw };
+    } catch (e) { return fail('storage'); }
   }
 
-  function backupRaw(raw) {
-    const store = ls();
-    if (store && raw) { try { store.setItem(KEY_BACKUP, raw); } catch (e) {} }
+  function protect(reason) {
+    locked = lastIssue = reason;
+    return { ok: false, locked: true, reason };
+  }
+
+  function isReadOnly() { return !!(externalLock || locked); }
+
+  // 外部调用只在本机明确打开后生效，不能由一份旧档或别人的存档授权。
+  const aiPermission = deviceKey('lingshan_ai_opt_in');
+  function allowAI(on) {
+    if (isReadOnly() || g.LS.offlineOnly) return false;
+    try {
+      if (on) g.localStorage.setItem(aiPermission, '1');
+      else g.localStorage.removeItem(aiPermission);
+      return true;
+    } catch (e) { return false; }
+  }
+  function hasAIPermission() {
+    if (isReadOnly() || g.LS.offlineOnly) return false;
+    try { return g.localStorage.getItem(aiPermission) === '1'; } catch (e) { return false; }
   }
 
   function load() {
-    const store = ls();
-    if (!store) return { ok: false, fresh: true };
-    const raw = store.getItem(KEY);
-    if (!raw) return { ok: false, fresh: true };
-    const r = migrate(raw);
-    if (!r.ok) {
-      backupRaw(raw); // 绝不静默丢弃：坏档先备份
-      console.warn('[灵山掌门] 存档读取失败（' + r.reason + '），已备份原档并重新开始。');
-      if (g.LS.ui && g.LS.ui.toast) g.LS.ui.toast('存档读取失败：原档已备份，本次以新档开始。');
-      return { ok: false, fresh: true };
+    locked = '';
+    lastIssue = externalLock;
+    recovery = null;
+    let reason = '';
+    for (const source of ['main', 'tmp', 'backup']) {
+      const entry = getBackup(source);
+      if (entry.reason === 'storage') return protect('storage');
+      if (source === 'main') observed = entry.ok ? entry.raw : null;
+      if (!entry.ok) continue;
+      const r = migrate(entry.raw);
+      if (r.ok) {
+        r.state.settings.llm_enabled = source === 'main' && r.state.settings.llm_enabled === true && hasAIPermission();
+        if (source !== 'main') {
+          recovery = { source, raw: entry.raw };
+          lastIssue = 'recovered';
+          r.recovered = source;
+        }
+        return r;
+      }
+      // 未来版本的主档不能降级，也不能用旧备份自动覆盖。
+      if (r.reason === 'future_version' && source === 'main') return protect(r.reason);
+      if (!reason || r.reason === 'future_version') reason = r.reason;
+    }
+    if (!reason) return { ok: false, fresh: true };
+    return protect(reason === 'future_version' ? reason : 'corrupt');
+  }
+
+  function report(r) {
+    const issue = r.ok ? '' : r.reason;
+    if (issue !== lastIssue && issue !== 'locked') {
+      lastIssue = issue;
+      if (g.LS.ui && g.LS.ui.showSaveStatus) g.LS.ui.showSaveStatus(r);
     }
     return r;
   }
 
-  function exportToText() {
-    return JSON.stringify(g.LS.S);
+  // 另一标签页已持有写权限时，仍可读档、导出，但重新读档不能解除此锁。
+  function lockWrites(reason = 'conflict') {
+    externalLock = reason;
+    return report(fail(reason));
   }
 
-  function importFromText(str) {
-    const store = ls();
-    if (!str || !str.trim()) return { ok: false, reason: 'empty' };
-    const raw = str.trim();
-    backupRaw(JSON.stringify(g.LS.S)); // 导入前自动备份当前档
-    const r = migrate(raw);
+  // 所有写入都经过此处，包括卸载钩子、转生、导入和重置。
+  function guardedWrite(action, reset = false) {
+    if (externalLock) return fail(externalLock);
+    if (locked && !(reset && (locked === 'future_version' || locked === 'corrupt'))) return fail(locked);
+    try {
+      const store = g.localStorage;
+      const current = store.getItem(KEY);
+      if (observed === undefined && current === null) observed = null;
+      if (current !== observed || (recovery && store.getItem(KEYS[recovery.source]) !== recovery.raw)) {
+        locked = 'conflict';
+        return fail(locked);
+      }
+      return action(store);
+    } catch (e) { return fail('storage'); }
+  }
+
+  function writeMain(raw, backup) {
+    return guardedWrite(store => {
+      if (recovery && observed !== null) {
+        const damaged = store.getItem(KEYS.damaged);
+        if (damaged !== null && damaged !== observed) return fail('corrupt');
+        store.setItem(KEYS.damaged, observed);
+      }
+      // 已有临时档可能是仅存的可用副本。主档落盘前不动它，也不拿导入内容做恢复候选。
+      const stage = !backup && store.getItem(KEY_TMP) === null;
+      const oldBackup = backup && store.getItem(KEY_BACKUP);
+      if (stage) store.setItem(KEY_TMP, raw);
+      if (backup) store.setItem(KEY_BACKUP, backup);
+      try {
+        store.setItem(KEY, raw);
+      } catch (e) {
+        if (backup) {
+          if (oldBackup === null) store.removeItem(KEY_BACKUP);
+          else store.setItem(KEY_BACKUP, oldBackup);
+        }
+        if (stage) store.removeItem(KEY_TMP);
+        throw e;
+      }
+      observed = raw;
+      if (stage || (recovery && recovery.source === 'tmp')) {
+        try { store.removeItem(KEY_TMP); } catch (e) { /* 已写好主档，下次仍优先读取它 */ }
+      }
+      recovery = null;
+      return { ok: true };
+    });
+  }
+
+  function save() {
+    if (externalLock || locked) return fail(externalLock || locked);
+    const s = g.LS.S;
+    if (!s || s.v !== SAVE_VERSION || !validCore(s)) return report(fail('invalid'));
+    const now = Date.now();
+    const times = { lastSeen: now, last_seen_max: Math.max(s.last_seen_max || 0, now) };
+    let raw;
+    try { raw = JSON.stringify(Object.assign({}, s, times)); } catch (e) { return report(fail('invalid')); }
+    const r = writeMain(raw);
+    if (r.ok) Object.assign(s, times);
+    return report(r);
+  }
+
+  function backupRaw(raw) {
+    if (externalLock) return fail(externalLock);
+    const check = migrate(raw);
+    if (!check.ok) return check;
+    const r = guardedWrite(store => {
+      store.setItem(KEY_BACKUP, raw);
+      if (store.getItem(KEY_BACKUP) !== raw) return fail('storage');
+      if (recovery && recovery.source === 'backup') recovery.raw = raw;
+      return { ok: true };
+    });
+    return r.ok ? r : report(r);
+  }
+
+  function exportToText() {
+    const s = g.LS.S;
+    return JSON.stringify({ ...s, settings: { ...s.settings, llm_enabled: false } });
+  }
+
+  function importFromText(str, options) {
+    if (externalLock) return fail(externalLock);
+    if (typeof str !== 'string' || !str.trim()) return fail('empty');
+    const r = migrate(str.trim());
     if (!r.ok) return r;
-    g.LS.S = r.state;
-    if (store) store.setItem(KEY, JSON.stringify(r.state));
-    return { ok: true };
+    r.state.settings.llm_enabled = false;
+    let result;
+    try { result = writeMain(JSON.stringify(r.state), exportToText()); }
+    catch (e) { return fail('invalid'); }
+    if (result.ok) {
+      g.LS.S = r.state;
+      allowAI(false);
+      g.LS.llm?.checkHealth?.();
+      // 设置页即将刷新，旧页面的定时器和卸载钩子不能覆盖新档的离线起点。
+      if (options && options.reload) locked = 'locked';
+    }
+    return report(result);
   }
 
   /** 每 30 秒自动存 + 三个页面钩子兜底（visibilitychange/pagehide/beforeunload） */
@@ -247,13 +562,13 @@
   }
 
   function resetAll() {
-    saveLocked = true; // 防止 reload 卸载时自动存档把旧档写回
-    const store = ls();
-    if (!store) return;
-    store.removeItem(KEY);
-    store.removeItem(KEY_BACKUP);
-    store.removeItem(KEY_TMP);
+    const r = guardedWrite(store => {
+      for (const key of [KEY_TMP, KEY_BACKUP, KEYS.damaged, aiPermission, KEY]) store.removeItem(key);
+      locked = 'locked'; // 防止 reload 卸载时自动存档把旧档写回
+      return { ok: true };
+    }, true);
+    return r.ok ? r : report(r);
   }
 
-  g.LS.save = { KEY, SAVE_VERSION, save, load, migrate, backupRaw, exportToText, importFromText, scheduleAutoSave, resetAll };
+  g.LS.save = { KEY, SAVE_VERSION, deviceKey, isReadOnly, allowAI, save, load, migrate, getBackup, backupRaw, exportToText, importFromText, scheduleAutoSave, lockWrites, resetAll };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -52,7 +52,7 @@
       stats() {
         console.log('[灵山掌门 stats]', JSON.parse(JSON.stringify(S().stats)));
         console.log('[灵山掌门 事件占比] 负面结算占比 =', S().stats.total_settled ? (S().stats.negative_settled / S().stats.total_settled) : 0);
-        fetch(g.LS.llm.PROXY + '/api/health').then(r => r.json()).then(j => console.log('[代理健康]', j)).catch(() => console.log('[代理健康] 本地代理未启动'));
+        g.LS.llm.ensureProxy(true).then(base => console.log('[代理健康]', base || '本地代理未启动', g.LS.llm.getStatus()));
       }
     };
     console.log('[灵山掌门] dev 模式已开启：window.__lingshan 可用');

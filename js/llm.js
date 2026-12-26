@@ -1,11 +1,19 @@
 /**
  * llm.js —— 组装历史摘要、调本地代理、二道校验、LLM 结果与 slots 合并、失败降级。
- * 免费红线：QUOTA 即停用 LLM 并提示，绝不自动尝试任何付费路径。
+ * boot 调 startHealthChecks()；切换 AI 后调 checkHealth()；用户明确重试调 retryLLM()。
+ * 启动读取、留言、设置可独立 await ensureProxy()。提交前用 ensureProxy(true) 重验，
+ * 空串表示不可提交；密钥仅发往 isLocalProxy(base) 的本机地址。离线包不发网络请求。
+ * QUOTA 即停用 LLM 并提示，绝不自动尝试其他计费路径。
  */
 (function (g) { 'use strict';
   g.LS = g.LS || {};
 
-  const PROXY = 'http://127.0.0.1:8787';
+  const PROXY_PORTS = [8090, 8787, 8080, 8091];
+  let verified = null;
+  let probe = null;
+  let eventRequest = null;
+  let watching = false;
+  let healthTimer = null;
   let health = 'off';          // ok | degraded | off
   let disabledByQuota = false;
   let mockRaw = null;          // dev.mockLLM 注入，测校验降级
@@ -13,34 +21,138 @@
   function BAL() { return g.LS.BAL; }
   function S() { return g.LS.S; }
 
-  function isHealthy() { return health === 'ok' && !disabledByQuota; }
-  function getStatus() { return disabledByQuota ? 'off' : health; }
-  function retryLLM() { disabledByQuota = false; checkHealth(); }
+  function enabled() {
+    return !g.LS.offlineOnly && !g.LS.save?.isReadOnly?.() && !disabledByQuota && !!S()?.settings?.llm_enabled
+      && !g.document?.hidden && g.document?.visibilityState !== 'hidden';
+  }
+  function isHealthy() { return enabled() && health === 'ok'; }
+  function getStatus() { return enabled() ? health : 'off'; }
 
-  let modelName = '';
   function setStatus(st) {
     health = st;
-    if (g.LS.ui && g.LS.ui.setLLMStatus) g.LS.ui.setLLMStatus(getStatus(), modelName);
+    if (g.LS.ui && g.LS.ui.setLLMStatus) g.LS.ui.setLLMStatus(getStatus(), verified?.info.model || '');
   }
 
-  function fetchTimeout(u, ms, opts) {
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), ms);
-    return fetch(u, Object.assign({ signal: ctrl.signal }, opts || {})).finally(() => clearTimeout(t));
-  }
-
-  /** 启动/定期探测代理健康（静态托管打开时同源可测；file:// 时依赖 CORS） */
-  async function checkHealth() {
-    if (typeof fetch === 'undefined' || typeof window === 'undefined') return;
+  function isLocalProxy(base) {
     try {
-      const r = await fetchTimeout(PROXY + '/api/health', 2500);
-      const j = await r.json();
-      if (disabledByQuota) return;         // 额度停用后不自动复活，等用户重试
-      modelName = j.model || '';
-      setStatus(j.ok && j.has_key ? 'ok' : 'off');
-    } catch (e) {
-      if (!disabledByQuota) setStatus('off');
+      const u = new URL(base);
+      return u.origin === base && /^https?:$/.test(u.protocol)
+        && ['127.0.0.1', 'localhost', '[::1]'].includes(u.hostname);
+    } catch (e) { return false; }
+  }
+
+  // 远端页面仅连接同源。只有本地页面和 file:// 可以选择本机的备用端口。
+  function candidateProxies() {
+    const loc = g.location;
+    if (!loc || g.LS.offlineOnly) return [];
+    const list = new Set();
+    if (/^https?:$/.test(loc.protocol)) {
+      if (!isLocalProxy(loc.origin)) return [loc.origin];
+      list.add(loc.origin);
+    } else if (loc.protocol !== 'file:') return [];
+    const ports = Array.isArray(g.LS.PROXY_PORTS) && g.LS.PROXY_PORTS.length ? g.LS.PROXY_PORTS : PROXY_PORTS;
+    for (const p of ports) {
+      if ((typeof p === 'number' || typeof p === 'string') && /^\d+$/.test(p) && +p > 0 && +p <= 65535) {
+        list.add(new URL('http://127.0.0.1:' + Number(p)).origin);
+      }
     }
+    return [...list];
+  }
+
+  function currentProxy() { return !g.LS.offlineOnly && verified ? verified.base : ''; }
+
+  // 新版有应用标识。旧版只认完整的健康响应，不能仅凭其他程序也会返回的 ok 接受它。
+  function gameHealth(j, base) {
+    if (!j || j.ok !== true || typeof j.has_key !== 'boolean' || typeof j.model !== 'string'
+        || typeof j.local_mode !== 'boolean') return false;
+    if (j.port !== undefined && base !== g.location.origin && j.port !== Number(new URL(base).port || 80)) return false;
+    if (j.service !== undefined) return j.service === 'lingshan';
+    return j.version === '1.0.0' && Number.isInteger(j.uptime_s) && j.uptime_s >= 0
+      && Number.isInteger(j.consecutive_failures) && j.consecutive_failures >= 0;
+  }
+
+  async function fetchJson(url, controller, ms, opts) {
+    if (g.LS.offlineOnly) throw new Error('OFFLINE_ONLY');
+    const timer = setTimeout(() => controller.abort(), ms);
+    try {
+      const r = await fetch(url, { ...opts, signal: controller.signal, redirect: 'error',
+        referrerPolicy: 'no-referrer', cache: 'no-store' });
+      if (r.redirected) throw new Error('PROXY_REDIRECT');
+      const data = await r.json();
+      if (controller.signal.aborted) throw new Error('PROXY_ABORTED');
+      return { ok: r.ok, data };
+    } finally { clearTimeout(timer); }
+  }
+
+  // 启动数据加载与状态灯共用同一轮探测。提交数据时 force=true，防止端口已换成其他服务。
+  function ensureProxy(force = false) {
+    if (g.LS.offlineOnly || typeof fetch !== 'function') return Promise.resolve('');
+    if (probe) return probe.promise;
+    if (!force && verified && Date.now() - verified.time < 3000) return Promise.resolve(verified.base);
+    const pending = {};
+    probe = pending;
+    verified = null;
+    pending.promise = (async () => {
+      for (const base of candidateProxies()) {
+        if (probe !== pending || g.LS.offlineOnly) return '';
+        pending.controller = new AbortController();
+        try {
+          const { ok, data } = await fetchJson(base + '/api/health', pending.controller, 1500);
+          if (probe !== pending || g.LS.offlineOnly) return '';
+          if (ok && gameHealth(data, base)) {
+            verified = { base, info: data, time: Date.now() };
+            return base;
+          }
+        } catch (e) { /* 此端口不可用，继续尝试获准的候选地址。 */ }
+      }
+      return '';
+    })().finally(() => { if (probe === pending) probe = null; });
+    return pending.promise;
+  }
+
+  function cancelChecks() {
+    clearTimeout(healthTimer);
+    probe?.controller?.abort();
+    probe = null;
+    eventRequest?.abort();
+    eventRequest = null;
+    verified = null;
+    setStatus('off');
+  }
+
+  function updateHealth() {
+    const info = verified?.info;
+    if (!info?.has_key || !info.model.trim()) setStatus('off');
+    else setStatus(info.local_mode ? 'degraded' : 'ok');
+  }
+
+  async function checkHealth(force = false) {
+    clearTimeout(healthTimer);
+    if (!enabled() || typeof fetch !== 'function') {
+      cancelChecks();
+      return false;
+    }
+    await ensureProxy(force);
+    if (!enabled()) return false;
+    updateHealth();
+    clearTimeout(healthTimer);
+    if (watching) healthTimer = setTimeout(() => checkHealth(), 60000);
+    return isHealthy();
+  }
+
+  function startHealthChecks() {
+    if (!watching && !g.LS.offlineOnly) {
+      watching = true;
+      g.document?.addEventListener?.('visibilitychange', () => {
+        if (S()?.settings?.llm_enabled && !disabledByQuota) return checkHealth();
+      });
+    }
+    return checkHealth();
+  }
+
+  function retryLLM() {
+    if (S()?.settings?.llm_enabled) disabledByQuota = false;
+    return checkHealth(true);
   }
 
   /** 槽类型+稀有度 → 无数字语义短语（映射表在 balance.json events.briefs） */
@@ -115,29 +227,48 @@
       if (bad) { setStatus('degraded'); throw new Error('mock invalid: ' + bad); }
       return parsed;
     }
-    if (typeof fetch === 'undefined') throw new Error('no fetch');
-    const r = await fetchTimeout(PROXY + '/api/event', 21000, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    const j = await r.json();
-    if (!j.ok) {
-      if (j.code === 'QUOTA') {
-        disabledByQuota = true;
-        setStatus('off');
-        if (g.LS.ui && g.LS.ui.toast) g.LS.ui.toast('免费额度可能已用完，已切换本地奇遇池；确认额度后可在设置里点「重试 LLM」。');
-      } else if (j.code === 'NO_CONFIG' || j.code === 'LOCAL_MODE') {
-        setStatus('off');
-      } else {
-        setStatus('degraded');
+    if (!enabled() || typeof fetch !== 'function') throw new Error('LLM_DISABLED');
+    if (eventRequest) throw new Error('LLM_BUSY');
+    const owner = S();
+    const controller = new AbortController();
+    eventRequest = controller;
+    const active = () => enabled() && S() === owner && eventRequest === controller;
+    // events.js 在 20 秒后改用内置奇遇。探测时间也计入本次预算。
+    const deadline = Date.now() + 19500;
+    try {
+      const base = await ensureProxy(true);
+      if (!active()) throw new Error('LLM_CANCELLED');
+      updateHealth();
+      if (!base || base !== currentProxy() || !isHealthy()) throw new Error('LLM_UNAVAILABLE');
+      const remaining = deadline - Date.now();
+      if (remaining <= 0) throw new Error('LLM_TIMEOUT');
+      const { ok, data: j } = await fetchJson(base + '/api/event', controller, remaining, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!active()) throw new Error('LLM_CANCELLED');
+      if (!ok || j?.ok !== true) {
+        const code = j?.code || 'LLM_FAIL';
+        if (code === 'QUOTA') {
+          disabledByQuota = true;
+          cancelChecks();
+          g.LS.ui?.toast?.('额度可能已用完，已切换内置奇遇。确认额度后可在设置里点「重试 LLM」。');
+        } else if (code === 'NO_CONFIG' || code === 'LOCAL_MODE') {
+          setStatus('off');
+        }
+        throw new Error(code);
       }
-      throw new Error(j.code || 'LLM_FAIL');
+      const bad = validateLLMJson(j);
+      if (bad) throw new Error('validate: ' + bad);
+      setStatus('ok');
+      return { title: j.title, desc: j.desc, optionA: j.optionA, optionB: j.optionB, optionD: j.optionD, optionE: j.optionE, optionF: j.optionF };
+    } catch (e) {
+      if (active() && health === 'ok') setStatus('degraded');
+      throw e;
+    } finally {
+      if (eventRequest === controller) eventRequest = null;
     }
-    const bad = validateLLMJson(j);
-    if (bad) { setStatus('degraded'); throw new Error('validate: ' + bad); }
-    setStatus('ok');
-    return { title: j.title, desc: j.desc, optionA: j.optionA, optionB: j.optionB, optionD: j.optionD, optionE: j.optionE, optionF: j.optionF };
   }
 
   function mergeLLMEvent(obj, slots, rarity) {
@@ -159,9 +290,13 @@
 
   function _setMock(raw) { mockRaw = raw; }
 
-  g.LS.llm = {
-    PROXY, isHealthy, getStatus, retryLLM, checkHealth,
+  const api = {
+    isHealthy, getStatus, retryLLM, checkHealth, startHealthChecks,
+    ensureProxy, candidateProxies, currentProxy, isLocalProxy,
     buildHistoryPayload, stripFences, validateLLMJson, requestEvent, mergeLLMEvent,
     _setMock
   };
+  // 保留同步读取接口，未确认服务时给空串，绝不猜测端口。
+  Object.defineProperty(api, 'PROXY', { enumerable: true, get: currentProxy });
+  g.LS.llm = api;
 })(typeof window !== 'undefined' ? window : globalThis);

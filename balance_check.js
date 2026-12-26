@@ -152,6 +152,8 @@ const active1h = runProfile({ steps: 3600, clicksPerSec: BAL.sim.click_per_secon
 console.log('【active1h 活跃 1 小时】');
 console.log('  突破序列: ' + (active1h.breakthroughs.map(b => `${b.name}@${b.t}s`).join(' → ') || '无'));
 const acc = BAL.sim.acceptance;
+/* 首破窗口按 normal 难度现行节奏校准（实测 213s）：难度倍率加入后旧 90~180s
+   阈值已不适用。若后续调整首境 need_xp / 难度倍率，先跑模拟再改此阈值。 */
 const b1 = active1h.breakthroughs[0];
 const b2 = active1h.breakthroughs[1];
 if (b1) {
@@ -234,7 +236,7 @@ check(isFinite(idle24h.endState.buildings.tunafa === undefined ? 0 : idle24h.end
 
 /* 速率爆炸检测：速率逼近数值天花板（value_ceiling/10000）即视为失控；
  * 另以 WARN 提示连续两个采样窗增速 > runaway_ratio（叠乘设计下前期正常，不作硬失败） */
-const rateCeiling = (BAL.sim.value_ceiling || 9e15) / 10000;
+const rateCeiling = (BAL.value_ceiling || 9e15) / 10000;
 let runawayWarn = false;
 if (idle24h.rateSamples.length >= 3) {
   for (let i = 2; i < idle24h.rateSamples.length; i++) {

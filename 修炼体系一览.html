@@ -1,180 +1,589 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>灵山掌门 · 修炼体系一览</title>
+<title>灵山掌门 · 修炼体系一览 · v1.5.2</title>
 <style>
-  :root { --bg:#15130f; --card:#1e1b15; --ink:#e8dcc8; --soft:#a6987f; --line:#3a332a; --cinnabar:#c0392b; --gold:#e8c34a; }
-  * { box-sizing:border-box; }
-  body { margin:0; padding:32px 16px 64px; background:var(--bg); color:var(--ink); font-family:"Kaiti SC","KaiTi","STKaiti",serif; line-height:1.75; }
-  .wrap { max-width:920px; margin:0 auto; }
-  h1 { text-align:center; font-size:30px; letter-spacing:10px; font-weight:normal; margin:8px 0 4px; }
-  .sub { text-align:center; color:var(--soft); font-size:13px; margin-bottom:26px; }
-  .sub b { color:var(--gold); }
-  nav { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:30px; position:sticky; top:0; background:linear-gradient(var(--bg) 82%, transparent); padding:10px 0; z-index:5; }
-  nav a { color:var(--soft); text-decoration:none; border:1px solid var(--line); border-radius:16px; padding:3px 14px; font-size:13px; }
-  nav a:hover { color:var(--cinnabar); border-color:var(--cinnabar); }
-  section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px 24px; margin-bottom:26px; }
-  h2 { font-size:19px; letter-spacing:5px; font-weight:normal; border-left:3px solid var(--cinnabar); padding-left:12px; margin:2px 0 14px; }
-  h2 small { font-size:12px; color:var(--soft); letter-spacing:1px; margin-left:10px; }
-  table { width:100%; border-collapse:collapse; font-size:13.5px; }
-  th { color:var(--soft); font-weight:normal; text-align:left; border-bottom:1px solid var(--line); padding:6px 8px; white-space:nowrap; }
-  td { border-bottom:1px dashed rgba(58,51,42,.6); padding:7px 8px; vertical-align:top; }
-  tr:last-child td { border-bottom:none; }
-  .muted { color:var(--soft); font-size:12.5px; }
-  .realm-dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:7px; }
-  .chip { display:inline-block; border:1px solid var(--line); border-radius:14px; padding:2px 12px; font-size:12.5px; color:var(--soft); margin:3px 4px 3px 0; }
-  .note { background:rgba(192,57,43,.08); border:1px dashed rgba(192,57,43,.45); border-radius:8px; padding:10px 14px; font-size:13px; margin:12px 0 4px; }
-  .rule { font-size:13.5px; padding-left:20px; margin:0; }
-  .rule li { margin-bottom:5px; }
-  .cycle { text-align:center; font-size:15px; letter-spacing:2px; margin:10px 0 2px; color:var(--gold); }
-  .foot { text-align:center; color:var(--soft); font-size:12px; margin-top:34px; }
+  :root {
+    --sheet:#f5f0e6; --ink:#2b302d; --muted:#595e53; --line:#d5cbb8;
+    --jade:#25594f; --red:#9e352d; --wash:#eae5d8; --mark:#f7e3aa;
+    --brush:"KaiTi","Kaiti SC","STKaiti","FangSong",serif;
+  }
+  * { box-sizing:border-box }
+  html { scroll-padding-top:68px }
+  body {
+    margin:0; color:var(--ink); background:var(--sheet);
+    font:16px/1.72 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    font-variant-numeric:tabular-nums; overflow-wrap:anywhere;
+  }
+  .wrap { width:min(1060px,95%); margin:auto }
+  header { position:relative; display:flex; align-items:center; gap:18px; padding:34px 15px; isolation:isolate }
+  header svg { position:absolute; right:0; bottom:0; width:min(58%,560px); height:100%; z-index:-1 }
+  h1,h2,h3 { font-family:var(--brush); margin:0; line-height:1.38 }
+  h1 { font-size:clamp(24px,4vw,37px); letter-spacing:.13em }
+  header p { font:14px/1.65 system-ui,sans-serif; margin:4px 0 0; color:var(--muted) }
+  .seal {
+    background:var(--red); color:var(--sheet); transform:rotate(-4deg);
+    padding:5px 7px; border:3px double var(--sheet); border-radius:6px 3px;
+    font:bold 22px/1.05 var(--brush); flex:none;
+  }
+  .tools { position:sticky; z-index:2; top:0; background:var(--sheet); box-shadow:0 4px 6px -6px #34200f73 }
+  .bar { display:flex; align-items:stretch; border-block:1px solid #b6a686 }
+  nav { flex:1; display:grid; grid-template-columns:repeat(10,minmax(0,1fr)) }
+  a, button, input { font:inherit }
+  a { color:var(--jade); text-underline-offset:4px }
+  button { cursor:pointer; background:none; color:inherit; border:none; min-width:36px }
+  button:disabled { opacity:.45; cursor:default }
+  button:enabled:hover, a:hover { color:var(--red) }
+  :is(button,input,a):focus-visible { outline:2px solid var(--jade); outline-offset:-3px }
+  nav a { display:grid; place-items:center; min-height:46px; text-decoration:none; font:bold 15px/1.3 var(--brush); color:var(--ink) }
+  nav a span+span { display:none }
+  nav a[aria-current] { background:#efe0d2; color:var(--red); box-shadow:inset 0 -3px var(--red) }
+  #find { border-left:1px solid var(--line); width:50px; color:var(--jade) }
+  #find svg { vertical-align:middle }
+  #find[aria-expanded=true] { background:var(--jade); color:var(--sheet) }
+  #search:not([hidden]) { display:flex; align-items:center; gap:6px; padding:6px 0; font:14px/1.5 system-ui,sans-serif }
+  #search input { flex:1; min-width:0; padding:6px 9px; color:var(--ink); background:#fffaf1; border:1px solid var(--line); border-radius:3px }
+  #search button { font-size:19px; height:36px }
+  #counter { color:var(--muted); white-space:nowrap }
+  section { padding:30px 12px 10px; outline:none }
+  section + section { margin-top:18px; border-top:1px solid #b5a98f }
+  h2 { display:flex; align-items:center; gap:12px; font-size:24px; letter-spacing:.09em }
+  h2 i { border:1px solid var(--red); color:var(--red); font:18px/1.42 var(--brush); text-align:center; width:28px; border-radius:50%; letter-spacing:0 }
+  h3 { margin-top:22px; font-size:20px; color:var(--jade) }
+  .sub { margin:9px 0 14px; color:var(--muted) }
+  p { margin:12px 0 }
+  ul { padding-left:1.45em }
+  li { margin:6px 0 }
+  li::marker { color:var(--red) }
+  .note { background:#ede4d5; border-left:3px solid var(--red); padding:10px 14px; margin:16px 0 }
+  .note b { color:var(--red) }
+  .cycle { text-align:center; margin:17px 0 8px; font:bold 20px/1.6 var(--brush); color:var(--jade) }
+  .moves { display:flex; flex-wrap:wrap; gap:5px 26px; padding:8px 14px; list-style:none; background:var(--wash) }
+  .moves b { color:var(--jade) }
+  .jump { float:right; margin:0 0 8px 16px; font-weight:bold }
+  table { clear:both; width:100%; border-collapse:collapse; font-size:15px; line-height:1.5; margin:16px 0 4px }
+  td,th { border-block:1px solid var(--line); padding:11px 10px; text-align:left; vertical-align:middle }
+  thead th { color:var(--jade); background:#e4e6d9; white-space:nowrap; border-top:1px solid #849882 }
+  tbody th { white-space:nowrap }
+  tbody tr:nth-child(even) { background:#fbf8f067 }
+  tbody tr:hover { background:#e5e5d68c }
+  .aside { display:block; color:var(--muted); font-size:.92em; margin-top:3px }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:7px; border:1px solid #493b2230 }
+  .route { margin-right:8px; color:var(--jade); font-size:13px; font-weight:normal }
+  .dark { color:var(--red) }
+  .hit, tbody .hit:nth-child(n) { background:var(--mark); outline:2px solid var(--red); outline-offset:-2px }
+  footer { padding:36px 0; text-align:center; color:var(--muted); font-size:14px }
+  footer a { margin-left:1em }
+  @media (max-width:960px) {
+    nav a span:first-child { display:none }
+    nav a span+span { display:block }
+    td,th { padding:9px 6px }
+    section { padding-inline:5px }
+  }
+  @media (max-width:720px) {
+    header { padding:19px 5px; gap:10px }
+    header svg { width:48%; opacity:.65 }
+    header p { font-size:12px }
+    .seal { font-size:17px; padding:4px 5px }
+    body { font-size:15px; line-height:1.68 }
+    html { scroll-padding-top:92px }
+    section { padding-top:19px }
+    h2 { font-size:21px }
+    .sub { margin-top:7px }
+    nav { grid-template-columns:repeat(5,minmax(0,1fr)) }
+    nav a { min-height:37px }
+    #find { width:40px }
+    #search:not([hidden]) { gap:2px }
+    #search input { padding-inline:6px }
+    .note { padding:9px 11px }
+    .cycle { font-size:17px }
+    .jump { float:none; display:inline-block; margin:0 0 2px }
+    table, tbody { display:block }
+    thead { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+    tbody tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px 12px; padding:11px 8px; border-bottom:1px solid var(--line) }
+    tbody tr:first-child { border-top:1px solid #849882 }
+    tbody th, tbody td { border:none; padding:0; white-space:normal }
+    tbody th, .wide { grid-column:1/-1 }
+    tbody th { color:var(--jade); font-size:17px }
+    tbody td { display:flex; gap:.6em; min-width:0 }
+    td::before { content:attr(data-label); color:var(--muted); font-size:14px; flex:none; line-height:1.6 }
+    .aside { display:inline; margin-left:.5em }
+    .route { font-size:14px }
+    .dark { color:var(--red) }
+    .moves { gap:0 15px; padding:6px 10px }
+  }
+  @media (max-width:375px) {
+    .wrap { width:96% }
+    h1 { letter-spacing:.05em }
+    header p { font-size:11px }
+    header svg { opacity:.3 }
+    tbody tr { grid-template-columns:1fr; gap:4px }
+    body { font-size:14px }
+    #counter { font-size:12px }
+  }
+  @media print {
+    .tools,.jump,footer a { display:none }
+    body { background:white }
+    tr, .note { break-inside:avoid }
+    h2,h3 { break-after:avoid }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>修 炼 体 系 一 览</h1>
-  <div class="sub">《灵山掌门》 <b>v0.18.1</b> · 生成于 2026/9/12 · 数值与游戏数据同源（改数据重跑 tools/gen_codex_page.js 即同步）</div>
-  <nav>
-    <a href="#realm">境界十层</a><a href="#root">灵根</a><a href="#weapon">兵器谱</a><a href="#tech">功法谱</a><a href="#pill">丹药五阶</a><a href="#cards">斗法与卡组</a><a href="#misc">段位与难度</a>
-  </nav>
-
-  <section id="realm">
-    <h2>境界十层<small>练气 → 飞升：突破所需修为 / 全局产量被动 / 解锁内容</small></h2>
-    <table><tr><th>境界</th><th>突破所需修为</th><th>产量被动</th><th>解锁建筑</th><th>特性</th></tr>
-<tr><td><span class="realm-dot" style="background:#9fb3c8"></span>练气</td><td>—（起始）</td><td>×1</td><td>吐纳法、灵田、灵泉</td><td>—</td></tr>
-<tr><td><span class="realm-dot" style="background:#6b9bd1"></span>筑基</td><td>150 修为</td><td>×2</td><td>炼丹炉、坊市</td><td>—</td></tr>
-<tr><td><span class="realm-dot" style="background:#e8c96a"></span>金丹</td><td>1500 修为</td><td>×3</td><td>剑冢、药园</td><td>奇遇节奏 ×0.9（越小遇事越勤）</td></tr>
-<tr><td><span class="realm-dot" style="background:#b39ddb"></span>元婴</td><td>1.5万 修为</td><td>×4</td><td>藏经阁、护山阵</td><td>—</td></tr>
-<tr><td><span class="realm-dot" style="background:#f0906a"></span>化神</td><td>20万 修为</td><td>×6</td><td>灵兽栏</td><td>解锁「转生」</td></tr>
-<tr><td><span class="realm-dot" style="background:#63d8d8"></span>炼虚</td><td>300万 修为</td><td>×10</td><td>洞府</td><td>—</td></tr>
-<tr><td><span class="realm-dot" style="background:#e07ba8"></span>合体</td><td>5000万 修为</td><td>×15</td><td>诛仙剑阵</td><td>—</td></tr>
-<tr><td><span class="realm-dot" style="background:#ffd700"></span>大乘</td><td>8亿 修为</td><td>×25</td><td>—</td><td>—</td></tr>
-<tr><td><span class="realm-dot" style="background:#ff6b6b"></span>渡劫</td><td>200亿 修为</td><td>×40</td><td>—</td><td>—</td></tr>
-<tr><td><span class="realm-dot" style="background:#fff2cc"></span>飞升</td><td>10000亿 修为</td><td>×100</td><td>—</td><td>功行圆满，可飞升立碑</td></tr>
-    </table>
-    <div class="note">小层：每境分初期 / 中期 / 后期 / 大圆满四段，修为在境内持续累积。金丹起突破必渡劫雷劈——成功晋境，失败走火（修为折半 + 产量减半），连败三次天道怜悯必成。</div>
-  </section>
-
-  <section id="root">
-    <h2>灵根<small>开局随机，转生重抽——修为速度与斗法五行</small></h2>
-    <table><tr><th>灵根</th><th>出现率</th><th>修为倍率</th><th>描述</th></tr>
-<tr><td>伪</td><td>40%</td><td>×0.85</td><td class="muted">五行混杂，吸纳灵气效果差——但传闻伪灵根自有造化。</td></tr>
-<tr><td>真</td><td>30%</td><td>×1</td><td class="muted">两三行灵根，寻常资质。</td></tr>
-<tr><td>异</td><td>20%</td><td>×1.15</td><td class="muted">雷冰风等变异灵根，宗门争抢的天之骄子。</td></tr>
-<tr><td>天</td><td>10%</td><td>×1.35</td><td class="muted">五行单一圆满，修炼一日千里。</td></tr>
-    </table>
-    <div class="cycle">金 克 木，木 克 土，土 克 水，水 克 火，火 克 金（克制 ×1.25，被克 ×0.85）</div>
-    <div class="muted" style="text-align:center">灵根偏向五行之一，斗法中同属性功法威力+8%。</div>
-    <div class="note">专精与兼修：功法、兵器大部分<b>专精单一五行</b>；功法五行（兼修任一行亦算）与灵根契合时<b>修为获取 ×1.08</b>——选对自家灵根的功法修行最快。少数兼修神器（两仪剑·水火、混沌钟·五行皆容）出招时自动取克制敌方的一行。坊市「秘传」的异行五行牌同理，可针对对手换克制。</div>
-  </section>
-
-  <section id="weapon">
-    <h2>兵器谱<small>坊市购买 · 锋锐加斗法气血与招式威力</small></h2>
-    <table><tr><th>兵器</th><th>品阶</th><th>五行</th><th>锋锐</th><th>斗法招式</th><th>价格</th></tr>
-<tr><td><b>青锋剑</b></td><td>凡</td><td>金</td><td>10</td><td class="muted">青锋惊雷（威力 ×1.2）</td><td>800 灵石</td></tr>
-<tr><td><b>桃木拂尘</b></td><td>凡</td><td>木</td><td>10</td><td class="muted">桃木拂尘·生灭（威力 ×1.15）</td><td>800 灵石</td></tr>
-<tr><td><b>玄水幡</b></td><td>凡</td><td>水</td><td>12</td><td class="muted">玄水翻浪（威力 ×1.2）</td><td>1200 灵石</td></tr>
-<tr><td><b>火纹匕</b></td><td>凡</td><td>火</td><td>12</td><td class="muted">火纹刺（威力 ×1.2）</td><td>1200 灵石</td></tr>
-<tr><td><b>赤霄环</b></td><td>灵</td><td>火</td><td>25</td><td class="muted">赤霄焰环（威力 ×1.45）</td><td>8000 灵石</td></tr>
-<tr><td><b>碧玉葫芦</b></td><td>灵</td><td>木</td><td>22</td><td class="muted">碧玉缠藤（威力 ×1.4）</td><td>7200 灵石</td></tr>
-<tr><td><b>寒冰镜</b></td><td>灵</td><td>水</td><td>28</td><td class="muted">寒冰镜照（威力 ×1.5）</td><td>9600 灵石</td></tr>
-<tr><td><b>紫电锥</b></td><td>灵</td><td>金</td><td>26</td><td class="muted">紫电贯（威力 ×1.45）</td><td>8800 灵石</td></tr>
-<tr><td><b>诛仙剑</b></td><td>珍</td><td>金</td><td>55</td><td class="muted">诛仙一剑（威力 ×1.9）</td><td>6.6万 灵石</td></tr>
-<tr><td><b>山河扇</b></td><td>珍</td><td>土</td><td>50</td><td class="muted">山河扇展（威力 ×1.8）</td><td>6万 灵石</td></tr>
-<tr><td><b>太虚鼎</b></td><td>仙</td><td>土</td><td>110</td><td class="muted">太虚镇世（威力 ×2.6）</td><td>48万 灵石</td></tr>
-<tr><td><b>两仪剑</b></td><td>珍</td><td>水·火（兼修）</td><td>48</td><td class="muted">—</td><td>7.2万 灵石</td></tr>
-<tr><td><b>混沌钟</b></td><td>仙</td><td>金·木·土·水·火（兼修）</td><td>118</td><td class="muted">—</td><td>58万 灵石</td></tr>
-    </table>
-  </section>
-
-  <section id="tech">
-    <h2>功法谱<small>坊市购买 · 决定斗法五行招式</small></h2>
-    <table><tr><th>功法</th><th>品阶</th><th>五行</th><th>斗法招式</th><th>价格</th></tr>
-<tr><td><b>长春功</b></td><td>凡</td><td>木</td><td class="muted">长春缠丝劲（威力 ×1.1）</td><td>600 灵石</td></tr>
-<tr><td><b>吐纳诀</b></td><td>凡</td><td>水</td><td class="muted">吐纳归元（威力 ×1.1）</td><td>600 灵石</td></tr>
-<tr><td><b>烈火掌</b></td><td>灵</td><td>火</td><td class="muted">烈火燎原（威力 ×1.3）</td><td>5600 灵石</td></tr>
-<tr><td><b>庚金诀</b></td><td>灵</td><td>金</td><td class="muted">庚金裂石（威力 ×1.3）</td><td>5600 灵石</td></tr>
-<tr><td><b>厚土功</b></td><td>灵</td><td>土</td><td class="muted">厚土壁（威力 ×1.25，附带罡气）</td><td>5600 灵石</td></tr>
-<tr><td><b>碧波诀</b></td><td>灵</td><td>水</td><td class="muted">碧波荡（威力 ×1.25）</td><td>5200 灵石</td></tr>
-<tr><td><b>紫霄功</b></td><td>珍</td><td>金</td><td class="muted">紫霄雷落（威力 ×1.6）</td><td>4.4万 灵石</td></tr>
-<tr><td><b>赤炎真解</b></td><td>珍</td><td>火</td><td class="muted">赤炎焚野（威力 ×1.55）</td><td>4万 灵石</td></tr>
-<tr><td><b>青元剑诀</b></td><td>仙</td><td>木</td><td class="muted">青元万剑（威力 ×1.9）</td><td>32万 灵石</td></tr>
-<tr><td><b>太上忘情录</b></td><td>仙</td><td>土</td><td class="muted">太上忘情一指（威力 ×2.1）</td><td>36万 灵石</td></tr>
-<tr><td><b>阴阳两仪录</b></td><td>珍</td><td>水·火（兼修）</td><td class="muted">—</td><td>8万 灵石</td></tr>
-<tr><td><b>五行归元诀</b></td><td>仙</td><td>金·木·土·水·火（兼修）</td><td class="muted">—</td><td>36万 灵石</td></tr>
-    </table>
-  </section>
-
-  <section id="pill">
-    <h2>丹药五阶<small>劣 &lt; 凡 &lt; 灵 &lt; 珍 &lt; 仙：越高越纯，越低越毒</small></h2>
-    <table><tr><th>品阶</th><th>药效倍率</th><th>积毒</th></tr>
-<tr><td>劣</td><td>×1</td><td>+8 丹毒</td></tr>
-<tr><td>凡</td><td>×1</td><td>+6 丹毒</td></tr>
-<tr><td>灵</td><td>×1.5</td><td>+3 丹毒</td></tr>
-<tr><td>珍</td><td>×2</td><td>+1 丹毒</td></tr>
-<tr><td>仙</td><td>×2.5</td><td>+0 丹毒</td></tr>
-    </table>
-    <div class="note">丹毒：每 10 点全局产量 −3%（封顶 −30%），随时间消散，清心丹速排，洗髓丹清零，转生清空；丹毒 ≥60 进入「丹毒攻心」。境界不匹配的丹：药效 ×0.6、丹毒 ×1.5。</div>
-    <table><tr><th>丹药</th><th>品阶</th><th>药效</th></tr>
-<tr><td><b>灵力丹</b></td><td>灵</td><td class="muted">全局 ×2（60 秒）</td></tr>
-<tr><td><b>聚气丹</b></td><td>灵</td><td class="muted">一缕精纯药力沉入气海，修为顿进。</td></tr>
-<tr><td><b>破障丹</b></td><td>珍</td><td class="muted">丹力护住气海，下次冲关气机顺畅不少。</td></tr>
-<tr><td><b>清心丹</b></td><td>灵</td><td class="muted">药性清冽，涤荡丹毒心魔，神台复明。</td></tr>
-<tr><td><b>洗髓丹</b></td><td>珍</td><td class="muted">丹毒-true</td></tr>
-<tr><td><b>凝神丹</b></td><td>灵</td><td class="muted">点击 ×3（90 秒）</td></tr>
-<tr><td><b>避尘丹</b></td><td>灵</td><td class="muted">服后周身笼起一层清光，妖邪晦气不得近身。</td></tr>
-<tr><td><b>固元丹</b></td><td>灵</td><td class="muted">药力温养百脉，气滞之处应手而解，炉灶复通。</td></tr>
-<tr><td><b>远行丹</b></td><td>灵</td><td class="muted">服后神游物外，冥冥中似有机缘之兆遥遥相召。</td></tr>
-<tr><td><b>悟道丹</b></td><td>珍</td><td class="muted">一粒入腹，灵台如洗，苦思不解处霍然而通。</td></tr>
-<tr><td><b>还灵丹</b></td><td>灵</td><td class="muted">药力化作灵雨，泽被诸峰，门中上下各沾一分灵惠。</td></tr>
-<tr><td><b>渡厄丹</b></td><td>仙</td><td class="muted">传说中逆天改命的丹药，可解一时之厄。</td></tr>
-<tr><td><b>锈灵丹</b></td><td>劣</td><td class="muted">全局 ×1.3（60 秒）</td></tr>
-<tr><td><b>浊元丹</b></td><td>劣</td><td class="muted">浊气凝成的石丹，来路不明，食之确有进项。</td></tr>
-<tr><td><b>假破障丹</b></td><td>劣</td><td class="muted">货郎信誓旦旦的突破神丹，包装倒是体面。</td></tr>
-    </table>
-  </section>
-
-  <section id="cards">
-    <h2>斗法与卡组<small>杀戮尖塔式回合制选牌 + 皇室战争式构筑</small></h2>
-    <ul class="rule">
-      <li>每回合 <b>3 点灵力</b>，点手牌出招；<b>每张牌每回合限出一次</b>（气机未复），结束回合进入下一回合。</li>
-      <li>对方每回合先亮<b>意图</b>（将出什么招、约多少伤害）再动手——看意图排牌序：他出杀招你开罡气，他凝罡你趁机回气。</li>
-      <li><b>罡气护罩只保当回合</b>；五行克制 ×1.25；雨天助水行、落雪寒气；丹毒每回合自伤。</li>
-      <li>大师兄还会藏<b>连招后手</b>：意图只亮主招，剩余灵力可能再补一招。</li>
-    </ul>
-    <div class="note">卡组构筑：攻式 / 五行 / 守式 / 回式四类，<b>每类限带一张、只能从已参悟的牌里挑</b>。道友录「整备卡组」定编；异行五行牌在坊市「秘传」购买，可针对对手灵根换克制。</div>
-    <table><tr><th>类别</th><th>牌</th><th>灵力</th><th>五行</th><th>效果</th><th>获取</th></tr>
-<tr><td>攻式</td><td><b>吐纳掌</b></td><td>0</td><td>无相</td><td>杀 6</td><td class="muted">初始参悟</td></tr>
-<tr><td>攻式</td><td><b>御剑术</b></td><td>1</td><td>无相</td><td>杀 11</td><td class="muted">初始参悟</td></tr>
-<tr><td>攻式</td><td><b>破军斩</b></td><td>2</td><td>无相</td><td>杀 19</td><td class="muted">800 灵石（坊市·秘传）</td></tr>
-<tr><td>攻式</td><td><b>本命飞剑</b></td><td>3</td><td>无相</td><td>杀 24</td><td class="muted">境界「化神」自动参悟</td></tr>
-<tr><td>五行</td><td><b>五行术</b></td><td>2</td><td>随自身灵根</td><td>杀 16</td><td class="muted">初始参悟</td></tr>
-<tr><td>五行</td><td><b>三昧真火</b></td><td>2</td><td>火</td><td>杀 15</td><td class="muted">1200 灵石（坊市·秘传）</td></tr>
-<tr><td>五行</td><td><b>玄冰箭</b></td><td>2</td><td>水</td><td>杀 15</td><td class="muted">1200 灵石（坊市·秘传）</td></tr>
-<tr><td>五行</td><td><b>青木缠</b></td><td>2</td><td>木</td><td>杀 13 回 5</td><td class="muted">1200 灵石（坊市·秘传）</td></tr>
-<tr><td>守式</td><td><b>护体罡气</b></td><td>1</td><td>无相</td><td> 护 10</td><td class="muted">初始参悟</td></tr>
-<tr><td>守式</td><td><b>金钟罩</b></td><td>1</td><td>无相</td><td> 护 15</td><td class="muted">1000 灵石（坊市·秘传）</td></tr>
-<tr><td>回式</td><td><b>周天运转</b></td><td>1</td><td>无相</td><td> 回 12</td><td class="muted">初始参悟</td></tr>
-<tr><td>回式</td><td><b>春回诀</b></td><td>2</td><td>无相</td><td> 回 20</td><td class="muted">1000 灵石（坊市·秘传）</td></tr>
-    </table>
-    <h2 style="margin-top:22px">大师兄·凌云子<small>同境切磋人机陪练：筑基起步、气血厚 30%、剑修卡组</small></h2>
-    <div><span class="chip">金锋剑气 2 费 杀13</span> <span class="chip">剑气四溢 1 费 杀8</span> <span class="chip">护山剑罩 1 费 护9</span> <span class="chip">周天剑舞 3 费 杀18</span> <span class="chip">运气调息 0 费 回10</span></div>
-    <div class="muted" style="margin-top:6px">战胜得论道积分（以下克上翻倍），败了道心小损——他不会赶尽杀绝。</div>
-  </section>
-
-  <section id="misc">
-    <h2>段位与难度</h2>
-    <div>斗法段位（按论道积分）：<span class="chip">凡品（积分 ≥ 0）</span> <span class="chip">灵品（积分 ≥ 40）</span> <span class="chip">珍品（积分 ≥ 120）</span> <span class="chip">仙品（积分 ≥ 300）</span></div>
-    <table style="margin-top:12px"><tr><th>难度</th><th>修为倍率</th><th>突破失败率</th><th>说明</th></tr>
-<tr><td>简单</td><td>修为 ×3.5</td><td>突破失败率 +10%</td><td class="muted">修为获取大幅提升，冲关更稳——适合休闲看剧情</td></tr>
-<tr><td>正常</td><td>修为 ×2</td><td>突破失败率 0%</td><td class="muted">标准节奏：熟练操作约 40 分钟一世</td></tr>
-<tr><td>困难</td><td>修为 ×1</td><td>突破失败率 -10%</td><td class="muted">修为获取减半，失败率更高——硬核渡劫</td></tr>
-    </table>
-  </section>
-
-  <div class="foot">灵山掌门 · 修炼体系一览 —— 本页由 tools/gen_codex_page.js 从 data/*.json 生成，非手写，数值与游戏实时一致。</div>
+<header id="top">
+  <span class="seal" aria-hidden="true">灵山<br>掌门</span>
+  <div><h1 aria-label="灵山掌门 · 修炼体系一览">修炼体系一览</h1><p>v1.5.2　正道 11 境　魔道 10 阶</p></div>
+  <svg viewBox="0 0 540 130" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+    <defs><linearGradient id="mist"><stop stop-color="#658374" stop-opacity="0"/><stop offset="1" stop-color="#315648" stop-opacity=".38"/></linearGradient></defs>
+    <circle cx="380" cy="46" r="22" fill="#c35340" opacity=".76"/>
+    <path fill="url(#mist)" d="M0 109L63 94 109 75 125 78 169 53 176 56 205 35 227 52 238 50 269 73 298 63 318 78 353 71 388 88 431 53 445 64 473 30 491 19 515 43 540 33V118H0Z"/>
+    <path fill="url(#mist)" d="M0 122L97 109 160 84 211 95 254 72 268 73 295 44 328 76 367 98 416 82 431 66 451 72 499 39 540 67V130H0Z"/>
+    <path fill="url(#mist)" d="M148 130L284 105 329 111 365 106 417 91 457 94 485 72 511 65 540 48V130Z"/>
+    <path d="M224 27q7 0 10 6q2-7 11-8m8 15q6 0 8 4q2-5 8-6m-72-17q5 0 7 4q3-5 8-5" fill="none" stroke="#46554e" stroke-linecap="round" stroke-width="1.4"/>
+  </svg>
+</header>
+<div class="tools">
+  <div class="bar">
+    <nav aria-label="手册目录"><a href="#path" aria-label="正魔双途"><span>正魔双途</span><span>双途</span></a>
+<a href="#realm" aria-label="正道境界"><span>正道境界</span><span>正道</span></a>
+<a href="#mo" aria-label="魔道境界"><span>魔道境界</span><span>魔道</span></a>
+<a href="#build" aria-label="魔道建筑"><span>魔道建筑</span><span>建筑</span></a>
+<a href="#root" aria-label="灵根五行"><span>灵根五行</span><span>灵根</span></a>
+<a href="#weapon" aria-label="兵器谱"><span>兵器谱</span><span>兵器</span></a>
+<a href="#tech" aria-label="功法谱"><span>功法谱</span><span>功法</span></a>
+<a href="#pill" aria-label="丹药五阶"><span>丹药五阶</span><span>丹药</span></a>
+<a href="#cards" aria-label="斗法与卡组"><span>斗法与卡组</span><span>斗法</span></a>
+<a href="#misc" aria-label="段位与难度"><span>段位与难度</span><span>段位</span></a></nav>
+    <button id="find" type="button" aria-expanded="false" aria-controls="search" aria-label="查找条目" title="查找条目">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+    </button>
+  </div>
+  <form id="search" role="search" hidden>
+    <input type="search" placeholder="查找境界、招式、丹药…" aria-label="查找手册内容" autocomplete="off" maxlength="64">
+    <output id="counter" aria-live="polite"></output>
+    <button type="button" id="prev" disabled aria-label="上一条">↑</button>
+    <button type="submit" id="next" disabled aria-label="下一条">↓</button>
+    <button type="button" id="close" aria-label="关闭查找">×</button>
+  </form>
 </div>
+<main>
+<section id="path" tabindex="-1" aria-labelledby="h-path">
+  <h2 id="h-path"><i aria-hidden="true">一</i>正魔双途</h2>
+  <p class="sub">两条路共用修为。每次破境成功只扣本次所需，多出的修为留给下一境。</p>
+  <table aria-label="正魔双途"><thead><tr><th scope="col">路线</th><th scope="col">修炼</th><th scope="col">资源与建筑</th><th scope="col">斗法</th></tr></thead><tbody>
+<tr><th scope="row">正道</th><td data-label="修炼" class="wide"><span>吐纳灵气，升至大帝。化神起可转生。</span></td><td data-label="资源与建筑" class="wide"><span>建灵田、灵泉，用灵石购置兵器、功法和秘传。</span></td><td data-label="斗法" class="wide"><span>攻式、五行、守式、回式。看对手的五行换招，边守边回气。</span></td></tr>
+<tr><th scope="row">魔道</th><td data-label="修炼" class="wide"><span>炼血养煞，以修为和血煞冲关。达到天魔可转生。</span></td><td data-label="资源与建筑" class="wide"><span>灵气改称煞气，灵石改称魔晶。血煞另计，由血池、血田等产业产出。</span></td><td data-label="斗法" class="wide"><span>攻式、劫掠、守式、血祭。耗血叠层，再以劫掠回血。</span></td></tr>
+</tbody></table>
+    <p class="note"><b>入魔之机</b>　到达金丹、心魔达 30 后，可遇「夜半叩门」。走完 3 幕，心魔达 40 可堕魔，达 75 可选深潜，深潜会舍去 30% 修为。拒绝后本世不再开启。</p>
+    <p><b>重归正道</b>　心魔降至 29 或更低时可还俗。还俗扣 5 点道心，散尽血煞，清空魔道建筑等级和已学魔道秘传，并卸下魔道装备。</p>
+</section>
+<section id="realm" tabindex="-1" aria-labelledby="h-realm">
+  <h2 id="h-realm"><i aria-hidden="true">二</i>正道境界</h2>
+  <p class="sub">练气至大帝，共 11 境。产量倍率逐境相乘，修为进度依次为初期、中期、后期、大圆满。</p>
+  <p class="note"><b>修为溢出</b>　攒到 550 修为再冲筑基，成功时扣 450，余下 100 带入筑基。即使已攒够下一境，也要再冲关一次。</p>
+    <table aria-label="正道各境"><thead><tr><th scope="col">境界</th><th scope="col">所需修为</th><th scope="col">产量倍率</th><th scope="col">新建筑</th><th scope="col">特性</th></tr></thead><tbody>
+<tr><th scope="row"><span class="dot" aria-hidden="true" style="background:#9fb3c8"></span>练气</th><td data-label="所需修为"><span>起始境界</span></td><td data-label="产量倍率"><span>×1<span class="aside">累计 ×1</span></span></td><td data-label="新建筑" class="wide"><span>吐纳法、灵田、灵泉</span></td><td data-label="特性" class="wide"><span>—</span></td></tr>
+<tr><th scope="row"><span class="dot" aria-hidden="true" style="background:#6b9bd1"></span>筑基</th><td data-label="所需修为"><span>450</span></td><td data-label="产量倍率"><span>×2<span class="aside">累计 ×2</span></span></td><td data-label="新建筑" class="wide"><span>炼丹炉、坊市</span></td><td data-label="特性" class="wide"><span>—</span></td></tr>
+<tr><th scope="row"><span class="dot" aria-hidden="true" style="background:#e8c96a"></span>金丹</th><td data-label="所需修为"><span>4500</span></td><td data-label="产量倍率"><span>×3<span class="aside">累计 ×6</span></span></td><td data-label="新建筑" class="wide"><span>剑冢、药园</span></td><td data-label="特性" class="wide"><span>奇遇间隔 ×0.9</span></td></tr>
+<tr><th scope="row"><span class="dot" aria-hidden="true" style="background:#b39ddb"></span>元婴</th><td data-label="所需修为"><span>4.5万</span></td><td data-label="产量倍率"><span>×4<span class="aside">累计 ×24</span></span></td><td data-label="新建筑" class="wide"><span>藏经阁、护山阵</span></td><td data-label="特性" class="wide"><span>—</span></td></tr>
+<tr><th scope="row"><span class="dot" aria-hidden="true" style="background:#f0906a"></span>化神</th><td data-label="所需修为"><span>60万</span></td><td data-label="产量倍率"><span>×6<span class="aside">累计 ×144</span></span></td><td data-label="新建筑" class="wide"><span>灵兽栏</span></td><td data-label="特性" class="wide"><span>可转生</span></td></tr>
+<tr><th scope="row"><span class="dot" aria-hidden="true" style="background:#63d8d8"></span>炼虚</th><td data-label="所需修为"><span>900万</span></td><td data-label="产量倍率"><span>×10<span class="aside">累计 ×1440</span></span></td><td data-label="新建筑" class="wide"><span>洞府</span></td><td data-label="特性" class="wide"><span>—</span></td></tr>
+<tr><th scope="row"><span class="dot" aria-hidden="true" style="background:#e07ba8"></span>合体</th><td data-label="所需修为"><span>1.5亿</span></td><td data-label="产量倍率"><span>×15<span class="aside">累计 ×2.16万</span></span></td><td data-label="新建筑" class="wide"><span>诛仙剑阵</span></td><td data-label="特性" class="wide"><span>—</span></td></tr>
+<tr><th scope="row"><span class="dot" aria-hidden="true" style="background:#ffd700"></span>大乘</th><td data-label="所需修为"><span>120亿</span></td><td data-label="产量倍率"><span>×25<span class="aside">累计 ×54万</span></span></td><td data-label="新建筑" class="wide"><span>—</span></td><td data-label="特性" class="wide"><span>—</span></td></tr>
+<tr><th scope="row"><span class="dot" aria-hidden="true" style="background:#ff6b6b"></span>渡劫</th><td data-label="所需修为"><span>9000亿</span></td><td data-label="产量倍率"><span>×40<span class="aside">累计 ×2160万</span></span></td><td data-label="新建筑" class="wide"><span>—</span></td><td data-label="特性" class="wide"><span>转生点 ×1.2</span></td></tr>
+<tr><th scope="row"><span class="dot" aria-hidden="true" style="background:#fff2cc"></span>飞升</th><td data-label="所需修为"><span>75万亿</span></td><td data-label="产量倍率"><span>×100<span class="aside">累计 ×21.6亿</span></span></td><td data-label="新建筑" class="wide"><span>—</span></td><td data-label="特性" class="wide"><span>飞升立碑</span></td></tr>
+<tr><th scope="row"><span class="dot" aria-hidden="true" style="background:#ff9a3c"></span>大帝</th><td data-label="所需修为"><span>18000万亿</span></td><td data-label="产量倍率"><span>×200<span class="aside">累计 ×4320亿</span></span></td><td data-label="新建筑" class="wide"><span>—</span></td><td data-label="特性" class="wide"><span>帝劫，转生点再 ×1.3</span></td></tr>
+</tbody></table>
+    <h3>冲关与天劫</h3>
+    <ul>
+      <li>冲金丹起要渡天劫。普通冲关连败 2 次后，第 3 次有保底。心魔暴走仍可能打断冲关。</li>
+      <li>失败时保留 50% 当前修为，调息 30 秒。若走火，剩余修为再减 50%，产量 ×0.5，持续 120 至 300 秒，严重时可能身死。护心镜可挡一次走火。</li>
+      <li>冲大帝须单独闯过 9 道帝劫，普通保底不生效。每道基础过关率 70%，最高 85%。通常最多可失手 2 道，备有完好的名刀可多容一次。</li>
+    </ul>
+</section>
+<section id="mo" tabindex="-1" aria-labelledby="h-mo">
+  <h2 id="h-mo"><i aria-hidden="true">三</i>魔道境界</h2>
+  <p class="sub">炼血至天魔，共 10 阶。破魔境时，原有正道境界不变。</p>
+  <p class="note"><b>怎么算修为</b>　取正道下一境所需修为，乘目标魔境的比例并向下取整。正道已到顶时取大帝门槛。若在金丹入魔，冲凝血需 4.5万 × 25%，即 1.125万 修为和 30 血煞。</p>
+    <table aria-label="魔道各阶"><thead><tr><th scope="col">魔境</th><th scope="col">修为比例</th><th scope="col">所需血煞</th><th scope="col">产量倍率</th><th scope="col">战力倍率</th><th scope="col">心魔压制</th></tr></thead><tbody>
+<tr><th scope="row"><span class="dot" aria-hidden="true" style="background:#c85a52"></span>炼血</th><td data-label="修为比例"><span>入魔即得</span></td><td data-label="所需血煞"><span>—</span></td><td data-label="产量倍率"><span>×1.15</span></td><td data-label="战力倍率"><span>×1.1</span></td><td data-label="心魔压制"><span>12%</span></td></tr>
+<tr><th scope="row"><span class="dot" aria-hidden="true" style="background:#d06a4c"></span>凝血</th><td data-label="修为比例"><span>25%</span></td><td data-label="所需血煞"><span>30</span></td><td data-label="产量倍率"><span>×1.35</span></td><td data-label="战力倍率"><span>×1.2</span></td><td data-label="心魔压制"><span>24%</span></td></tr>
+<tr><th scope="row"><span class="dot" aria-hidden="true" style="background:#b85a78"></span>噬魂</th><td data-label="修为比例"><span>40%</span></td><td data-label="所需血煞"><span>60</span></td><td data-label="产量倍率"><span>×1.65</span></td><td data-label="战力倍率"><span>×1.3</span></td><td data-label="心魔压制"><span>36%</span></td></tr>
+<tr><th scope="row"><span class="dot" aria-hidden="true" style="background:#9c4d91"></span>魔胎</th><td data-label="修为比例"><span>60%</span></td><td data-label="所需血煞"><span>100</span></td><td data-label="产量倍率"><span>×2</span></td><td data-label="战力倍率"><span>×1.4</span></td><td data-label="心魔压制"><span>48%</span></td></tr>
+<tr><th scope="row"><span class="dot" aria-hidden="true" style="background:#b04b48"></span>化魔</th><td data-label="修为比例"><span>90%</span></td><td data-label="所需血煞"><span>200</span></td><td data-label="产量倍率"><span>×2.5</span></td><td data-label="战力倍率"><span>×1.55</span></td><td data-label="心魔压制"><span>60%</span></td></tr>
+<tr><th scope="row"><span class="dot" aria-hidden="true" style="background:#b93f45"></span>血魔</th><td data-label="修为比例"><span>100%</span></td><td data-label="所需血煞"><span>300</span></td><td data-label="产量倍率"><span>×3</span></td><td data-label="战力倍率"><span>×1.8</span></td><td data-label="心魔压制"><span>64%</span></td></tr>
+<tr><th scope="row"><span class="dot" aria-hidden="true" style="background:#8d536d"></span>魔骨</th><td data-label="修为比例"><span>110%</span></td><td data-label="所需血煞"><span>500</span></td><td data-label="产量倍率"><span>×3.2</span></td><td data-label="战力倍率"><span>×1.9</span></td><td data-label="心魔压制"><span>67%</span></td></tr>
+<tr><th scope="row"><span class="dot" aria-hidden="true" style="background:#6c537f"></span>劫胎</th><td data-label="修为比例"><span>120%</span></td><td data-label="所需血煞"><span>800</span></td><td data-label="产量倍率"><span>×3.4</span></td><td data-label="战力倍率"><span>×2</span></td><td data-label="心魔压制"><span>69%</span></td></tr>
+<tr><th scope="row"><span class="dot" aria-hidden="true" style="background:#c9a227"></span>魔君</th><td data-label="修为比例"><span>130%</span></td><td data-label="所需血煞"><span>1200</span></td><td data-label="产量倍率"><span>×3.6</span></td><td data-label="战力倍率"><span>×2.1</span></td><td data-label="心魔压制"><span>70%</span></td></tr>
+<tr><th scope="row"><span class="dot" aria-hidden="true" style="background:#e0b33b"></span>天魔</th><td data-label="修为比例"><span>160%</span></td><td data-label="所需血煞"><span>1800</span></td><td data-label="产量倍率"><span>×4</span></td><td data-label="战力倍率"><span>×2.3</span></td><td data-label="心魔压制"><span>70%</span></td></tr>
+</tbody></table>
+    <p>产量倍率取当前魔境，作用于血煞、煞气和魔晶，也影响修炼。心魔压制逐阶累计，最多抵消 70% 的心魔惩罚。</p>
+    <p>血祭冲关基础成功率 80%，上限 90%，受心魔和传承影响。失败时保留 50% 当前修为，损失所需血煞的一半，向上取整，调息 10 秒。连续失败 2 次后，下次必成。</p>
+</section>
+<section id="build" tabindex="-1" aria-labelledby="h-build">
+  <h2 id="h-build"><i aria-hidden="true">四</i>魔道建筑</h2>
+  <p class="sub">共 15 座，按解锁先后排列。括号内是下一级的成本倍率，效果按每级的基础值列出。</p>
+  <table aria-label="魔道建筑"><thead><tr><th scope="col">建筑</th><th scope="col">解锁魔境</th><th scope="col">首级成本</th><th scope="col">每级效果</th></tr></thead><tbody>
+<tr><th scope="row">血池</th><td data-label="解锁魔境" class="wide"><span>炼血</span></td><td data-label="首级成本" class="wide"><span>800 魔晶（×1.8），8 血煞（×1.45）</span></td><td data-label="每级效果" class="wide"><span>血煞 +0.12/秒，煞气 +0.06/秒，产量 +3%</span></td></tr>
+<tr><th scope="row">血田</th><td data-label="解锁魔境" class="wide"><span>炼血</span></td><td data-label="首级成本" class="wide"><span>300 魔晶（×2），4 血煞（×2）</span></td><td data-label="每级效果" class="wide"><span>血煞 +0.9/秒，煞气 +0.45/秒</span></td></tr>
+<tr><th scope="row">血泉</th><td data-label="解锁魔境" class="wide"><span>炼血</span></td><td data-label="首级成本" class="wide"><span>1200 魔晶（×2），12 血煞（×2）</span></td><td data-label="每级效果" class="wide"><span>血煞 +3/秒，煞气 +1.5/秒，魔晶 +0.2/秒</span></td></tr>
+<tr><th scope="row">血煞坊</th><td data-label="解锁魔境" class="wide"><span>凝血</span></td><td data-label="首级成本" class="wide"><span>8000 魔晶（×1.6），30 血煞（×1.6）</span></td><td data-label="每级效果" class="wide"><span>血煞 +0.2/秒，煞气 +0.1/秒，魔晶 +0.36/秒</span></td></tr>
+<tr><th scope="row">魔丹窟</th><td data-label="解锁魔境" class="wide"><span>凝血</span></td><td data-label="首级成本" class="wide"><span>8000 魔晶（×1.8），30 血煞（×1.8）</span></td><td data-label="每级效果" class="wide"><span>增加一炉，每颗丹耗 2 血煞</span></td></tr>
+<tr><th scope="row">魔冢</th><td data-label="解锁魔境" class="wide"><span>噬魂</span></td><td data-label="首级成本" class="wide"><span>4万 魔晶（×1.7），60 血煞（×1.7）</span></td><td data-label="每级效果" class="wide"><span>修为 +10%</span></td></tr>
+<tr><th scope="row">血药园</th><td data-label="解锁魔境" class="wide"><span>噬魂</span></td><td data-label="首级成本" class="wide"><span>4万 魔晶（×1.7），60 血煞（×1.7）</span></td><td data-label="每级效果" class="wide"><span>炼丹速度 +20%</span></td></tr>
+<tr><th scope="row">魂幡</th><td data-label="解锁魔境" class="wide"><span>魔胎</span></td><td data-label="首级成本" class="wide"><span>6000 魔晶（×1.8），20 血煞（×1.5）</span></td><td data-label="每级效果" class="wide"><span>产量 +5%，心魔 +0.2/分钟</span></td></tr>
+<tr><th scope="row">万魔坟</th><td data-label="解锁魔境" class="wide"><span>魔胎</span></td><td data-label="首级成本" class="wide"><span>20万 魔晶（×1.8），160 血煞（×1.8）</span></td><td data-label="每级效果" class="wide"><span>离线效率 +5%，负面奇遇净化率 +2%</span></td></tr>
+<tr><th scope="row">炼魂窟</th><td data-label="解锁魔境" class="wide"><span>化魔</span></td><td data-label="首级成本" class="wide"><span>3万 魔晶（×1.8），40 血煞（×1.65）</span></td><td data-label="每级效果" class="wide"><span>产量 +8%，心魔邪行冷却 ×0.8</span></td></tr>
+<tr><th scope="row">血魔殿</th><td data-label="解锁魔境" class="wide"><span>血魔</span></td><td data-label="首级成本" class="wide"><span>30万 魔晶（×1.9），180 血煞（×1.5）</span></td><td data-label="每级效果" class="wide"><span>血煞 +0.8/秒，煞气 +0.4/秒，魔晶 +0.08/秒，产量 +4%</span></td></tr>
+<tr><th scope="row">魔骨塔</th><td data-label="解锁魔境" class="wide"><span>魔骨</span></td><td data-label="首级成本" class="wide"><span>100万 魔晶（×2），500 血煞（×1.6）</span></td><td data-label="每级效果" class="wide"><span>血煞 +1.2/秒，煞气 +0.8/秒，魔晶 +0.12/秒，产量 +5%</span></td></tr>
+<tr><th scope="row">劫魔祭坛</th><td data-label="解锁魔境" class="wide"><span>劫胎</span></td><td data-label="首级成本" class="wide"><span>300万 魔晶（×2.1），1000 血煞（×1.7）</span></td><td data-label="每级效果" class="wide"><span>血煞 +1.8/秒，煞气 +1.2/秒，魔晶 +0.16/秒，产量 +8%</span></td></tr>
+<tr><th scope="row">血府</th><td data-label="解锁魔境" class="wide"><span>魔君</span></td><td data-label="首级成本" class="wide"><span>100万 魔晶（×1.85），800 血煞（×1.6）</span></td><td data-label="每级效果" class="wide"><span>血煞 +0.4/秒，魔晶 +0.1/秒，修为 +25%</span></td></tr>
+<tr><th scope="row">万魔剑阵</th><td data-label="解锁魔境" class="wide"><span>魔君</span></td><td data-label="首级成本" class="wide"><span>800万 魔晶（×2.2），4000 血煞（×2.2）</span></td><td data-label="每级效果" class="wide"><span>血煞 +1.5/秒，产量 +50%</span></td></tr>
+</tbody></table>
+</section>
+<section id="root" tabindex="-1" aria-labelledby="h-root">
+  <h2 id="h-root"><i aria-hidden="true">五</i>灵根五行</h2>
+  <p class="sub">开局随机，转生重抽。传承可提高异灵根和天灵根的权重，表中为基础概率。</p>
+  <table aria-label="灵根"><thead><tr><th scope="col">灵根</th><th scope="col">基础概率</th><th scope="col">修为倍率</th><th scope="col">特性</th></tr></thead><tbody>
+<tr><th scope="row">伪</th><td data-label="基础概率"><span>40%</span></td><td data-label="修为倍率"><span>×0.85</span></td><td data-label="特性" class="wide"><span>五行混杂，吸纳灵气效果差——但传闻伪灵根自有造化。</span></td></tr>
+<tr><th scope="row">真</th><td data-label="基础概率"><span>30%</span></td><td data-label="修为倍率"><span>×1</span></td><td data-label="特性" class="wide"><span>两三行灵根，寻常资质。</span></td></tr>
+<tr><th scope="row">异</th><td data-label="基础概率"><span>20%</span></td><td data-label="修为倍率"><span>×1.15</span></td><td data-label="特性" class="wide"><span>雷冰风等变异灵根，宗门争抢的天之骄子。</span></td></tr>
+<tr><th scope="row">天</th><td data-label="基础概率"><span>10%</span></td><td data-label="修为倍率"><span>×1.35</span></td><td data-label="特性" class="wide"><span>五行单一圆满，修炼一日千里。</span></td></tr>
+</tbody></table>
+    <p class="cycle">金克木　木克土　土克水　水克火　火克金</p>
+    <p>斗法时克制 ×1.25，被克 ×0.85。两仪剑、混沌钟等兼修兵器可取有利的一行，也可从秘传中选一张能克制对方的五行牌。</p>
+    <p class="note"><b>择法修行</b>　功法与灵根五行相合时，修为获取 ×1.08。兼修功法只需其中一行吻合。</p>
+</section>
+<section id="weapon" tabindex="-1" aria-labelledby="h-weapon">
+  <h2 id="h-weapon"><i aria-hidden="true">六</i>兵器谱</h2>
+  <p class="sub">共 56 件。锋锐影响气血上限和兵器牌的伤害。兼修兵器出招时可取有利的一行。</p>
+  <a class="jump" href="#weapon-xie">转到魔道 · 28 条 ↓</a>
+    <p>谱中招式列出兵器所载招名与威力，实际出战以招式录的编成为准。</p>
+    <table aria-label="兵器谱"><thead><tr><th scope="col">兵器</th><th scope="col">品阶</th><th scope="col">五行</th><th scope="col">锋锐</th><th scope="col">修为加成</th><th scope="col">谱中招式</th><th scope="col">价格</th></tr></thead><tbody>
+<tr><th scope="row"><span class="route">正道</span>青锋剑</th><td data-label="品阶"><span>凡</span></td><td data-label="五行"><span>金</span></td><td data-label="锋锐"><span>10</span></td><td data-label="修为加成"><span>—</span></td><td data-label="谱中招式" class="wide"><span>青锋惊雷 ×1.2</span></td><td data-label="价格" class="wide"><span>800 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>桃木拂尘</th><td data-label="品阶"><span>凡</span></td><td data-label="五行"><span>木</span></td><td data-label="锋锐"><span>10</span></td><td data-label="修为加成"><span>—</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>800 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>火纹匕</th><td data-label="品阶"><span>凡</span></td><td data-label="五行"><span>火</span></td><td data-label="锋锐"><span>12</span></td><td data-label="修为加成"><span>—</span></td><td data-label="谱中招式" class="wide"><span>火纹刺 ×1.2</span></td><td data-label="价格" class="wide"><span>1500 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>玄水幡</th><td data-label="品阶"><span>凡</span></td><td data-label="五行"><span>水</span></td><td data-label="锋锐"><span>14</span></td><td data-label="修为加成"><span>+1%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>3000 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>赤炎鞭</th><td data-label="品阶"><span>凡</span></td><td data-label="五行"><span>火</span></td><td data-label="锋锐"><span>15</span></td><td data-label="修为加成"><span>+1%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>3500 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>青竹蜂云剑</th><td data-label="品阶"><span>凡</span></td><td data-label="五行"><span>木</span></td><td data-label="锋锐"><span>18</span></td><td data-label="修为加成"><span>+1%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>6000 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>碧玉葫芦</th><td data-label="品阶"><span>灵</span></td><td data-label="五行"><span>木</span></td><td data-label="锋锐"><span>22</span></td><td data-label="修为加成"><span>+2%</span></td><td data-label="谱中招式" class="wide"><span>碧玉缠藤 ×1.4</span></td><td data-label="价格" class="wide"><span>1.2万 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>紫电锥</th><td data-label="品阶"><span>灵</span></td><td data-label="五行"><span>金</span></td><td data-label="锋锐"><span>24</span></td><td data-label="修为加成"><span>+2%</span></td><td data-label="谱中招式" class="wide"><span>紫电贯 ×1.45</span></td><td data-label="价格" class="wide"><span>1.6万 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>金雷竹</th><td data-label="品阶"><span>灵</span></td><td data-label="五行"><span>木</span></td><td data-label="锋锐"><span>28</span></td><td data-label="修为加成"><span>+2%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>3万 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>赤霄环</th><td data-label="品阶"><span>灵</span></td><td data-label="五行"><span>火</span></td><td data-label="锋锐"><span>32</span></td><td data-label="修为加成"><span>+3%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>6万 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>寒冰镜</th><td data-label="品阶"><span>灵</span></td><td data-label="五行"><span>水</span></td><td data-label="锋锐"><span>34</span></td><td data-label="修为加成"><span>+3%</span></td><td data-label="谱中招式" class="wide"><span>寒冰镜照 ×1.5</span></td><td data-label="价格" class="wide"><span>8万 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>三焰扇</th><td data-label="品阶"><span>灵</span></td><td data-label="五行"><span>火</span></td><td data-label="锋锐"><span>40</span></td><td data-label="修为加成"><span>+3%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>12万 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>山河扇</th><td data-label="品阶"><span>珍</span></td><td data-label="五行"><span>土</span></td><td data-label="锋锐"><span>46</span></td><td data-label="修为加成"><span>+4%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>30万 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>两仪剑</th><td data-label="品阶"><span>珍</span></td><td data-label="五行"><span>水·火（兼修）</span></td><td data-label="锋锐"><span>50</span></td><td data-label="修为加成"><span>+4%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>60万 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>噬金虫匣</th><td data-label="品阶"><span>珍</span></td><td data-label="五行"><span>金</span></td><td data-label="锋锐"><span>55</span></td><td data-label="修为加成"><span>+4%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>80万 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>诛仙剑</th><td data-label="品阶"><span>仙</span></td><td data-label="五行"><span>金</span></td><td data-label="锋锐"><span>70</span></td><td data-label="修为加成"><span>+6%</span></td><td data-label="谱中招式" class="wide"><span>诛仙一剑 ×1.9</span></td><td data-label="价格" class="wide"><span>200万 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>风雷翅</th><td data-label="品阶"><span>仙</span></td><td data-label="五行"><span>金</span></td><td data-label="锋锐"><span>78</span></td><td data-label="修为加成"><span>+6%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>300万 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>元磁神山</th><td data-label="品阶"><span>仙</span></td><td data-label="五行"><span>土</span></td><td data-label="锋锐"><span>88</span></td><td data-label="修为加成"><span>+6%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>500万 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>太虚鼎</th><td data-label="品阶"><span>仙</span></td><td data-label="五行"><span>土</span></td><td data-label="锋锐"><span>110</span></td><td data-label="修为加成"><span>+8%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>1500万 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>吞天魔罐</th><td data-label="品阶"><span>仙</span></td><td data-label="五行"><span>水</span></td><td data-label="锋锐"><span>130</span></td><td data-label="修为加成"><span>+8%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>2500万 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>西皇塔</th><td data-label="品阶"><span>仙</span></td><td data-label="五行"><span>土</span></td><td data-label="锋锐"><span>150</span></td><td data-label="修为加成"><span>+8%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>4000万 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>混沌钟</th><td data-label="品阶"><span>帝</span></td><td data-label="五行"><span>金·木·土·水·火（兼修）</span></td><td data-label="锋锐"><span>170</span></td><td data-label="修为加成"><span>+10%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>3亿 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>恒宇炉</th><td data-label="品阶"><span>帝</span></td><td data-label="五行"><span>火</span></td><td data-label="锋锐"><span>190</span></td><td data-label="修为加成"><span>+10%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>6亿 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>荒塔</th><td data-label="品阶"><span>帝</span></td><td data-label="五行"><span>土</span></td><td data-label="锋锐"><span>210</span></td><td data-label="修为加成"><span>+10%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>10亿 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>万物母气鼎</th><td data-label="品阶"><span>帝</span></td><td data-label="五行"><span>金·木·土·水·火（兼修）</span></td><td data-label="锋锐"><span>240</span></td><td data-label="修为加成"><span>+13%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>200亿 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>九字真言印</th><td data-label="品阶"><span>帝</span></td><td data-label="五行"><span>金</span></td><td data-label="锋锐"><span>270</span></td><td data-label="修为加成"><span>+13%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>400亿 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>不死天刀</th><td data-label="品阶"><span>帝</span></td><td data-label="五行"><span>金</span></td><td data-label="锋锐"><span>300</span></td><td data-label="修为加成"><span>+16%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>4000亿 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>成仙鼎</th><td data-label="品阶"><span>帝</span></td><td data-label="五行"><span>金·木·土·水·火（兼修）</span></td><td data-label="锋锐"><span>360</span></td><td data-label="修为加成"><span>+16%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>8000亿 灵石</span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>血锋剑</th><td data-label="品阶"><span>凡</span></td><td data-label="五行"><span>金</span></td><td data-label="锋锐"><span>11</span></td><td data-label="修为加成"><span>—</span></td><td data-label="谱中招式" class="wide"><span>血锋剑·饮血式 ×1</span></td><td data-label="价格" class="wide"><span>480 魔晶 + 5 血煞<span class="aside">需建血池</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>尸木拂尘</th><td data-label="品阶"><span>凡</span></td><td data-label="五行"><span>木</span></td><td data-label="锋锐"><span>11</span></td><td data-label="修为加成"><span>—</span></td><td data-label="谱中招式" class="wide"><span>尸木拂尘·饮血式 ×1</span></td><td data-label="价格" class="wide"><span>480 魔晶 + 5 血煞<span class="aside">需建血池</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>血纹匕</th><td data-label="品阶"><span>凡</span></td><td data-label="五行"><span>火</span></td><td data-label="锋锐"><span>13</span></td><td data-label="修为加成"><span>—</span></td><td data-label="谱中招式" class="wide"><span>血纹匕·饮血式 ×1</span></td><td data-label="价格" class="wide"><span>900 魔晶 + 5 血煞<span class="aside">需建血池</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>玄血幡</th><td data-label="品阶"><span>凡</span></td><td data-label="五行"><span>水</span></td><td data-label="锋锐"><span>15</span></td><td data-label="修为加成"><span>+1%</span></td><td data-label="谱中招式" class="wide"><span>玄血幡·饮血式 ×1</span></td><td data-label="价格" class="wide"><span>1800 魔晶 + 5 血煞<span class="aside">需建血池</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>赤髓鞭</th><td data-label="品阶"><span>凡</span></td><td data-label="五行"><span>火</span></td><td data-label="锋锐"><span>16</span></td><td data-label="修为加成"><span>+1%</span></td><td data-label="谱中招式" class="wide"><span>赤髓鞭·饮血式 ×1</span></td><td data-label="价格" class="wide"><span>2100 魔晶 + 5 血煞<span class="aside">需建血池</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>青竹噬魂剑</th><td data-label="品阶"><span>凡</span></td><td data-label="五行"><span>木</span></td><td data-label="锋锐"><span>19</span></td><td data-label="修为加成"><span>+1%</span></td><td data-label="谱中招式" class="wide"><span>青竹噬魂剑·饮血式 ×1</span></td><td data-label="价格" class="wide"><span>3600 魔晶 + 5 血煞<span class="aside">需建血池</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>碧血葫芦</th><td data-label="品阶"><span>灵</span></td><td data-label="五行"><span>木</span></td><td data-label="锋锐"><span>24</span></td><td data-label="修为加成"><span>+2%</span></td><td data-label="谱中招式" class="wide"><span>碧血葫芦·饮血式 ×1</span></td><td data-label="价格" class="wide"><span>7200 魔晶 + 12 血煞<span class="aside">需建血池</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>紫血锥</th><td data-label="品阶"><span>灵</span></td><td data-label="五行"><span>金</span></td><td data-label="锋锐"><span>26</span></td><td data-label="修为加成"><span>+2%</span></td><td data-label="谱中招式" class="wide"><span>紫血锥·饮血式 ×1</span></td><td data-label="价格" class="wide"><span>9600 魔晶 + 12 血煞<span class="aside">需建血池</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>金煞竹</th><td data-label="品阶"><span>灵</span></td><td data-label="五行"><span>木</span></td><td data-label="锋锐"><span>30</span></td><td data-label="修为加成"><span>+2%</span></td><td data-label="谱中招式" class="wide"><span>金煞竹·饮血式 ×1</span></td><td data-label="价格" class="wide"><span>1.8万 魔晶 + 12 血煞<span class="aside">需建血池</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>赤霄血环</th><td data-label="品阶"><span>灵</span></td><td data-label="五行"><span>火</span></td><td data-label="锋锐"><span>35</span></td><td data-label="修为加成"><span>+3%</span></td><td data-label="谱中招式" class="wide"><span>赤霄血环·饮血式 ×1</span></td><td data-label="价格" class="wide"><span>3.6万 魔晶 + 12 血煞<span class="aside">需建血池</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>凝血镜</th><td data-label="品阶"><span>灵</span></td><td data-label="五行"><span>水</span></td><td data-label="锋锐"><span>37</span></td><td data-label="修为加成"><span>+3%</span></td><td data-label="谱中招式" class="wide"><span>凝血镜·饮血式 ×1</span></td><td data-label="价格" class="wide"><span>4.8万 魔晶 + 12 血煞<span class="aside">需建血池</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>三血扇</th><td data-label="品阶"><span>灵</span></td><td data-label="五行"><span>火</span></td><td data-label="锋锐"><span>43</span></td><td data-label="修为加成"><span>+3%</span></td><td data-label="谱中招式" class="wide"><span>三血扇·饮血式 ×1</span></td><td data-label="价格" class="wide"><span>7.2万 魔晶 + 12 血煞<span class="aside">需建血池</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>血河扇</th><td data-label="品阶"><span>珍</span></td><td data-label="五行"><span>土</span></td><td data-label="锋锐"><span>50</span></td><td data-label="修为加成"><span>+4%</span></td><td data-label="谱中招式" class="wide"><span>血河扇·饮血式 ×1</span></td><td data-label="价格" class="wide"><span>18万 魔晶 + 30 血煞<span class="aside">需建魂幡</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>两仪魔剑</th><td data-label="品阶"><span>珍</span></td><td data-label="五行"><span>水·火（兼修）</span></td><td data-label="锋锐"><span>54</span></td><td data-label="修为加成"><span>+4%</span></td><td data-label="谱中招式" class="wide"><span>两仪魔剑·饮血式 ×1</span></td><td data-label="价格" class="wide"><span>36万 魔晶 + 30 血煞<span class="aside">需建魂幡</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>噬魂蛊匣</th><td data-label="品阶"><span>珍</span></td><td data-label="五行"><span>金</span></td><td data-label="锋锐"><span>59</span></td><td data-label="修为加成"><span>+4%</span></td><td data-label="谱中招式" class="wide"><span>噬魂蛊匣·饮血式 ×1</span></td><td data-label="价格" class="wide"><span>48万 魔晶 + 30 血煞<span class="aside">需建魂幡</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>弑仙血剑</th><td data-label="品阶"><span>仙</span></td><td data-label="五行"><span>金</span></td><td data-label="锋锐"><span>76</span></td><td data-label="修为加成"><span>+6%</span></td><td data-label="谱中招式" class="wide"><span>弑仙血剑·饮血式 ×1</span></td><td data-label="价格" class="wide"><span>120万 魔晶 + 80 血煞<span class="aside">需建魂幡</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>风雷魔翅</th><td data-label="品阶"><span>仙</span></td><td data-label="五行"><span>金</span></td><td data-label="锋锐"><span>84</span></td><td data-label="修为加成"><span>+6%</span></td><td data-label="谱中招式" class="wide"><span>风雷魔翅·饮血式 ×1</span></td><td data-label="价格" class="wide"><span>180万 魔晶 + 80 血煞<span class="aside">需建魂幡</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>元磁血山</th><td data-label="品阶"><span>仙</span></td><td data-label="五行"><span>土</span></td><td data-label="锋锐"><span>95</span></td><td data-label="修为加成"><span>+6%</span></td><td data-label="谱中招式" class="wide"><span>元磁血山·饮血式 ×1</span></td><td data-label="价格" class="wide"><span>300万 魔晶 + 80 血煞<span class="aside">需建魂幡</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>太虚血鼎</th><td data-label="品阶"><span>仙</span></td><td data-label="五行"><span>土</span></td><td data-label="锋锐"><span>119</span></td><td data-label="修为加成"><span>+8%</span></td><td data-label="谱中招式" class="wide"><span>太虚血鼎·饮血式 ×1</span></td><td data-label="价格" class="wide"><span>900万 魔晶 + 80 血煞<span class="aside">需建魂幡</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>噬天魔罐</th><td data-label="品阶"><span>仙</span></td><td data-label="五行"><span>水</span></td><td data-label="锋锐"><span>140</span></td><td data-label="修为加成"><span>+8%</span></td><td data-label="谱中招式" class="wide"><span>噬天魔罐·饮血式 ×1</span></td><td data-label="价格" class="wide"><span>1500万 魔晶 + 80 血煞<span class="aside">需建魂幡</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>西皇血塔</th><td data-label="品阶"><span>仙</span></td><td data-label="五行"><span>土</span></td><td data-label="锋锐"><span>162</span></td><td data-label="修为加成"><span>+8%</span></td><td data-label="谱中招式" class="wide"><span>西皇血塔·饮血式 ×1</span></td><td data-label="价格" class="wide"><span>2400万 魔晶 + 80 血煞<span class="aside">需建魂幡</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>混沌血钟</th><td data-label="品阶"><span>帝</span></td><td data-label="五行"><span>金·木·土·水·火（兼修）</span></td><td data-label="锋锐"><span>184</span></td><td data-label="修为加成"><span>+10%</span></td><td data-label="谱中招式" class="wide"><span>混沌血钟·饮血式 ×1</span></td><td data-label="价格" class="wide"><span>1.8亿 魔晶 + 200 血煞<span class="aside">需建炼魂窟</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>恒宇血炉</th><td data-label="品阶"><span>帝</span></td><td data-label="五行"><span>火</span></td><td data-label="锋锐"><span>205</span></td><td data-label="修为加成"><span>+10%</span></td><td data-label="谱中招式" class="wide"><span>恒宇血炉·饮血式 ×1</span></td><td data-label="价格" class="wide"><span>3.6亿 魔晶 + 200 血煞<span class="aside">需建炼魂窟</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>荒血塔</th><td data-label="品阶"><span>帝</span></td><td data-label="五行"><span>土</span></td><td data-label="锋锐"><span>227</span></td><td data-label="修为加成"><span>+10%</span></td><td data-label="谱中招式" class="wide"><span>荒血塔·饮血式 ×1</span></td><td data-label="价格" class="wide"><span>6亿 魔晶 + 200 血煞<span class="aside">需建炼魂窟</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>万物血母鼎</th><td data-label="品阶"><span>帝</span></td><td data-label="五行"><span>金·木·土·水·火（兼修）</span></td><td data-label="锋锐"><span>259</span></td><td data-label="修为加成"><span>+13%</span></td><td data-label="谱中招式" class="wide"><span>万物血母鼎·饮血式 ×1</span></td><td data-label="价格" class="wide"><span>120亿 魔晶 + 200 血煞<span class="aside">需建炼魂窟</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>九字血印</th><td data-label="品阶"><span>帝</span></td><td data-label="五行"><span>金</span></td><td data-label="锋锐"><span>292</span></td><td data-label="修为加成"><span>+13%</span></td><td data-label="谱中招式" class="wide"><span>九字血印·饮血式 ×1</span></td><td data-label="价格" class="wide"><span>240亿 魔晶 + 200 血煞<span class="aside">需建炼魂窟</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>不死血刀</th><td data-label="品阶"><span>帝</span></td><td data-label="五行"><span>金</span></td><td data-label="锋锐"><span>324</span></td><td data-label="修为加成"><span>+16%</span></td><td data-label="谱中招式" class="wide"><span>不死血刀·饮血式 ×1</span></td><td data-label="价格" class="wide"><span>2400亿 魔晶 + 200 血煞<span class="aside">需建炼魂窟</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>堕仙血鼎</th><td data-label="品阶"><span>帝</span></td><td data-label="五行"><span>金·木·土·水·火（兼修）</span></td><td data-label="锋锐"><span>389</span></td><td data-label="修为加成"><span>+16%</span></td><td data-label="谱中招式" class="wide"><span>堕仙血鼎·饮血式 ×1</span></td><td data-label="价格" class="wide"><span>4800亿 魔晶 + 200 血煞<span class="aside">需建炼魂窟</span></span></td></tr>
+</tbody></table>
+</section>
+<section id="tech" tabindex="-1" aria-labelledby="h-tech">
+  <h2 id="h-tech"><i aria-hidden="true">七</i>功法谱</h2>
+  <p class="sub">共 38 部。功法和兵器的修为加成相加，灵根契合的倍率另外计算。</p>
+  <a class="jump" href="#tech-xie">转到魔道 · 19 条 ↓</a>
+    <p>魔典须建成相应产业方可购得。装备期间，部分魔典每过一年会损耗道心。</p>
+    <table aria-label="功法谱"><thead><tr><th scope="col">功法</th><th scope="col">品阶</th><th scope="col">五行</th><th scope="col">修为加成</th><th scope="col">谱中招式</th><th scope="col">价格</th></tr></thead><tbody>
+<tr><th scope="row"><span class="route">正道</span>长春功</th><td data-label="品阶"><span>凡</span></td><td data-label="五行"><span>木</span></td><td data-label="修为加成"><span>—</span></td><td data-label="谱中招式" class="wide"><span>长春缠丝劲 ×1.1</span></td><td data-label="价格" class="wide"><span>600 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>吐纳诀</th><td data-label="品阶"><span>凡</span></td><td data-label="五行"><span>水</span></td><td data-label="修为加成"><span>—</span></td><td data-label="谱中招式" class="wide"><span>吐纳归元 ×1.1</span></td><td data-label="价格" class="wide"><span>600 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>烈火掌</th><td data-label="品阶"><span>灵</span></td><td data-label="五行"><span>火</span></td><td data-label="修为加成"><span>+1%</span></td><td data-label="谱中招式" class="wide"><span>烈火燎原 ×1.3</span></td><td data-label="价格" class="wide"><span>3000 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>庚金诀</th><td data-label="品阶"><span>灵</span></td><td data-label="五行"><span>金</span></td><td data-label="修为加成"><span>+1%</span></td><td data-label="谱中招式" class="wide"><span>庚金裂石 ×1.3</span></td><td data-label="价格" class="wide"><span>3500 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>厚土功</th><td data-label="品阶"><span>灵</span></td><td data-label="五行"><span>土</span></td><td data-label="修为加成"><span>+1%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>3000 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>碧波诀</th><td data-label="品阶"><span>灵</span></td><td data-label="五行"><span>水</span></td><td data-label="修为加成"><span>+1%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>3000 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>阴阳两仪录</th><td data-label="品阶"><span>珍</span></td><td data-label="五行"><span>水·火（兼修）</span></td><td data-label="修为加成"><span>+3%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>8万 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>紫霄功</th><td data-label="品阶"><span>珍</span></td><td data-label="五行"><span>金</span></td><td data-label="修为加成"><span>+3%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>5万 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>赤炎真解</th><td data-label="品阶"><span>珍</span></td><td data-label="五行"><span>火</span></td><td data-label="修为加成"><span>+3%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>6万 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>大衍诀</th><td data-label="品阶"><span>珍</span></td><td data-label="五行"><span>木</span></td><td data-label="修为加成"><span>+3%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>10万 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>青元剑诀</th><td data-label="品阶"><span>仙</span></td><td data-label="五行"><span>木</span></td><td data-label="修为加成"><span>+4%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>15万 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>元磁神光</th><td data-label="品阶"><span>仙</span></td><td data-label="五行"><span>土</span></td><td data-label="修为加成"><span>+4%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>25万 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>风行步</th><td data-label="品阶"><span>仙</span></td><td data-label="五行"><span>金</span></td><td data-label="修为加成"><span>+4%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>30万 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>太上忘情录</th><td data-label="品阶"><span>仙</span></td><td data-label="五行"><span>土</span></td><td data-label="修为加成"><span>+6%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>900万 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>吞天魔功</th><td data-label="品阶"><span>仙</span></td><td data-label="五行"><span>水</span></td><td data-label="修为加成"><span>+6%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>1500万 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>五行归元诀</th><td data-label="品阶"><span>仙</span></td><td data-label="五行"><span>金·木·土·水·火（兼修）</span></td><td data-label="修为加成"><span>+6%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>3600万 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>混元钟诀</th><td data-label="品阶"><span>帝</span></td><td data-label="五行"><span>金·木·土·水·火（兼修）</span></td><td data-label="修为加成"><span>+10%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>4亿 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>帝经</th><td data-label="品阶"><span>帝</span></td><td data-label="五行"><span>金·木·土·水·火（兼修）</span></td><td data-label="修为加成"><span>+13%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>120亿 灵石</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>源天书</th><td data-label="品阶"><span>帝</span></td><td data-label="五行"><span>金·木·土·水·火（兼修）</span></td><td data-label="修为加成"><span>+16%</span></td><td data-label="谱中招式" class="wide"><span>—</span></td><td data-label="价格" class="wide"><span>2400亿 灵石</span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>长春血功</th><td data-label="品阶"><span>凡</span></td><td data-label="五行"><span>木</span></td><td data-label="修为加成"><span>+1%<span class="aside">每年道心 -1</span></span></td><td data-label="谱中招式" class="wide"><span>长春血功·噬魂篇 ×1</span></td><td data-label="价格" class="wide"><span>360 魔晶 + 5 血煞<span class="aside">需建血池</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>噬息诀</th><td data-label="品阶"><span>凡</span></td><td data-label="五行"><span>水</span></td><td data-label="修为加成"><span>+1%<span class="aside">每年道心 -1</span></span></td><td data-label="谱中招式" class="wide"><span>噬息诀·噬魂篇 ×1</span></td><td data-label="价格" class="wide"><span>360 魔晶 + 5 血煞<span class="aside">需建血池</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>血火掌</th><td data-label="品阶"><span>灵</span></td><td data-label="五行"><span>火</span></td><td data-label="修为加成"><span>+2%<span class="aside">每年道心 -1</span></span></td><td data-label="谱中招式" class="wide"><span>血火掌·噬魂篇 ×1</span></td><td data-label="价格" class="wide"><span>1800 魔晶 + 12 血煞<span class="aside">需建血池</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>庚金血诀</th><td data-label="品阶"><span>灵</span></td><td data-label="五行"><span>金</span></td><td data-label="修为加成"><span>+2%<span class="aside">每年道心 -1</span></span></td><td data-label="谱中招式" class="wide"><span>庚金血诀·噬魂篇 ×1</span></td><td data-label="价格" class="wide"><span>2100 魔晶 + 12 血煞<span class="aside">需建血池</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>血土功</th><td data-label="品阶"><span>灵</span></td><td data-label="五行"><span>土</span></td><td data-label="修为加成"><span>+2%<span class="aside">每年道心 -1</span></span></td><td data-label="谱中招式" class="wide"><span>血土功·噬魂篇 ×1</span></td><td data-label="价格" class="wide"><span>1800 魔晶 + 12 血煞<span class="aside">需建血池</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>血波诀</th><td data-label="品阶"><span>灵</span></td><td data-label="五行"><span>水</span></td><td data-label="修为加成"><span>+2%<span class="aside">每年道心 -1</span></span></td><td data-label="谱中招式" class="wide"><span>血波诀·噬魂篇 ×1</span></td><td data-label="价格" class="wide"><span>1800 魔晶 + 12 血煞<span class="aside">需建血池</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>血阴血阳录</th><td data-label="品阶"><span>珍</span></td><td data-label="五行"><span>水·火（兼修）</span></td><td data-label="修为加成"><span>+4%<span class="aside">每年道心 -1</span></span></td><td data-label="谱中招式" class="wide"><span>血阴血阳录·噬魂篇 ×1</span></td><td data-label="价格" class="wide"><span>4.8万 魔晶 + 30 血煞<span class="aside">需建魂幡</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>紫霄血功</th><td data-label="品阶"><span>珍</span></td><td data-label="五行"><span>金</span></td><td data-label="修为加成"><span>+4%<span class="aside">每年道心 -1</span></span></td><td data-label="谱中招式" class="wide"><span>紫霄血功·噬魂篇 ×1</span></td><td data-label="价格" class="wide"><span>3万 魔晶 + 30 血煞<span class="aside">需建魂幡</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>赤炎血解</th><td data-label="品阶"><span>珍</span></td><td data-label="五行"><span>火</span></td><td data-label="修为加成"><span>+4%<span class="aside">每年道心 -1</span></span></td><td data-label="谱中招式" class="wide"><span>赤炎血解·噬魂篇 ×1</span></td><td data-label="价格" class="wide"><span>3.6万 魔晶 + 30 血煞<span class="aside">需建魂幡</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>大衍血诀</th><td data-label="品阶"><span>珍</span></td><td data-label="五行"><span>木</span></td><td data-label="修为加成"><span>+4%<span class="aside">每年道心 -1</span></span></td><td data-label="谱中招式" class="wide"><span>大衍血诀·噬魂篇 ×1</span></td><td data-label="价格" class="wide"><span>6万 魔晶 + 30 血煞<span class="aside">需建魂幡</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>青元血剑诀</th><td data-label="品阶"><span>仙</span></td><td data-label="五行"><span>木</span></td><td data-label="修为加成"><span>+5%<span class="aside">每年道心 -1</span></span></td><td data-label="谱中招式" class="wide"><span>青元血剑诀·噬魂篇 ×1</span></td><td data-label="价格" class="wide"><span>9万 魔晶 + 80 血煞<span class="aside">需建魂幡</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>元磁血光</th><td data-label="品阶"><span>仙</span></td><td data-label="五行"><span>土</span></td><td data-label="修为加成"><span>+5%<span class="aside">每年道心 -1</span></span></td><td data-label="谱中招式" class="wide"><span>元磁血光·噬魂篇 ×1</span></td><td data-label="价格" class="wide"><span>15万 魔晶 + 80 血煞<span class="aside">需建魂幡</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>血影步</th><td data-label="品阶"><span>仙</span></td><td data-label="五行"><span>金</span></td><td data-label="修为加成"><span>+5%<span class="aside">每年道心 -1</span></span></td><td data-label="谱中招式" class="wide"><span>血影步·噬魂篇 ×1</span></td><td data-label="价格" class="wide"><span>18万 魔晶 + 80 血煞<span class="aside">需建魂幡</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>太上噬情录</th><td data-label="品阶"><span>仙</span></td><td data-label="五行"><span>土</span></td><td data-label="修为加成"><span>+7%<span class="aside">每年道心 -1</span></span></td><td data-label="谱中招式" class="wide"><span>太上噬情录·噬魂篇 ×1</span></td><td data-label="价格" class="wide"><span>540万 魔晶 + 80 血煞<span class="aside">需建魂幡</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>噬天魔功</th><td data-label="品阶"><span>仙</span></td><td data-label="五行"><span>水</span></td><td data-label="修为加成"><span>+7%<span class="aside">每年道心 -1</span></span></td><td data-label="谱中招式" class="wide"><span>噬天魔功·噬魂篇 ×1</span></td><td data-label="价格" class="wide"><span>900万 魔晶 + 80 血煞<span class="aside">需建魂幡</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>五行血元诀</th><td data-label="品阶"><span>仙</span></td><td data-label="五行"><span>金·木·土·水·火（兼修）</span></td><td data-label="修为加成"><span>+7%<span class="aside">每年道心 -1</span></span></td><td data-label="谱中招式" class="wide"><span>五行血元诀·噬魂篇 ×1</span></td><td data-label="价格" class="wide"><span>2160万 魔晶 + 80 血煞<span class="aside">需建魂幡</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>混元血钟诀</th><td data-label="品阶"><span>帝</span></td><td data-label="五行"><span>金·木·土·水·火（兼修）</span></td><td data-label="修为加成"><span>+11%<span class="aside">每年道心 -1</span></span></td><td data-label="谱中招式" class="wide"><span>混元血钟诀·噬魂篇 ×1</span></td><td data-label="价格" class="wide"><span>2.4亿 魔晶 + 200 血煞<span class="aside">需建炼魂窟</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>魔帝经</th><td data-label="品阶"><span>帝</span></td><td data-label="五行"><span>金·木·土·水·火（兼修）</span></td><td data-label="修为加成"><span>+14%<span class="aside">每年道心 -1</span></span></td><td data-label="谱中招式" class="wide"><span>魔帝经·噬魂篇 ×1</span></td><td data-label="价格" class="wide"><span>72亿 魔晶 + 200 血煞<span class="aside">需建炼魂窟</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>源血天书</th><td data-label="品阶"><span>帝</span></td><td data-label="五行"><span>金·木·土·水·火（兼修）</span></td><td data-label="修为加成"><span>+17%<span class="aside">每年道心 -1</span></span></td><td data-label="谱中招式" class="wide"><span>源血天书·噬魂篇 ×1</span></td><td data-label="价格" class="wide"><span>1440亿 魔晶 + 200 血煞<span class="aside">需建炼魂窟</span></span></td></tr>
+</tbody></table>
+</section>
+<section id="pill" tabindex="-1" aria-labelledby="h-pill">
+  <h2 id="h-pill"><i aria-hidden="true">八</i>丹药五阶</h2>
+  <p class="sub">丹药共 15 种。适配范围先列正道，后列魔道。品阶越高，通常积毒越少。</p>
+  <table aria-label="丹药品阶"><thead><tr><th scope="col">品阶</th><th scope="col">药效倍率</th><th scope="col">基础积毒</th><th scope="col">适配境界</th></tr></thead><tbody>
+<tr><th scope="row">劣</th><td data-label="药效倍率"><span>×1</span></td><td data-label="基础积毒"><span>+8</span></td><td data-label="适配境界" class="wide"><span>练气至元婴<span class="aside">炼血至魔胎</span></span></td></tr>
+<tr><th scope="row">凡</th><td data-label="药效倍率"><span>×1</span></td><td data-label="基础积毒"><span>+6</span></td><td data-label="适配境界" class="wide"><span>练气至炼虚<span class="aside">炼血至血魔</span></span></td></tr>
+<tr><th scope="row">灵</th><td data-label="药效倍率"><span>×1.5</span></td><td data-label="基础积毒"><span>+3</span></td><td data-label="适配境界" class="wide"><span>金丹至大乘<span class="aside">噬魂至劫胎</span></span></td></tr>
+<tr><th scope="row">珍</th><td data-label="药效倍率"><span>×2</span></td><td data-label="基础积毒"><span>+1</span></td><td data-label="适配境界" class="wide"><span>化神至渡劫<span class="aside">化魔至魔君</span></span></td></tr>
+<tr><th scope="row">仙</th><td data-label="药效倍率"><span>×2.5</span></td><td data-label="基础积毒"><span>+0</span></td><td data-label="适配境界" class="wide"><span>合体至飞升<span class="aside">魔骨至天魔</span></span></td></tr>
+</tbody></table>
+    <p class="note"><b>留心丹毒</b>　每 10 点丹毒降低 3% 产量，最多降 30%。达到 60 点时会丹毒攻心，产量另乘 0.75，持续 300 秒。每分钟自然消散 1 点，可用清心丹排毒，转生后清空。</p>
+    <p>境界不符时，受品质影响的药效 ×0.6，积毒 ×1.5。丹毒达 50 点且药效倍率大于 1 时，倍率再减半。清心丹的排毒量不受这两项影响。心魔达 60 点时，清心丹降低心魔的效果减半。</p>
+    <table aria-label="丹药药效"><thead><tr><th scope="col">丹药</th><th scope="col">通常品阶</th><th scope="col">基础药效</th></tr></thead><tbody>
+<tr><th scope="row">灵力丹</th><td data-label="通常品阶" class="wide"><span>灵</span></td><td data-label="基础药效" class="wide"><span>产量 ×2，持续 60 秒</span></td></tr>
+<tr><th scope="row">聚气丹</th><td data-label="通常品阶" class="wide"><span>灵</span></td><td data-label="基础药效" class="wide"><span>获得下一境所需修为的 5% 至 12%</span></td></tr>
+<tr><th scope="row">破障丹</th><td data-label="通常品阶" class="wide"><span>珍</span></td><td data-label="基础药效" class="wide"><span>下次正道或魔道冲关成功率 +15%，帝劫计入每道天雷，仍受各自上限约束</span></td></tr>
+<tr><th scope="row">清心丹</th><td data-label="通常品阶" class="wide"><span>灵</span></td><td data-label="基础药效" class="wide"><span>解除走火、心魔侵扰、丹毒攻心和修炼迟滞。劣品减毒 10，再积 5，凡品减毒 12，再积 2，灵品减毒 15，珍品减毒 25，降心魔 5，仙品减毒 40，降心魔 15</span></td></tr>
+<tr><th scope="row">洗髓丹</th><td data-label="通常品阶" class="wide"><span>珍</span></td><td data-label="基础药效" class="wide"><span>永久产量 +3%，清空丹毒并解除丹毒攻心</span></td></tr>
+<tr><th scope="row">凝神丹</th><td data-label="通常品阶" class="wide"><span>灵</span></td><td data-label="基础药效" class="wide"><span>点击 ×3，持续 90 秒</span></td></tr>
+<tr><th scope="row">避尘丹</th><td data-label="通常品阶" class="wide"><span>灵</span></td><td data-label="基础药效" class="wide"><span>护身 600 秒，避开普通奇遇中的负面效果</span></td></tr>
+<tr><th scope="row">固元丹</th><td data-label="通常品阶" class="wide"><span>灵</span></td><td data-label="基础药效" class="wide"><span>恢复停产的产业</span></td></tr>
+<tr><th scope="row">远行丹</th><td data-label="通常品阶" class="wide"><span>灵</span></td><td data-label="基础药效" class="wide"><span>将下一次奇遇定在 45 秒后</span></td></tr>
+<tr><th scope="row">悟道丹</th><td data-label="通常品阶" class="wide"><span>珍</span></td><td data-label="基础药效" class="wide"><span>获得下一境所需修为的 40%，点击 ×3，持续 60 秒</span></td></tr>
+<tr><th scope="row">还灵丹</th><td data-label="通常品阶" class="wide"><span>灵</span></td><td data-label="基础药效" class="wide"><span>获得约 120 秒的灵气和灵石产量，魔道对应煞气和魔晶</span></td></tr>
+<tr><th scope="row">渡厄丹</th><td data-label="通常品阶" class="wide"><span>仙</span></td><td data-label="基础药效" class="wide"><span>当前不高于正道渡劫或魔道魔君时，下次普通冲关必成。更高境界成功率 +30%，帝劫按每道天雷加成，受上限约束。会种下跨世丹瘾</span></td></tr>
+<tr><th scope="row">锈灵丹</th><td data-label="通常品阶" class="wide"><span>劣<span class="aside">积毒 +8</span></span></td><td data-label="基础药效" class="wide"><span>产量 ×1.3，持续 60 秒</span></td></tr>
+<tr><th scope="row">浊元丹</th><td data-label="通常品阶" class="wide"><span>劣<span class="aside">积毒 +15</span></span></td><td data-label="基础药效" class="wide"><span>获得约 400 至 800 秒的灵石产量，随后 60 秒产量 ×0.8</span></td></tr>
+<tr><th scope="row">假破障丹</th><td data-label="通常品阶" class="wide"><span>劣<span class="aside">积毒 +2</span></span></td><td data-label="基础药效" class="wide"><span>下次正道或魔道冲关成功率 -5%，帝劫计入每道天雷，仍受各自上限约束</span></td></tr>
+</tbody></table>
+</section>
+<section id="cards" tabindex="-1" aria-labelledby="h-cards">
+  <h2 id="h-cards"><i aria-hidden="true">九</i>斗法与卡组</h2>
+  <p class="sub">共 68 招。出战八槽，攻式三、五行或劫掠二、守式二、回式或血祭一。</p>
+  <a class="jump" href="#cards-xie">转到魔道 · 34 条 ↓</a>
+    <ul>
+      <li>从招式录编成卡组。空位会从当前路线已参悟、境界达标且用得起的招式中补足。正魔招式不能混用。</li>
+      <li>行动点上限按当前路线从 1 起算，升一境加 1 点。每回合交一招，行动点不足或招式仍在冷却时不能出招。调息会回满行动点，也会让对方先出一招。</li>
+      <li>先看对手意图。对手准备杀招就凝罡，准备守式可趁机回气。普通护罩只保当回合。雨雪助水行、压火行，丹毒累积至 10 点起会在回合开始时伤身。</li>
+      <li>第 13 回合起气机枯竭，双方每回合按最大气血受损，单次最多 30%。</li>
+    </ul>
+    <p class="note"><b>血祭与劫掠</b>　耗血按出招时的当前气血计算，至少留 1 点。血祭最多 5 层，每层使魔道攻击 +12%、护盾 +10%。劫掠按实际伤害回血，每层血祭额外放大一半吸血量。魔道守式按实际挡伤回血。</p>
+    <table aria-label="斗法卡组"><thead><tr><th scope="col">招式</th><th scope="col">类别</th><th scope="col">行动点</th><th scope="col">五行</th><th scope="col">基础效果</th><th scope="col">获取</th></tr></thead><tbody>
+<tr><th scope="row"><span class="route">正道</span>吐纳掌</th><td data-label="类别"><span>攻式</span></td><td data-label="行动点"><span>1</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>杀 6</span></td><td data-label="获取" class="wide"><span>初始参悟</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>御剑术</th><td data-label="类别"><span>攻式</span></td><td data-label="行动点"><span>1</span></td><td data-label="五行" class="wide"><span>随兵器</span></td><td data-label="基础效果" class="wide"><span>杀 8</span></td><td data-label="获取" class="wide"><span>初始参悟</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>破军斩</th><td data-label="类别"><span>攻式</span></td><td data-label="行动点"><span>2</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>杀 19</span></td><td data-label="获取" class="wide"><span>秘传<span class="aside">800 灵石</span></span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>本命飞剑</th><td data-label="类别"><span>攻式</span></td><td data-label="行动点"><span>3</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>杀 24</span></td><td data-label="获取" class="wide"><span>化神自动参悟</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>五行术</th><td data-label="类别"><span>五行</span></td><td data-label="行动点"><span>2</span></td><td data-label="五行" class="wide"><span>随灵根</span></td><td data-label="基础效果" class="wide"><span>杀 16</span></td><td data-label="获取" class="wide"><span>初始参悟</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>三昧真火</th><td data-label="类别"><span>五行</span></td><td data-label="行动点"><span>2</span></td><td data-label="五行" class="wide"><span>火</span></td><td data-label="基础效果" class="wide"><span>杀 15</span></td><td data-label="获取" class="wide"><span>秘传<span class="aside">1200 灵石</span></span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>玄冰箭</th><td data-label="类别"><span>五行</span></td><td data-label="行动点"><span>2</span></td><td data-label="五行" class="wide"><span>水</span></td><td data-label="基础效果" class="wide"><span>杀 15</span></td><td data-label="获取" class="wide"><span>秘传<span class="aside">1200 灵石</span></span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>青木缠</th><td data-label="类别"><span>五行</span></td><td data-label="行动点"><span>2</span></td><td data-label="五行" class="wide"><span>木</span></td><td data-label="基础效果" class="wide"><span>杀 13，回 5</span></td><td data-label="获取" class="wide"><span>秘传<span class="aside">1200 灵石</span></span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>护体罡气</th><td data-label="类别"><span>守式</span></td><td data-label="行动点"><span>1</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>护 10</span></td><td data-label="获取" class="wide"><span>初始参悟</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>金钟罩</th><td data-label="类别"><span>守式</span></td><td data-label="行动点"><span>1</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>护 15</span></td><td data-label="获取" class="wide"><span>秘传<span class="aside">1000 灵石</span></span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>周天运转</th><td data-label="类别"><span>回式</span></td><td data-label="行动点"><span>1</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>回 16</span></td><td data-label="获取" class="wide"><span>初始参悟</span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>春回诀</th><td data-label="类别"><span>回式</span></td><td data-label="行动点"><span>2</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>回 26</span></td><td data-label="获取" class="wide"><span>秘传<span class="aside">1000 灵石</span></span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>迅雷击</th><td data-label="类别"><span>攻式</span></td><td data-label="行动点"><span>1</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>杀 12</span></td><td data-label="获取" class="wide"><span>秘传<span class="aside">300 灵石</span></span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>追风剑</th><td data-label="类别"><span>攻式</span></td><td data-label="行动点"><span>3</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>杀 26，冷却 1 回合</span></td><td data-label="获取" class="wide"><span>金丹自动参悟<span class="aside">坊市标价 4000 灵石</span></span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>金刚拳</th><td data-label="类别"><span>攻式</span></td><td data-label="行动点"><span>4</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>杀 34，冷却 1 回合</span></td><td data-label="获取" class="wide"><span>元婴自动参悟<span class="aside">坊市标价 3万 灵石</span></span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>焚天劲</th><td data-label="类别"><span>攻式</span></td><td data-label="行动点"><span>5</span></td><td data-label="五行" class="wide"><span>火</span></td><td data-label="基础效果" class="wide"><span>杀 44，冷却 1 回合</span></td><td data-label="获取" class="wide"><span>化神自动参悟<span class="aside">坊市标价 25万 灵石</span></span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>星辰指</th><td data-label="类别"><span>攻式</span></td><td data-label="行动点"><span>6</span></td><td data-label="五行" class="wide"><span>金</span></td><td data-label="基础效果" class="wide"><span>杀 54，冷却 2 回合</span></td><td data-label="获取" class="wide"><span>炼虚自动参悟<span class="aside">坊市标价 150万 灵石</span></span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>混元一气</th><td data-label="类别"><span>攻式</span></td><td data-label="行动点"><span>7</span></td><td data-label="五行" class="wide"><span>土</span></td><td data-label="基础效果" class="wide"><span>杀 66，冷却 2 回合</span></td><td data-label="获取" class="wide"><span>合体自动参悟<span class="aside">坊市标价 1200万 灵石</span></span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>大衍神雷</th><td data-label="类别"><span>攻式</span></td><td data-label="行动点"><span>8</span></td><td data-label="五行" class="wide"><span>金</span></td><td data-label="基础效果" class="wide"><span>杀 80，冷却 2 回合</span></td><td data-label="获取" class="wide"><span>大乘自动参悟<span class="aside">坊市标价 2.5亿 灵石</span></span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>斩仙飞刀</th><td data-label="类别"><span>攻式</span></td><td data-label="行动点"><span>9</span></td><td data-label="五行" class="wide"><span>金</span></td><td data-label="基础效果" class="wide"><span>杀 100，破罡，冷却 4 回合</span></td><td data-label="获取" class="wide"><span>渡劫自动参悟<span class="aside">坊市标价 120亿 灵石</span></span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>庚金锐</th><td data-label="类别"><span>五行</span></td><td data-label="行动点"><span>2</span></td><td data-label="五行" class="wide"><span>金</span></td><td data-label="基础效果" class="wide"><span>杀 15</span></td><td data-label="获取" class="wide"><span>筑基自动参悟<span class="aside">坊市标价 1200 灵石</span></span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>厚土诀</th><td data-label="类别"><span>五行</span></td><td data-label="行动点"><span>2</span></td><td data-label="五行" class="wide"><span>土</span></td><td data-label="基础效果" class="wide"><span>杀 13，护 8</span></td><td data-label="获取" class="wide"><span>筑基自动参悟<span class="aside">坊市标价 1500 灵石</span></span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>青藤缚</th><td data-label="类别"><span>五行</span></td><td data-label="行动点"><span>4</span></td><td data-label="五行" class="wide"><span>木</span></td><td data-label="基础效果" class="wide"><span>杀 22，对手下次调息 −1 点，冷却 2 回合</span></td><td data-label="获取" class="wide"><span>元婴自动参悟<span class="aside">坊市标价 3万 灵石</span></span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>天雷破</th><td data-label="类别"><span>五行</span></td><td data-label="行动点"><span>5</span></td><td data-label="五行" class="wide"><span>金</span></td><td data-label="基础效果" class="wide"><span>杀 38，冷却 2 回合</span></td><td data-label="获取" class="wide"><span>化神自动参悟<span class="aside">坊市标价 25万 灵石</span></span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>燎原火</th><td data-label="类别"><span>五行</span></td><td data-label="行动点"><span>5</span></td><td data-label="五行" class="wide"><span>火</span></td><td data-label="基础效果" class="wide"><span>杀 36，冷却 2 回合</span></td><td data-label="获取" class="wide"><span>化神自动参悟<span class="aside">坊市标价 25万 灵石</span></span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>沧海吞</th><td data-label="类别"><span>五行</span></td><td data-label="行动点"><span>5</span></td><td data-label="五行" class="wide"><span>水</span></td><td data-label="基础效果" class="wide"><span>杀 36，按实伤吸血 8%，冷却 2 回合</span></td><td data-label="获取" class="wide"><span>化神自动参悟<span class="aside">坊市标价 25万 灵石</span></span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>五雷正法</th><td data-label="类别"><span>五行</span></td><td data-label="行动点"><span>9</span></td><td data-label="五行" class="wide"><span>随灵根</span></td><td data-label="基础效果" class="wide"><span>杀 90，冷却 4 回合</span></td><td data-label="获取" class="wide"><span>飞升自动参悟<span class="aside">坊市标价 400亿 灵石</span></span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>龟息功</th><td data-label="类别"><span>守式</span></td><td data-label="行动点"><span>1</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>护 6，行动点 +1</span></td><td data-label="获取" class="wide"><span>秘传<span class="aside">500 灵石</span></span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>铁布衫</th><td data-label="类别"><span>守式</span></td><td data-label="行动点"><span>2</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>护 12，罡气反伤 50%</span></td><td data-label="获取" class="wide"><span>筑基自动参悟<span class="aside">坊市标价 1800 灵石</span></span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>玄武镇岳</th><td data-label="类别"><span>守式</span></td><td data-label="行动点"><span>3</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>护 16，盾未破回气 8，冷却 1 回合</span></td><td data-label="获取" class="wide"><span>金丹自动参悟<span class="aside">坊市标价 5000 灵石</span></span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>金刚不坏</th><td data-label="类别"><span>守式</span></td><td data-label="行动点"><span>6</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>护 30，冷却 2 回合</span></td><td data-label="获取" class="wide"><span>炼虚自动参悟<span class="aside">坊市标价 150万 灵石</span></span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>周天星斗大阵</th><td data-label="类别"><span>守式</span></td><td data-label="行动点"><span>9</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>护 45，冷却 4 回合</span></td><td data-label="获取" class="wide"><span>飞升自动参悟<span class="aside">坊市标价 400亿 灵石</span></span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>玉髓丹方</th><td data-label="类别"><span>回式</span></td><td data-label="行动点"><span>4</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>回 40，冷却 1 回合</span></td><td data-label="获取" class="wide"><span>元婴自动参悟<span class="aside">坊市标价 3万 灵石</span></span></td></tr>
+<tr><th scope="row"><span class="route">正道</span>太清造化</th><td data-label="类别"><span>回式</span></td><td data-label="行动点"><span>9</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>回 80，冷却 4 回合</span></td><td data-label="获取" class="wide"><span>渡劫自动参悟<span class="aside">坊市标价 2亿 灵石</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>噬气掌</th><td data-label="类别"><span>攻式</span></td><td data-label="行动点"><span>1</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>杀 11，耗当前气血 18%</span></td><td data-label="获取" class="wide"><span>初始参悟</span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>血刃诀</th><td data-label="类别"><span>攻式</span></td><td data-label="行动点"><span>1</span></td><td data-label="五行" class="wide"><span>随兵器</span></td><td data-label="基础效果" class="wide"><span>杀 14，耗当前气血 18%</span></td><td data-label="获取" class="wide"><span>初始参悟</span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>裂骨斩</th><td data-label="类别"><span>攻式</span></td><td data-label="行动点"><span>2</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>杀 34，耗当前气血 20%</span></td><td data-label="获取" class="wide"><span>秘传<span class="aside">480 魔晶 + 16 血煞</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>本命血剑</th><td data-label="类别"><span>攻式</span></td><td data-label="行动点"><span>3</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>杀 42，耗当前气血 21%</span></td><td data-label="获取" class="wide"><span>噬魂自动参悟</span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>夺灵术</th><td data-label="类别"><span>劫掠</span></td><td data-label="行动点"><span>2</span></td><td data-label="五行" class="wide"><span>随灵根</span></td><td data-label="基础效果" class="wide"><span>杀 16，按实伤吸血 4%</span></td><td data-label="获取" class="wide"><span>初始参悟</span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>血火焚</th><td data-label="类别"><span>劫掠</span></td><td data-label="行动点"><span>2</span></td><td data-label="五行" class="wide"><span>火</span></td><td data-label="基础效果" class="wide"><span>杀 15，按实伤吸血 4%</span></td><td data-label="获取" class="wide"><span>秘传<span class="aside">720 魔晶 + 16 血煞</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>玄冰噬</th><td data-label="类别"><span>劫掠</span></td><td data-label="行动点"><span>2</span></td><td data-label="五行" class="wide"><span>水</span></td><td data-label="基础效果" class="wide"><span>杀 15，按实伤吸血 4%</span></td><td data-label="获取" class="wide"><span>秘传<span class="aside">720 魔晶 + 16 血煞</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>青丝夺魂</th><td data-label="类别"><span>劫掠</span></td><td data-label="行动点"><span>2</span></td><td data-label="五行" class="wide"><span>木</span></td><td data-label="基础效果" class="wide"><span>杀 13，按实伤吸血 4%</span></td><td data-label="获取" class="wide"><span>秘传<span class="aside">720 魔晶 + 16 血煞</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>血罡护体</th><td data-label="类别"><span>守式</span></td><td data-label="行动点"><span>1</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>护 11，按挡伤回复 85%，耗当前气血 15%</span></td><td data-label="获取" class="wide"><span>初始参悟</span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>骨钟罩</th><td data-label="类别"><span>守式</span></td><td data-label="行动点"><span>1</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>护 16，按挡伤回复 100%，耗当前气血 18%</span></td><td data-label="获取" class="wide"><span>秘传<span class="aside">600 魔晶 + 8 血煞</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>燃血诀</th><td data-label="类别"><span>血祭</span></td><td data-label="行动点"><span>1</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>血祭 +1 层，耗当前气血 15%</span></td><td data-label="获取" class="wide"><span>初始参悟</span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>献魂印</th><td data-label="类别"><span>血祭</span></td><td data-label="行动点"><span>2</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>血祭 +2 层，耗当前气血 20%</span></td><td data-label="获取" class="wide"><span>秘传<span class="aside">600 魔晶 + 16 血煞</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>血影刺</th><td data-label="类别"><span>攻式</span></td><td data-label="行动点"><span>1</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>杀 21，耗当前气血 18%</span></td><td data-label="获取" class="wide"><span>秘传<span class="aside">180 魔晶 + 8 血煞</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>追魂爪</th><td data-label="类别"><span>攻式</span></td><td data-label="行动点"><span>3</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>杀 46，耗当前气血 22%，冷却 1 回合</span></td><td data-label="获取" class="wide"><span>凝血 · 秘传<span class="aside">2400 魔晶 + 24 血煞</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>摧心拳</th><td data-label="类别"><span>攻式</span></td><td data-label="行动点"><span>4</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>杀 60，耗当前气血 23%，冷却 1 回合</span></td><td data-label="获取" class="wide"><span>凝血 · 秘传<span class="aside">1.8万 魔晶 + 32 血煞</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>焚脉劲</th><td data-label="类别"><span>攻式</span></td><td data-label="行动点"><span>5</span></td><td data-label="五行" class="wide"><span>火</span></td><td data-label="基础效果" class="wide"><span>杀 77，耗当前气血 24%，冷却 1 回合</span></td><td data-label="获取" class="wide"><span>噬魂 · 秘传<span class="aside">15万 魔晶 + 40 血煞</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>陨星指</th><td data-label="类别"><span>攻式</span></td><td data-label="行动点"><span>6</span></td><td data-label="五行" class="wide"><span>金</span></td><td data-label="基础效果" class="wide"><span>杀 95，耗当前气血 25%，冷却 2 回合</span></td><td data-label="获取" class="wide"><span>魔胎 · 秘传<span class="aside">90万 魔晶 + 48 血煞</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>血海一气</th><td data-label="类别"><span>攻式</span></td><td data-label="行动点"><span>7</span></td><td data-label="五行" class="wide"><span>土</span></td><td data-label="基础效果" class="wide"><span>杀 116，耗当前气血 26%，冷却 2 回合</span></td><td data-label="获取" class="wide"><span>魔胎 · 秘传<span class="aside">720万 魔晶 + 56 血煞</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>大衍血雷</th><td data-label="类别"><span>攻式</span></td><td data-label="行动点"><span>8</span></td><td data-label="五行" class="wide"><span>金</span></td><td data-label="基础效果" class="wide"><span>杀 140，耗当前气血 28%，冷却 2 回合</span></td><td data-label="获取" class="wide"><span>血魔 · 秘传<span class="aside">1.5亿 魔晶 + 64 血煞</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>斩仙血刀</th><td data-label="类别"><span>攻式</span></td><td data-label="行动点"><span>9</span></td><td data-label="五行" class="wide"><span>金</span></td><td data-label="基础效果" class="wide"><span>杀 175，破罡，耗当前气血 30%，冷却 4 回合</span></td><td data-label="获取" class="wide"><span>魔骨 · 秘传<span class="aside">72亿 魔晶 + 72 血煞</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>庚金掠</th><td data-label="类别"><span>劫掠</span></td><td data-label="行动点"><span>2</span></td><td data-label="五行" class="wide"><span>金</span></td><td data-label="基础效果" class="wide"><span>杀 15，按实伤吸血 4%</span></td><td data-label="获取" class="wide"><span>秘传<span class="aside">720 魔晶 + 16 血煞</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>厚土噬</th><td data-label="类别"><span>劫掠</span></td><td data-label="行动点"><span>2</span></td><td data-label="五行" class="wide"><span>土</span></td><td data-label="基础效果" class="wide"><span>杀 13，按实伤吸血 4%</span></td><td data-label="获取" class="wide"><span>秘传<span class="aside">900 魔晶 + 16 血煞</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>噬气藤</th><td data-label="类别"><span>劫掠</span></td><td data-label="行动点"><span>4</span></td><td data-label="五行" class="wide"><span>木</span></td><td data-label="基础效果" class="wide"><span>杀 22，按实伤吸血 4%，冷却 2 回合</span></td><td data-label="获取" class="wide"><span>凝血 · 秘传<span class="aside">1.8万 魔晶 + 32 血煞</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>血雷噬</th><td data-label="类别"><span>劫掠</span></td><td data-label="行动点"><span>5</span></td><td data-label="五行" class="wide"><span>金</span></td><td data-label="基础效果" class="wide"><span>杀 38，按实伤吸血 3%，冷却 2 回合</span></td><td data-label="获取" class="wide"><span>噬魂 · 秘传<span class="aside">15万 魔晶 + 40 血煞</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>血焰噬</th><td data-label="类别"><span>劫掠</span></td><td data-label="行动点"><span>5</span></td><td data-label="五行" class="wide"><span>火</span></td><td data-label="基础效果" class="wide"><span>杀 36，按实伤吸血 3%，冷却 2 回合</span></td><td data-label="获取" class="wide"><span>噬魂 · 秘传<span class="aside">15万 魔晶 + 40 血煞</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>血海吞</th><td data-label="类别"><span>劫掠</span></td><td data-label="行动点"><span>5</span></td><td data-label="五行" class="wide"><span>水</span></td><td data-label="基础效果" class="wide"><span>杀 36，按实伤吸血 3%，冷却 2 回合</span></td><td data-label="获取" class="wide"><span>噬魂 · 秘传<span class="aside">15万 魔晶 + 40 血煞</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>五雷噬魂</th><td data-label="类别"><span>劫掠</span></td><td data-label="行动点"><span>9</span></td><td data-label="五行" class="wide"><span>随灵根</span></td><td data-label="基础效果" class="wide"><span>杀 90，按实伤吸血 3%，冷却 4 回合</span></td><td data-label="获取" class="wide"><span>劫胎 · 秘传<span class="aside">240亿 魔晶 + 72 血煞</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>龟息噬</th><td data-label="类别"><span>守式</span></td><td data-label="行动点"><span>1</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>护 7，按挡伤回复 75%，耗当前气血 12%</span></td><td data-label="获取" class="wide"><span>秘传<span class="aside">300 魔晶 + 8 血煞</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>血痂衣</th><td data-label="类别"><span>守式</span></td><td data-label="行动点"><span>2</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>护 15，按挡伤回复 85%，耗当前气血 18%</span></td><td data-label="获取" class="wide"><span>秘传<span class="aside">1080 魔晶 + 16 血煞</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>玄武血岳</th><td data-label="类别"><span>守式</span></td><td data-label="行动点"><span>3</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>护 22，按挡伤回复 90%，耗当前气血 22%，冷却 1 回合</span></td><td data-label="获取" class="wide"><span>凝血 · 秘传<span class="aside">3000 魔晶 + 24 血煞</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>血骨不坏</th><td data-label="类别"><span>守式</span></td><td data-label="行动点"><span>6</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>护 43，按挡伤回复 100%，耗当前气血 26%，冷却 2 回合</span></td><td data-label="获取" class="wide"><span>魔胎 · 秘传<span class="aside">90万 魔晶 + 48 血煞</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>血斗大阵</th><td data-label="类别"><span>守式</span></td><td data-label="行动点"><span>9</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>护 68，按挡伤回复 110%，耗当前气血 30%，冷却 4 回合</span></td><td data-label="获取" class="wide"><span>魔君 · 秘传<span class="aside">240亿 魔晶 + 72 血煞</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>噬命诀</th><td data-label="类别"><span>血祭</span></td><td data-label="行动点"><span>4</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>血祭 +3 层，耗当前气血 25%，冷却 1 回合</span></td><td data-label="获取" class="wide"><span>凝血 · 秘传<span class="aside">1.8万 魔晶 + 32 血煞</span></span></td></tr>
+<tr><th scope="row"><span class="route dark">魔道</span>太清血祭</th><td data-label="类别"><span>血祭</span></td><td data-label="行动点"><span>9</span></td><td data-label="五行" class="wide"><span>无相</span></td><td data-label="基础效果" class="wide"><span>血祭 +5 层，耗当前气血 30%，冷却 4 回合</span></td><td data-label="获取" class="wide"><span>劫胎 · 秘传<span class="aside">1.2亿 魔晶 + 72 血煞</span></span></td></tr>
+</tbody></table>
+    <h3>大师兄 · 凌云子</h3>
+    <p>同门陪练分为师弟切磋、同门论道和师兄指教三档。师兄档气血倍率为 1.35，前两境不会高出你一境。</p>
+    <ul class="moves"><li><b>金锋剑气</b>　2 点 · 杀 13</li><li><b>剑气四溢</b>　1 点 · 杀 8</li><li><b>护山剑罩</b>　1 点 · 护 9</li><li><b>周天剑舞</b>　3 点 · 杀 18</li><li><b>运气调息</b>　1 点 · 回 10</li></ul>
+    <p>切磋取胜得 12 点论道积分，对手每高一境再加 6 点。胜则道心 +2，败则道心 -3。</p>
+</section>
+<section id="misc" tabindex="-1" aria-labelledby="h-misc">
+  <h2 id="h-misc"><i aria-hidden="true">十</i>段位与难度</h2>
+  <p class="sub">论道积分决定段位，修炼难度影响修为获取与正道冲关。</p>
+  <ol class="moves"><li><b>凡品</b>　0 分起</li><li><b>灵品</b>　40 分起</li><li><b>珍品</b>　120 分起</li><li><b>仙品</b>　300 分起</li></ol>
+    <table aria-label="修炼难度"><thead><tr><th scope="col">难度</th><th scope="col">修为倍率</th><th scope="col">冲关修正</th><th scope="col">说明</th></tr></thead><tbody>
+<tr><th scope="row">简单</th><td data-label="修为倍率"><span>×3.5</span></td><td data-label="冲关修正"><span>+10%</span></td><td data-label="说明" class="wide"><span>修为获取大幅提升，冲关更稳——适合休闲看剧情</span></td></tr>
+<tr><th scope="row">正常</th><td data-label="修为倍率"><span>×2</span></td><td data-label="冲关修正"><span>0%</span></td><td data-label="说明" class="wide"><span>标准节奏：熟练操作约 40 分钟一世</span></td></tr>
+<tr><th scope="row">困难</th><td data-label="修为倍率"><span>×1</span></td><td data-label="冲关修正"><span>-10%</span></td><td data-label="说明" class="wide"><span>修为获取减半，失败率更高——硬核渡劫</span></td></tr>
+</tbody></table>
+    <p>表中列出单项修正，实际冲关还受道心、心魔、策略和丹药等影响。魔境冲关与帝劫另行判定。</p>
+</section>
+</main>
+<footer>灵山掌门 · v1.5.2<a href="#top">回到卷首 ↑</a></footer>
+</div>
+<script>
+(() => {
+  'use strict';
+  const $ = selector => document.querySelector(selector);
+  const tools = $('.tools'), form = $('#search'), input = $('#search input');
+  const find = $('#find'), prev = $('#prev'), next = $('#next'), counter = $('#counter');
+  const links = Array.from(document.querySelectorAll('nav a'));
+  const sections = links.map(link => $(link.hash));
+  for (const a of document.querySelectorAll('.jump')) {
+    const first = a.closest('section').querySelector('.route.dark');
+    if (first) first.closest('tr').id = a.hash.slice(1);
+    else a.hidden = true;
+  }
+
+  // srcdoc 中 #片段 以父文档为基址。直接滚动本页，既不重载父游戏，也不移动外层弹窗。
+  function reveal(el) {
+    const top = window.scrollY + el.getBoundingClientRect().top - tools.offsetHeight - 8;
+    window.scrollTo(0, Math.max(0, top));
+    current();
+  }
+  let active;
+  function current() {
+    const line = tools.offsetHeight + 25;
+    const atEnd = Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight;
+    const index = atEnd ? links.length - 1 : sections.reduce((i, s, n) =>
+      s.getBoundingClientRect().top <= line ? n : i, 0);
+    if (active === links[index]) return;
+    if (active) active.removeAttribute('aria-current');
+    active = links[index];
+    active.setAttribute('aria-current', 'location');
+  }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    e.preventDefault();
+    const target = document.getElementById(a.hash.slice(1));
+    if (!target) return;
+    setSearch(false);
+    if (location.protocol === 'http:' || location.protocol === 'https:' || location.protocol === 'file:') {
+      try { history.replaceState(null, '', a.hash); } catch (_) {}
+    }
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+    reveal(target);
+  });
+  window.addEventListener('scroll', current, { passive:true });
+  window.addEventListener('resize', current);
+  if (location.hash && document.getElementById(location.hash.slice(1))) reveal(document.getElementById(location.hash.slice(1)));
+  else current();
+
+  const entries = Array.from(document.querySelectorAll('main tbody tr,main p,main li,main h2,main h3'))
+    .map(el => ({ el, text:el.textContent.toLowerCase() }));
+  let hits = [], position = 0;
+  function mark(delta) {
+    $('.hit')?.classList.remove('hit');
+    const n = hits.length;
+    prev.disabled = next.disabled = n < 2;
+    if (!n) { counter.textContent = input.value.trim() ? '未找到' : ''; return; }
+    position = (position + delta + n) % n;
+    counter.textContent = (position + 1) + '/' + n;
+    hits[position].el.classList.add('hit');
+    reveal(hits[position].el);
+  }
+  function match() {
+    const words = input.value.trim().toLowerCase().split(/\s+/);
+    hits = words[0] ? entries.filter(row => words.every(w => row.text.includes(w))) : [];
+    position = 0;
+    mark(0);
+  }
+  function setSearch(open) {
+    find.setAttribute('aria-expanded', String(open));
+    form.hidden = !open;
+    if (open) input.focus({ preventScroll:true });
+    else { input.value = ''; match(); }
+  }
+  find.onclick = () => setSearch(form.hidden);
+  $('#close').onclick = () => { setSearch(false); find.focus({ preventScroll:true }); };
+  input.oninput = e => { if (!e.isComposing) match(); };
+  input.oncompositionend = match;
+  prev.onclick = () => mark(-1);
+  form.onsubmit = e => { e.preventDefault(); mark(1); };
+  document.addEventListener('keydown', e => {
+    if (e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'Escape' && !form.hidden) { e.preventDefault(); $('#close').click(); }
+    if (e.key === '/' && form.hidden) { e.preventDefault(); setSearch(true); }
+  });
+})();
+</script>
 </body>
 </html>

@@ -13,6 +13,20 @@
 
   function BAL() { return g.LS.BAL; }
   function S() { return g.LS.S; }
+  function effectiveRealmIndex() {
+    const s = S();
+    if (s.path === 'xie' && g.LS.path && g.LS.path.moIndex) return g.LS.path.moIndex();
+    return Math.max(0, Number(s.realm && s.realm.index) || 0);
+  }
+  function nextXpNeed() {
+    const s = S();
+    if (s.path === 'xie' && g.LS.path && g.LS.path.moNeed) {
+      const need = g.LS.path.moNeed(effectiveRealmIndex() + 1);
+      return need && need.xiufu || 0;
+    }
+    const next = (BAL().realms || [])[effectiveRealmIndex() + 1];
+    return next && next.need_xp || 1000;
+  }
 
   /**
    * 唯一推进函数：在线与离线共用（离线唯一区别是 modeFactor 与丹药减半、颗数封顶）。
@@ -46,7 +60,10 @@
     // 游戏历法：现实 1 秒 = 游戏 day_per_second 天（在线离线同速，山中无甲子）
     const dps = (bal.game_time && bal.game_time.day_per_second) || 1;
     s.game_days = (s.game_days || 0) + dt * dps;
-    if (g.LS.path && g.LS.path.tick) g.LS.path.tick(dt);
+    /* 刑期结算放在 game_days 自增之后、且不分在线离线：早了会读上一帧的日期，
+       只挂在线又会跟 game_days 的离线推进不同源（详见 disciples.settleSentences）。 */
+    if (g.LS.disciples && g.LS.disciples.settleSentences) g.LS.disciples.settleSentences();
+    if (g.LS.path && g.LS.path.tick) g.LS.path.tick(dt, o);
     if (g.LS.economy && g.LS.economy.xinmoDecay) g.LS.economy.xinmoDecay(now);
     if (g.LS.economy && g.LS.economy.toxicDecay) g.LS.economy.toxicDecay(dt); // 丹毒随时间消散
     // 前尘心障（丹瘾种因，转生不清）：道心被缓缓侵蚀
@@ -54,8 +71,7 @@
       s.dao_heart = g.LS.util.clamp((s.dao_heart || 0) - 0.5 * (dt / 60), -100, 100);
     }
     // 修炼迟滞（可磨净的 debuff）：挂机消耗修为加速其消退
-    const next = bal.realms[s.realm.index + 1];
-    const needXp = next && next.need_xp ? next.need_xp : 1000;
+    const needXp = nextXpNeed();
     for (const bf of s.buffs) {
       if (bf.cure === 'xp' && bf.ts_end > now) {
         const burn = Math.min(s.resources.xiufu || 0, needXp * 0.001 * dt);
@@ -69,13 +85,14 @@
     eco.clampAll();
   }
 
-  /** 离线效率 = 50% 基础 + 护山阵 5%/级 + 护身符 10%，封顶 eff_cap（0.85） */
+  /** 离线效率 = 50% 基础 + 护山阵/万魔坟 5%/级 + 护身符 3% + 身外化身 3%，封顶 eff_cap（0.85） */
   function offlineEfficiency() {
     const bal = BAL();
     const eco = g.LS.economy;
     let eff = bal.offline.efficiency_base
-      + eco.bLevel('hushanzhen') * bal.offline.efficiency_per_level;
+      + eco.bLevelPair('hushanzhen', 'wanmofen') * bal.offline.efficiency_per_level;
     eff += 0.03 * eco.talentLv('hushenfu') + 0.03 * eco.talentLv('shenwai_huashen');
+    if (g.LS.disciples && g.LS.disciples.roleEffect) eff += g.LS.disciples.roleEffect('offline_eff');
     return Math.min(eff, bal.offline.eff_cap);
   }
 
@@ -84,9 +101,11 @@
     const eff = offlineEfficiency();
     const secs = Math.min(gapSec, bal.offline.cap_hours * 3600);
     const before = Object.assign({}, S().resources);
+    const beforeXuesha = S().xuesha || 0;
     advanceGame(secs, { mode: 'offline', efficiency: eff, maxPills: bal.offline.pill_max_per_settle });
     const gains = {};
     for (const k in before) gains[k] = S().resources[k] - before[k];
+    gains.xuesha = (S().xuesha || 0) - beforeXuesha;
     S().stats.offline_claimed += 1;
     // 离线期间不触发奇遇：结算后重排
     g.LS.events.scheduleNext();
@@ -114,14 +133,14 @@
     if (!stg) return;
     const s = S();
     const st = s.stagnation || (s.stagnation = { since: now, fired_for_realm: -1 });
-    if (st.fired_for_realm === s.realm.index) return;
-    const need = (stg.min_stay_s_by_realm || [])[s.realm.index];
+    const realmIndex = effectiveRealmIndex();
+    if (st.fired_for_realm === realmIndex) return;
+    const need = (stg.min_stay_s_by_realm || [])[realmIndex];
     if (!need || (now - st.since) / 1000 < need) return;
-    st.fired_for_realm = s.realm.index;
+    st.fired_for_realm = realmIndex;
     st.since = now;
-    const next = bal.realms[s.realm.index + 1];
-    const needXp = next && next.need_xp ? next.need_xp : 100;
-    const good = s.realm.index <= 1 || Math.random() < (stg.good_weight || 0.6); // 低境只出好事
+    const needXp = nextXpNeed();
+    const good = realmIndex <= 1 || Math.random() < (stg.good_weight || 0.6); // 低境只出好事
     const T = (stg.texts || {});
     const eco = g.LS.economy;
     if (good) {
@@ -155,11 +174,11 @@
     const now = Date.now();
     const dt = (now - lastTick) / 1000;
     lastTick = now;
-    if (dt <= 0) return;
+    if (dt <= 0) return; // 时钟回拨只跳过本次，下次按新时钟正常推进。
     if (dt > CATCHUP_THRESHOLD_S) {
-      // 系统休眠等超长间隔：电脑睡了=离线，按离线效率补算并弹结算
+      // 休眠恢复与重新进游戏同一条归来链。结算单也排队，不能清掉玩家的未决抉择。
       const r = doOfflineSettle(dt);
-      if (g.LS.ui && g.LS.ui.showOfflinePopup) g.LS.ui.showOfflinePopup(r);
+      g.LS.events.queueOfflineReturn(r);
       if (g.LS.ui && g.LS.ui.renderAll) { nextRenderAt = now + TICK_MS; g.LS.ui.renderAll(); }
       return;
     }
@@ -172,8 +191,11 @@
         if (g.LS.quest) {
           /* 主线可领奖由右栏红点常亮指引（不弹 toast 刷屏） */
           const sd = g.LS.S;
-          if (sd.disciple && sd.disciple.agent && sd.disciple.realm >= 4 && !sd.generation_chosen && g.LS.ui && g.LS.ui.showGenerationChoice) {
-            sd.generation_chosen = true;
+          const agent = (sd.disciples || []).find(d => d.status === 'active' && d.agent);
+          const agentRealm = sd.path === 'xie' ? (g.LS.path && g.LS.path.moIndex ? g.LS.path.moIndex() : ((sd.mo_realm || {}).index || 0)) : (sd.realm.index || 0);
+          if (agent && agent.realm >= 4 && agentRealm >= 4 && !sd.generation_chosen && !sd.generation_pending && g.LS.ui && g.LS.ui.showGenerationChoice && (!g.LS.ui.isModalOpen || !g.LS.ui.isModalOpen())) {
+            sd.generation_pending = true;
+            if (g.LS.save && g.LS.save.save) g.LS.save.save();
             g.LS.ui.showGenerationChoice();
           }
         }
@@ -190,8 +212,9 @@
   }
 
   function onVisibilityChange() {
-    // 回到可见：lastTick 交给下一次 loopStep 的大 dt 自然处理（节流只降低分辨率不损失总量）
-    lastTick = Date.now() - Math.min(Date.now() - lastTick, CATCHUP_THRESHOLD_S * 1000 - 1000);
+    // 不截断 lastTick。可见性和定时器谁先触发，谁消耗真实间隔；另一方只处理余量。
+    loopStep();
+    if (document.visibilityState === 'visible') g.LS.events.pumpQueue();
   }
 
   g.LS.tick = { TICK_MS, CATCHUP_THRESHOLD_S, startLoop, loopStep, advanceGame, settleOffline, doOfflineSettle, onVisibilityChange, offlineEfficiency, stagnationTick };

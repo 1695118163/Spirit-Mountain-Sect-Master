@@ -268,12 +268,12 @@
     },
     {
      "id": "t2",
-     "desc": "灵兽栏建成",
-     "check": [
-      "b",
-      "lingshoulb",
-      1
-     ],
+      "desc": "灵兽栏建成",
+      "check": [
+       "b",
+       "lingshoulan",
+       1
+      ],
      "reward": {
       "lingshi": 4000
      },
@@ -330,9 +330,9 @@
      "id": "t3",
      "desc": "转生 1 次（若尚未）或论道积分 400",
      "check": [
-      "stat",
-      "prestige_count",
-      1
+      "prestige_or_honor",
+      1,
+      400
      ],
      "reward": {
       "lingshi": 10000
@@ -481,50 +481,319 @@
    "outro": "山下的弟子问：「师尊之后呢？」你望着云海：「灵山的故事，还长着。」"
   }
  ],
- "xie_chapters": [
-  {
-   "idx": 0,
-   "realm": 0,
-   "name": "魔章·堕心",
-   "intro": "旧道未断，新路已从血里生根。",
-   "tasks": [{ "id": "x1", "desc": "完成堕魔抉择", "check": ["path", "xie"], "reward": { "xuesha": 20 }, "story": "山门灯火尽染暗红，第一座血池在后山开凿。" }],
-   "outro": "从今往后，正邪都只是旁人替你取的名字。",
-   "hook": "xuechi"
-  },
-  {
-   "idx": 1,
-   "realm": 1,
-   "name": "魔章·血食",
-   "intro": "血池要活，便得有人把血带回来。",
-   "tasks": [{ "id": "x1", "desc": "完成十次下山劫掠", "check": ["xie_act", "lve", 10], "reward": { "xuesha": 40 }, "story": "血池第一次满溢，魂幡在池边无风自展。" }],
-   "outro": "山下开始流传一个没有名字的红影。",
-   "hook": "hunhfan"
-  },
-  {
-   "idx": 2,
-   "realm": 2,
-   "name": "魔章·夺道",
-   "intro": "仇家循血迹上山，正好替炼魂窟添第一炉柴。",
-   "tasks": [{ "id": "x1", "desc": "击杀五名寻仇者", "check": ["revenge_kill", 5], "reward": { "xuesha": 80 }, "story": "第五道残魂入窟，石壁里传来沉闷的呼吸。" }],
-   "outro": "来寻仇的人越来越少，山下的传闻却越来越多。",
-   "hook": "lianhungu"
-  },
-  {
-   "idx": 3,
-   "realm": 3,
-   "name": "魔章·传魔",
-   "intro": "一个人的魔道只是凶名，有了传人才算道统。",
-   "tasks": [{ "id": "x1", "desc": "向一名弟子传授魔功", "check": ["demonic_disciple", 1], "reward": { "xuesha": 120 }, "story": "弟子叩首时，影子比人先伏到了地上。" }],
-   "outro": "血脉之外，另一种传承开始延续。"
-  },
-  {
-   "idx": 4,
-   "realm": 4,
-   "name": "魔章·九雷炼魂",
-   "intro": "九道魔雷在天外排开，最后一步只能独自走完。",
-   "tasks": [{ "id": "x1", "desc": "晋至魔君并渡过魔劫", "check": ["mo_realm", 5], "reward": { "xuesha": 200 }, "story": "第九道雷落尽，血云向两侧裂开，露出一条无人走过的天路。" }],
-   "outro": "你已不必向任何人证明这条路是否存在。",
-   "hook": "xie_rebirth"
-  }
- ]
-}
+"xie_chapters": [
+   {
+    "idx": 0,
+    "realm": 0,
+    "name": "魔章·堕心",
+    "intro": "旧道未断，新路已从血里生根。",
+    "tasks": [
+     {
+      "id": "t1",
+      "desc": "完成堕魔抉择",
+      "check": ["path", "xie"],
+      "reward": { "xuesha": 20 },
+      "story": "山门灯火尽染暗红，第一座血池在后山开凿。"
+     },
+     {
+      "id": "t2",
+      "desc": "血池升至 3 级",
+      "check": ["b", "xuechi", 3],
+      "reward": { "xuesha": 10 },
+      "story": "池中血水不再只是腥气——它开始自己呼吸。"
+     },
+     {
+      "id": "t3",
+      "desc": "血田升至 3 级",
+      "check": ["b", "xuetian", 3],
+      "reward": { "xuesha": 15 },
+      "story": "血色沃土遍植血粟，第一茬收成比山下的传闻还要红。"
+     }
+    ],
+    "outro": "从今往后，正邪都只是旁人替你取的名字。",
+    "hook": "xuechi"
+   },
+   {
+    "idx": 1,
+    "realm": 1,
+    "name": "魔章·血食",
+    "intro": "血池要活，便得有人把血带回来。",
+    "tasks": [
+     {
+      "id": "t1",
+      "desc": "建成血池",
+      "check": ["b", "xuechi", 1],
+      "reward": { "xuesha": 30 },
+      "story": "血池第一夜就满了一池——山下的事，远比想象中多。"
+     },
+     {
+      "id": "t2",
+      "desc": "开设血煞坊",
+      "check": ["b", "xueshafang", 1],
+      "reward": { "xuesha": 30 },
+      "story": "坊市一角辟出血色集市，散修用灵石换煞气，各怀鬼胎。"
+     },
+     {
+      "id": "t3",
+      "desc": "入手第一件魔器",
+      "check": ["gear", 1],
+      "reward": { "xuesha": 30 },
+      "story": "魔器入手，掌心隐隐发烫——它认得你。"
+     },
+     {
+      "id": "t4",
+      "desc": "收下首名魔徒",
+      "check": ["demonic_disciple", 1],
+      "reward": { "xuesha": 50 },
+      "story": "弟子叩首时，影子比人先伏到了地上——传承系统自此向魔道敞开。"
+     }
+    ],
+    "outro": "山下开始流传一个没有名字的红影。",
+    "hook": "hunhfan"
+   },
+   {
+    "idx": 2,
+    "realm": 2,
+    "name": "魔章·夺道",
+    "intro": "仇家循血迹上山，正好替炼魂窟添第一炉柴。",
+    "tasks": [
+     {
+      "id": "t1",
+      "desc": "魔丹窟炼得 10 颗丹药",
+      "check": ["stat", "pills_total", 10],
+      "reward": { "xuesha": 60 },
+      "story": "第十颗丹出炉时，炉火自己矮了一截——像是见了生人。"
+     },
+     {
+      "id": "t2",
+      "desc": "击败同门血煞大师兄",
+      "check": ["senior", 1],
+      "reward": { "xuesha": 80 },
+      "story": "大师兄收刀而笑：「血路虽险，能走到头的就是掌门。」"
+     },
+     {
+      "id": "t3",
+      "desc": "论道积分达 50",
+      "check": ["stat", "honor", 50],
+      "reward": { "xuesha": 80 },
+      "story": "山下修士开始用「那座血山的掌门」称呼你，而非「那个屠夫」。"
+     }
+    ],
+    "outro": "来寻仇的人越来越少，山下的传闻却越来越多。",
+    "hook": "lianhungu"
+   },
+   {
+    "idx": 3,
+    "realm": 3,
+    "name": "魔章·传魔",
+    "intro": "一个人的魔道只是凶名，有了传人才算道统。",
+    "tasks": [
+     {
+      "id": "t1",
+      "desc": "试炼塔通过第 4 章",
+      "check": ["trial", 4],
+      "reward": { "xuesha": 150 },
+      "story": "塔中修士退后半步：「血山掌门的招式，塔里都传遍了。」"
+     },
+     {
+      "id": "t2",
+      "desc": "论道积分达 120（珍品段位）",
+      "check": ["stat", "honor", 120],
+      "reward": { "xuesha": 150 },
+      "story": "段位碑上「珍品」二字落定，血纹在碑底蜿蜒成印。"
+     },
+     {
+      "id": "t3",
+      "desc": "炼魂窟升至 2 级",
+      "check": ["b", "lianhungu", 2],
+      "reward": { "xuesha": 120 },
+      "story": "窟中残魂有了归处，夜半的哭号渐渐变成了诵经。"
+     }
+    ],
+    "outro": "血脉之外，另一种传承开始延续。",
+    "hook": "lianhungu"
+   },
+   {
+    "idx": 4,
+    "realm": 4,
+    "name": "魔章·九雷炼魂",
+    "intro": "九道魔雷在天外排开，这次有人替你接雷了。",
+    "tasks": [
+     {
+      "id": "t1",
+      "desc": "魔徒修为至金丹",
+      "check": ["disciple_realm", 2],
+      "reward": { "xuesha": 200 },
+      "story": "弟子金丹成时，天降血雨——天地都在给血山递帖子。"
+     },
+     {
+      "id": "t2",
+      "desc": "试炼塔通过第 5 章",
+      "check": ["trial", 5],
+      "reward": { "xuesha": 200 },
+      "story": "第五关守将抬手：「下一位，该去血途尽头看看了。」"
+     },
+     {
+      "id": "t3",
+      "desc": "购入一件珍阶魔器",
+      "check": ["gear_grade", "珍", 1],
+      "reward": { "xuesha": 250 },
+      "story": "珍品入匣，煞气自锁。你忽然懂了那条血路的另一重意思。"
+     }
+    ],
+    "outro": "你已不必向任何人证明这条路是否存在。",
+    "hook": "xie_rebirth"
+   },
+   {
+    "idx": 5,
+    "realm": 5,
+    "name": "魔章·血魔初成",
+    "intro": "化魔之后，血煞不再只是燃料，它开始替你塑造新的身体。",
+    "tasks": [
+     {
+      "id": "t1",
+      "desc": "魔道突破至血魔",
+      "check": ["mo_realm", 5],
+      "reward": { "xuesha": 300 },
+      "story": "血海倒灌入经脉，你的影子先一步长出了獠牙。"
+     },
+     {
+      "id": "t2",
+      "desc": "血魔殿建成",
+      "check": ["b", "xuedian", 1],
+      "reward": { "xuesha": 300 },
+      "story": "第一座血魔殿落地，殿中每一寸砖都吸饱了煞气。"
+     },
+     {
+      "id": "t3",
+      "desc": "血魔殿升至 3 级",
+      "check": ["b", "xuedian", 3],
+      "reward": { "xuesha": 400 },
+      "story": "血魔殿的血池自行沸腾，煞气化作可计量的脉流。"
+     },
+     {
+      "id": "t4",
+      "desc": "试炼塔通过第 6 章",
+      "check": ["trial", 6],
+      "reward": { "xuesha": 350 },
+      "story": "第六层守关者称你为血魔，魔塔的称呼先于山门传开了。"
+     }
+    ],
+    "outro": "肉身已成血煞之身，下一步要把魔骨也炼成你的兵器。",
+    "hook": "xuedian"
+   },
+   {
+    "idx": 6,
+    "realm": 6,
+    "name": "魔章·魔骨镇魂",
+    "intro": "血魔殿的梁柱开始长出黑色骨纹，镇魂塔由此而成。",
+    "tasks": [
+     {
+      "id": "t1",
+      "desc": "魔道突破至魔骨",
+      "check": ["mo_realm", 6],
+      "reward": { "xuesha": 500 },
+      "story": "魔骨在血海中立起，连残念也认得你的脚步。"
+     },
+     {
+      "id": "t2",
+      "desc": "魔骨塔建成",
+      "check": ["b", "moguzhan", 1],
+      "reward": { "xuesha": 500 },
+      "story": "万骨合鸣，魔骨塔第一次在夜色中亮起血光。"
+     },
+     {
+      "id": "t3",
+      "desc": "魔骨塔升至 3 级",
+      "check": ["b", "moguzhan", 3],
+      "reward": { "xuesha": 650 },
+      "story": "塔中每一声骨鸣都化成稳定的煞潮。"
+     },
+     {
+      "id": "t4",
+      "desc": "试炼塔通过第 7 章",
+      "check": ["trial", 7],
+      "reward": { "xuesha": 600 },
+      "story": "魔塔第七层的门，是被你的骨气硬生生撞开的。"
+     }
+    ],
+    "outro": "魔骨已镇魂，真正的魔劫却还在上方等你。",
+    "hook": "moguzhan"
+   },
+   {
+    "idx": 7,
+    "realm": 7,
+    "name": "魔章·劫胎临世",
+    "intro": "魔骨与血煞合而为一，天地开始把你的气息记入劫册。",
+    "tasks": [
+     {
+      "id": "t1",
+      "desc": "魔道突破至劫胎",
+      "check": ["mo_realm", 7],
+      "reward": { "xuesha": 800 },
+      "story": "劫雷在胎外盘旋，第一道魔劫没有落下。"
+     },
+     {
+      "id": "t2",
+      "desc": "劫魔祭坛建成",
+      "check": ["b", "jiemota", 1],
+      "reward": { "xuesha": 800 },
+      "story": "祭坛以劫火为灯，魔胎的每一次翻身都照亮山门。"
+     },
+     {
+      "id": "t3",
+      "desc": "劫魔祭坛升至 2 级",
+      "check": ["b", "jiemota", 2],
+      "reward": { "xuesha": 1000 },
+      "story": "祭坛上多了一道血纹，魔胎的气息终于稳住了。"
+     },
+     {
+      "id": "t4",
+      "desc": "试炼塔通过第 8 章",
+      "check": ["trial", 8],
+      "reward": { "xuesha": 900 },
+      "story": "魔塔第八层的守关者称你为劫胎，转身便让开了路。"
+     }
+    ],
+    "outro": "魔胎已成，只差最后一重魔君之名。",
+    "hook": "jiemota"
+   },
+   {
+    "idx": 8,
+    "realm": 8,
+    "name": "魔章·血断天途",
+    "intro": "魔胎破开劫云，血府与万魔剑阵在同一天回应你。",
+    "tasks": [
+     {
+      "id": "t1",
+      "desc": "魔道突破至魔君",
+      "check": ["mo_realm", 8],
+      "reward": { "xuesha": 1000 },
+      "story": "劫云散尽，山门外再没有人敢直视你的名字。"
+     },
+     {
+      "id": "t2",
+      "desc": "血府建成",
+      "check": ["b", "xuefu", 1],
+      "reward": { "xuesha": 1000 },
+      "story": "血府洞天开启，静室一日千里，魔君终于有了自己的天地。"
+     },
+     {
+      "id": "t3",
+      "desc": "万魔剑阵建成",
+      "check": ["b", "wanxuejianzhen", 1],
+      "reward": { "xuesha": 1200 },
+      "story": "万魔剑阵一立，血断天途，从此只在你脚下。"
+     },
+     {
+      "id": "t4",
+      "desc": "论道积分达 300（仙品段位）",
+      "check": ["stat", "honor", 300],
+      "reward": { "xuesha": 1500 },
+      "story": "仙品段位碑前，正邪两道排队的修士绕了三圈。"
+     }
+    ],
+    "outro": "天路尽头有门，门后是帝光——而你，是这门的主人。"
+   }
+  ]
+ }
