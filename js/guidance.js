@@ -29,11 +29,28 @@
   function choose(reward) {
     const s = LS.S, xie = s.path === 'xie';
     const br = document.getElementById('btn-break');
+    const wait = Math.ceil(((s.bt?.fail_cooldown_until || 0) - Date.now()) / 1000);
+    if (wait > 0) return ['调息中', wait + ' 秒后可以再尝试突破', '看主线', 'quest'];
     if (br && !br.classList.contains('hidden') && !br.classList.contains('is-locked')) {
       const next = xie ? LS.BAL.mo_realms[LS.path.moIndex() + 1] : LS.BAL.realms[s.realm.index + 1];
       if (next) return ['破境在即', '已可冲击' + next.name + '境', '看突破', 'break'];
     }
     if (reward) return [xie ? '魔门血途' : '掌门之路', '有主线奖励待领取', '去查看', 'quest'];
+    // 正魔切换会更换产出建筑。先指向能够持续供给灵石或魔晶的第一处产业。
+    const income = xie ? 'xuequan' : 'fangshi';
+    const built = xie ? LS.path.buildingLevel(income) : s.buildings[income];
+    if (!built && (xie || s.realm.index >= 1) && LS.economy.computePerSecond('lingshi') <= 0) {
+      const cost = xie ? LS.path.buildingCost(income) : LS.economy.buildingCost(income);
+      const need = Math.ceil((cost?.lingshi || 0) - (s.resources.lingshi || 0));
+      if (need > 0) return [xie ? '先开血泉' : '先开坊市', '还差' + LS.util.fmt(need) + (xie ? '魔晶' : '灵石') + '，可闯塔', '去试炼', 'trial'];
+      if (xie && s.xuesha < cost.xuesha && LS.path.xueshaRate() <= 0) {
+        if (s.xuesha < LS.path.buildingCost('xuetian').xuesha) {
+          return ['缺血煞', '迎战来敌，取胜可获血煞', '看主线', 'quest'];
+        }
+        return guideBuilding('xuetian', 1, '先产血煞');
+      }
+      return guideBuilding(income, 1, xie ? '稳定产出魔晶' : '稳定产出灵石');
+    }
     if (!xie) {
       const a = s.buildings.tunafa || 0, b = s.buildings.lingtian || 0;
       if (!a) return guideBuilding('tunafa', 1, '修为入门');
@@ -68,6 +85,7 @@
   }
 
   function locate() {
+    if (command === 'trial') return LS.ui.showTrial();
     if (command === 'quest') return LS.ui.showQuest();
     if (command === 'help') return LS.ui.showTutorialSteps();
     if (command === 'codex') return LS.ui.showCodexPage();

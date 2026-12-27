@@ -312,7 +312,7 @@
   }
 
   function startRaf() {
-    if (running || REDUCED || lowFx || typeof requestAnimationFrame === 'undefined') return;
+    if (running || REDUCED || lowFx || g.LS.ferry?.isOpen() || document.hidden || typeof requestAnimationFrame === 'undefined') return;
     running = true;
     lastFrame = 0;
     rafId = requestAnimationFrame(frame);
@@ -441,6 +441,8 @@
 
   g.LS.ambient = {
     init, rollWeather, maybeCrane, applyWeather, setLowFx,
+    suspend: stopRaf,
+    resume() { if (weather.kind !== 'clear' || crane) startRaf(); },
     isReduced: () => REDUCED
   };
 })(typeof window !== 'undefined' ? window : globalThis);

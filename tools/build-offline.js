@@ -5,10 +5,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = fs.realpathSync(path.resolve(__dirname, '..'));
 const scripts = [
-  'util', 'state', 'economy', 'path', 'disciples', 'realm', 'events', 'llm', 'save', 'save-panel',
+  'util', 'ferry-rules', 'ferry', 'state', 'economy', 'path', 'disciples', 'realm', 'events', 'llm', 'save', 'save-panel',
   'mapart', 'ui', 'ambient', 'fx_render', 'battle_fx', 'battle', 'trial', 'quest', 'market', 'page', 'tick', 'boot'
 ].map(name => 'js/' + name + '.js');
-const styles = ['css/main.css', 'css/ms-upgrade.css', 'css/settings.css'];
+const styles = ['css/main.css', 'css/ms-upgrade.css', 'css/settings.css', 'css/ferry.css'];
 const allowed = new Set([...scripts, ...styles, 'js/guidance.js', 'js/landscape.js', 'css/cultivation.css']);
 
 function read(file) {

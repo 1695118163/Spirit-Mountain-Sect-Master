@@ -58,10 +58,14 @@ function makeEl(tag) {
   };
 }
 const modalRoot = makeEl('div');
+const settings = makeEl('dialog');
+let overlay = null;
 globalThis.document = {
   documentElement: makeEl('html'), body: makeEl('body'), createElement: makeEl,
   createTextNode: t => ({ nodeValue: t }),
-  getElementById: id => (id === 'modal-root' ? modalRoot : makeEl('div')),
+  // 破境遮罩由游戏动态挂载，未出现时查找必须像真实浏览器一样返回 null。
+  getElementById: id => id === 'breakthrough-overlay' ? overlay : id === 'buyall-menu' ? settings :
+    (id === 'modal-root' ? modalRoot : makeEl('div')),
   querySelector: () => null, querySelectorAll: () => [],
   addEventListener() {}, removeEventListener() {}, readyState: 'complete', visibilityState: 'visible'
 };
@@ -231,6 +235,16 @@ function descLinesOf(text) {
 
 (async function main() {
   console.log('== 事件弹窗：四级类别 + 选项奖励 + 高度预算（真实链路）==');
+
+  const assert = require('node:assert/strict');
+  assert.equal(LS.ui.isModalOpen(), false, '没有会挡住事件的破境遮罩或升级设置');
+  overlay = makeEl('div');
+  assert.equal(LS.ui.isModalOpen(), true, '破境遮罩未撤下前应等待');
+  overlay = null;
+  settings.open = true;
+  assert.equal(LS.ui.isModalOpen(), true, '支出设置不应被事件覆盖');
+  settings.open = false;
+  assert.equal(LS.ui.isModalOpen(), false, '撤下遮罩和设置后应恢复事件');
 
   /* ── ① 真实链路：类别 / 奖励 / 副作用 ── */
   const ROUNDS = 12;

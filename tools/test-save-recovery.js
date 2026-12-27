@@ -10,7 +10,7 @@ const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 const scripts = ['util', 'state', 'save', 'realm'].map(name =>
   new vm.Script(read('js/' + name + '.js'), { filename: name + '.js' }));
 const balance = read('data/balance.json');
-const MAIN = 'lingshan_save_v1', TMP = 'lingshan_save_tmp', BACKUP = 'lingshan_save_backup';
+const MAIN = 'ls_ferry101_web_lingshan_save_v1', TMP = 'ls_ferry101_web_lingshan_save_tmp', BACKUP = 'ls_ferry101_web_lingshan_save_backup';
 
 function storage(seed = {}) {
   const data = new Map(Object.entries(seed));
@@ -49,7 +49,7 @@ for (const pathName of ['zheng', 'xie']) {
     const store = storage(), original = tab(store, pathName);
     original.game.S.stats.clicks = 875;
     assert.ok(original.save.save().ok);
-    for (const key of [TMP, BACKUP, 'lingshan_save_damaged']) store.setItem(key, '应保留');
+    for (const key of [TMP, BACKUP, 'ls_ferry101_web_lingshan_save_damaged', 'ls_ferry1_file_lingshan_save_v1', 'ls_ferry1_file_lingshan_save_backup', 'ls_ferry1_file_lingshan_save_tmp', 'ls_offline_lingshan_save_v1', 'lingshan_save_v1']) store.setItem(key, '应保留');
     const old = [...store.data];
     const copy = tab(store, pathName, true);
     assert.notEqual(copy.save.KEY, MAIN);

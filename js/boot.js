@@ -46,7 +46,8 @@
           changelog: data.changelog, version: data.version?.version || '' };
       }
     }
-    const base = await g.LS.llm.ensureProxy();
+    // 夜渡版不探测本机模型或服务端口。源码只读取同站点资源，成品完全内嵌。
+    const base = g.LS.ferryRules ? '' : await g.LS.llm.ensureProxy();
     if (base) {
       const data = await readJson(base + '/api/balance', true);
       if (data?.ok && hasGameData(data)) {
@@ -86,6 +87,10 @@
   async function init() {
     const data = await loadData();
     if (!data) return;
+    if (g.LS.ferryRules) {
+      g.LS.offlineData = data;
+      g.LS.offlineOnly = true;
+    }
     g.LS.BAL = data.balance;
     g.LS.EVT = data.events;
     g.LS.CHAINS = data.chains || [];
@@ -96,7 +101,7 @@
     if (data.version) g.LS.CHANGELOG.current_version = data.version;
     if (g.LS.CHANGELOG.current_version) g.LS.BAL.version = g.LS.CHANGELOG.current_version;
     const versionMark = document.getElementById('version-mark');
-    if (versionMark) versionMark.textContent = '灵山掌门 ' + (g.LS.CHANGELOG.current_version || '');
+    if (versionMark) versionMark.textContent = '灯河夜渡 · 1.0  /  ' + (g.LS.CHANGELOG.current_version || '');
 
     // 存档：load → migrate（失败已备份并开新档）
     const canWrite = await reserveWriter();
@@ -145,6 +150,7 @@
 
     // 把第一步留在修炼画面。手动指引、招式录和公告仍可随时查看。
     g.LS.guidance?.init();
+    g.LS.ferry?.init();
     // 新档难度选择：未定过难度且刚开局时弹一次
     if (!g.LS.S.settings.difficulty && g.LS.S.stats.play_seconds < 5) {
       setTimeout(() => g.LS.ui.showDifficultyPick(), 800);

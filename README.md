@@ -1,90 +1,54 @@
-# 灵山掌门 · 水墨试玩版
+# 灵山掌门 · 灯河夜渡 1.0.1
 
-[下载离线 HTML](https://github.com/1695118163/Spirit-Mountain-Sect-Master/releases/download/ink-preview-1.5.2/Lingshan-Ink-Preview-1.5.2.html) · [下载玩家 ZIP](https://github.com/1695118163/Spirit-Mountain-Sect-Master/releases/download/ink-preview-1.5.2/Spirit-Mountain-Sect-Master-ink-preview-1.5.2.zip) · [查看本次发布](https://github.com/1695118163/Spirit-Mountain-Sect-Master/releases/tag/ink-preview-1.5.2)
+**[下载玩家 ZIP](https://raw.githubusercontent.com/1695118163/Spirit-Mountain-Sect-Master/refs/heads/ferry-preview-1.0.1/play/Lingshan-Ferry-1.0.1.zip)**　·　[玩法和存档说明](游戏说明-先看我.txt)　·　[离线文件与校验值](play/)　·　[上一版水墨试玩](https://github.com/1695118163/Spirit-Mountain-Sect-Master/releases/tag/ink-preview-1.5.2)
 
-用浏览器打开下载好的 HTML，长按「吐纳」积攒灵气，攒够 10 点就能学会吐纳法。离线试玩无需安装，也无需联网。进度由浏览器保存在本机。
+三年前，弟子阿满失踪。今夜，只有他的空船回到了山门。
 
-![正道初入山门](screenshots/ink-day.png)
+解压后用 Chrome 或 Edge 打开 `Lingshan-Ferry-1.0.1.html`。在修炼画面左上角点「夜渡」，第一步先接小船正上方的灯。无需登录、联网或配置密钥。下载了整个仓库时，直接打开 [play 目录里的 HTML](play/Lingshan-Ferry-1.0.1.html)，Windows 也可以双击根目录的 `start.bat`。
 
-## 试玩版说明
+![渡人第一幕，收齐三盏灯后问路去渡口](screenshots/ferry-desktop.png)
 
-- 正道山门随昼夜变换，魔道展开天蚀画卷。[查看魔道窄屏画面](screenshots/ink-eclipse.png)
-- 首页给出下一步修炼目标。优化窄屏操作、存档恢复和多标签页保护，修复斗法结算、丹药库存、突破及任务进度问题。
-- 离线文件使用内置奇遇。需要旧进度时，先在旧版导出备份，再到「设置 → 存档」粘贴文本或选择文件，确认后导入。移动文件、更换浏览器或清理数据前，请先下载存档。
-- 离线版不提供联网约战和在线 AI 奇遇。以下项目特性涵盖不同运行方式，部分功能需要单独运行服务。
+## 六幕，两卷，一条河
 
-## 项目沿革
+第一幕从左下角出发，渡口在右上角。之后起点和渡口会变化。每幕接到至少一盏灯，再抵达标着「渡口」的格子。经过的格子不能回头。漩涡消耗更多灯油，油壶可以补给。每卷都有自己的走法和来信。
 
-[1695118163](https://github.com/1695118163/Spirit-Mountain-Sect-Master) 发起了《灵山掌门》，[o12354654](https://gitee.com/o12354654/1695118163-Spirit-Mountain-Sect-Master) 在 Gitee 继续开发。本次试玩沿用 [v1.5.2 基线](https://gitee.com/o12354654/1695118163-Spirit-Mountain-Sect-Master/commit/74f0b3b2a15c655c0827404031bc4fb0b048b4f6) 的游戏版本号，发布标签为 `ink-preview-1.5.2`。GitHub 主分支和 Pages 仍保留原版。
+- **渡人** 每幕可以直跨一格。**渡影** 每幕可以斜行一步。两卷分别记录航程，共十二封信。
+- 用「问路」从当前位置寻找能收回最多灯的路线。也可以按 Z 撤一步。收齐 36 盏灯，在图录里读共同尾声。
+- 正道与魔道都能夜渡。游戏会按当前道路结算首次过关的灵气或煞气，切卷、重走或转生不会重复领取。
 
-## 项目概览
+<details>
+<summary>查看模拟手机触控画面 · 渡影第四幕《百家灯》</summary>
 
-- **零依赖**：无框架、无构建、无 CDN——单文件夹即整个游戏
-- **免费无内购**：进度本地存档，不注册、不登录、无广告、无付费通道
-- **可选 AI 奇遇**：接入大模型后，奇遇由 LLM 即时生成；不接入也有 100+ 条内置事件池
+<img src="screenshots/ferry-mobile.png" width="310" alt="窄屏渡影第四幕，斜行已用，船正绕开漩涡">
 
-## 特性
+</details>
 
-- **吐纳修行**：点按吐纳攒灵气修为，支持长按连点与自动吐纳
-- **突破渡劫**：三档冲关策略 + 破障丹护法，金丹起天雷轰顶，失败可能走火入魔，连败三次必成
-- **十二洞天福地**：随境界逐步解锁的建筑线，离线收益照常结算
-- **奇遇五选一**：触发时摊开五桩候选由你挑一件经历（事件卡本身仍是「其一/其二/离去」两条路）；离线归来也从池里五选一；接入 LLM 后可生成从未见过的动态奇遇
-- **坊市与丹房**：买兵器功法、开炉炼丹，劣品丹便宜但伤身——丹毒机制贯穿全局
-- **回合制斗法**：出战的是你在招式录里自配的 8 槽卡组（手牌每回合整套在手，只按行动点决定能使哪几张）、每回合只出一招——出招消耗行动点（= 境界+1），点用光了要「调息」回满；看对方意图决定攻守，五行克制、罡气护罩、秘传牌针对
-- **招式录**：攻式 3 · 五行 2 · 守式 2 · 回式 1 的卡组编成（买了秘传才有牌可带，策略性从这儿来），论道积分升段位（凡品→灵品→珍品→仙品）
-- **市集**：息壤/聚灵符/悟道茶 + 秘传残页/淬锋石/破障符/护心镜——灵石长线换战力，价格随产业水涨船高
-- **留言板**：设置页可直接给作者递建议（本地代理落盘 data/feedback.jsonl；没开代理先存本机，下次自动补交）
-- **道友录**：名片码加好友，与朋友跨存档切磋、在线约战
-- **灵山舆图**：手绘 SVG 山径，丹房、擂台、市场散布山间
-- **转生传承**：化神后兵解转世，传承点换永久加成；图鉴六页跨转生保留
+## 从旧版带来进度
 
-## 从源码运行
+1. 在原浏览器、原页面中进入「设置 → 存档」，下载旧版存档并留一份备份。
+2. 打开 1.0.1。若已有新进度，先单独下载这一份。
+3. 在新版选择旧版 JSON，确认版本与存档后再点「导入存档」。导入会替换当前版本进度。请保留原文件与备份。
 
-使用 Node.js 18 或更高版本，在解压后的项目根目录运行下列命令。无需安装 npm 包。
+本版使用独立的 `ls_ferry101_` 存储前缀。浏览器处理本地文件的方式各异，移动、改名、更换浏览器或清理数据前请下载存档。
+
+## 版本说明
+
+本分支在水墨试玩版 v1.5.2 基础上增加灯河夜渡。1.0.1 修正手动吐纳时的资源数字、修为进度和破境状态刷新。自动吐纳和长按续发沿用原有节奏。大数显示会取整。
+
+为保持与验收版逐字节一致，游戏内部分位置仍显示「灯河夜渡 · 1.0」和底层版本号。以下载文件名及 [SHA-256 校验值](play/SHA256SUMS) 识别本次补丁。离线版使用内置奇遇，在线对战和外部 AI 服务未启用。
+
+## 从源码构建
+
+需要 Node.js。已在 Node.js 24 上验证，无需安装 npm 依赖。在仓库根目录运行以下命令。构建目标必须是一个尚不存在的文件。
 
 ```sh
-node tools/build-offline.js lingshan.html
+node tools/build-offline.js --test
+node tools/build-offline.js ../Lingshan-Ferry-rebuilt.html
+node tools/run-gates.js
 ```
 
-双击生成的 `lingshan.html` 即可离线试玩。输出文件名需要尚未被占用。
+直接双击源码中的 `index.html` 会受到浏览器本地文件读取限制，建议使用构建后的单文件。完整测试中包含 [夜渡规则测试](tools/test-ferry.js) 与 [正魔两道首世回归](tools/test-first-life.js)。河图、寻路和奖励在 [ferry-rules.js](js/ferry-rules.js)，交互和故事在 [ferry.js](js/ferry.js)，窄屏适配在 [ferry.css](css/ferry.css)。
 
-需要本机服务时，运行 `node server.js --local --port 28091 --no-fallback`，再打开 <http://127.0.0.1:28091/>。端口被占用时可以换一个空闲端口，地址要同步修改。每个端口的浏览器存档独立。原有的 `start.bat` 会监听局域网，仅在确实需要时使用。
+## 项目沿革与许可
 
-用 `node tools/run-gates.js` 运行回归测试。单独运行 `node tools/build-offline.js --test` 可以核对离线资源清单、内嵌数据与脚本语法。
-
-## 早期版本截图
-
-| | |
-|---|---|
-| ![主界面](screenshots/01_主界面全景.png) | ![突破](screenshots/02_突破渡劫面板.png) |
-| ![斗法](screenshots/03_斗法选牌对战.png) | ![舆图](screenshots/04_灵山舆图.png) |
-
-## 技术栈
-
-- 原生 JavaScript / CSS / 内联 SVG / Web Audio API（音效程序合成，无音频文件）
-- Node.js 本地代理（`server.js`）：静态托管 + LLM API 转发，密钥只在本地 `config.json`
-- 大模型动态奇遇：[火山方舟](https://www.volcengine.com/product/ark) OpenAI 兼容接口，用户自备 API Key，`config.example.json` 为配置模板
-- 数值全部外置于 `data/balance.json`，事件池外置于 `data/events.json`，改数值无需动代码
-
-## 开发历程
-
-**原型期（M1–M5，2026-08-29 单日完成）**：从空文件夹到可玩闭环——核心引擎与全局状态 → 十二建筑与离线收益 → 101 条内置事件池与效果管线 → LLM 动态奇遇链路 → 水墨美术与转生系统。每个里程碑以 `node balance_check.js` 数值模拟门禁验收。
-
-**功能成型期（M6–M26）**：玩法纵深铺开——丹药体系与丹毒机制、好友名片与回合制斗法、五行克制与秘传牌、在线约战房间、手绘灵山舆图、主线任务链、试炼塔与图鉴收集。数值经过双画像模拟压测。
-
-**打磨期（v0.18 起）**：体验与性能双线打磨——五层景深视觉重做与突破爆发特效、hash 真路由（手机返回手势可用）、点击穿透与滚动误触修复、自动吐纳节流优化（此前每秒 ~27 次 DOM 操作导致掉帧）、主线任务 v2（欠账补领制，一次性奖励永不丢失）。
-
-早期版本可查阅 GitHub 主分支历史，后续开发记录见上方 Gitee 仓库。
-
-## 开源协议
-
-[MIT License](LICENSE)
-
-## 关于 AI 协助开发
-
-本项目由人类作者主导玩法设计、数值取向、体验验收与发布决策；大模型（GLM 等）深度参与了编码实现、美术方案起草与数值方案建议。游戏内的「LLM 动态奇遇」同样基于大模型生成文案——这既是功能，也是开发方式的延伸。
-
-## 致谢
-
-- [火山方舟](https://www.volcengine.com/product/ark) —— LLM 推理
-- 所有试玩反馈的朋友
+[1695118163](https://github.com/1695118163/Spirit-Mountain-Sect-Master) 发起《灵山掌门》，[o12354654](https://gitee.com/o12354654/1695118163-Spirit-Mountain-Sect-Master) 在 Gitee 继续开发。本版承接 [v1.5.2 基线](https://gitee.com/o12354654/1695118163-Spirit-Mountain-Sect-Master/commit/74f0b3b2a15c655c0827404031bc4fb0b048b4f6) 和 [水墨试玩版](https://github.com/1695118163/Spirit-Mountain-Sect-Master/tree/ink-preview-1.5.2)。旧版说明与截图仍可在上一版查看。沿用 [MIT License](LICENSE)。

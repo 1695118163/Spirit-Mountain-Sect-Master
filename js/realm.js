@@ -361,6 +361,8 @@
     if (legacyPoints > 0) pts = Math.floor(pts * legacyPoints);
     if (s.prestige.lifetime_best_realm >= 8) pts = Math.floor(pts * (f.dujie_mult || 1.2)); // 渡劫被动
     if (s.prestige.lifetime_best_realm >= 10) pts = Math.floor(pts * (f.dadi_mult || 1.3)); // 大帝被动（与渡劫叠乘）
+    // 魔碑加成属于实际到账额。预览和转生只用这一处计算，避免预览少算或结算重复乘。
+    if (s.path === 'xie') pts = Math.floor(pts * (1 + (BAL().path?.xie?.rebirth_gain_per_entry || 0) * (s.xie_steles || 0)));
     return pts;
   }
 
@@ -379,10 +381,8 @@
   function doRebirth(force, opts) {
     const bal = BAL();
     if (!force && !canRebirth()) return false;
-    let gain = rebirthGain();
+    const gain = rebirthGain();
     const s = S();
-    const wasXie = s.path === 'xie';
-    if (wasXie) gain = Math.floor(gain * (1 + ((bal.path.xie.rebirth_gain_per_entry || 0) * (s.xie_steles || 0))));
     // force 还用于代际传承，只能绕过境界门槛。唯有真正死亡才必须继续结算。
     const death = opts && opts.death === true;
     if (typeof document !== 'undefined' && !backupForRebirth(death) && !death) return false;
@@ -430,6 +430,8 @@
     fresh.dao_heart = keepDao;
     fresh.settings = keepSettings;
     fresh.seen_update = s.seen_update || '';
+    // 夜渡图录跟随账号进度，轮回不会重置首渡奖励，未完成的航线也保留。
+    fresh.ferry = s.ferry || null;
     fresh.collection = s.collection || {};
     fresh.chain_seen = s.chain_seen || {};
     fresh.steles = s.steles || [];

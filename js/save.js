@@ -6,8 +6,8 @@
   g.LS = g.LS || {};
 
   // Chromium 可能让多个 file:// 文档共用同一片本机存储。
-  // 离线单文件跨版本共享自己的槽位，绝不把旧版双击入口的档当成自己的。
-  const prefix = g.LS.offlineOnly ? 'ls_offline_' : (g.location?.protocol === 'file:' ? 'ls_source_' : '');
+  // 1.0.1 的进度与灯河夜渡 1.0 和水墨版分开。主档、备份、临时档、Web Lock、设备设置都用同一前缀。
+  const prefix = 'ls_ferry101_' + (g.LS.offlineOnly ? 'file_' : (g.location?.protocol === 'file:' ? 'source_' : 'web_'));
   const deviceKey = key => prefix + key;
   const KEY = deviceKey('lingshan_save_v1');
   const KEY_BACKUP = deviceKey('lingshan_save_backup');
@@ -372,6 +372,7 @@
       if (!validCore(s)) return fail('invalid');
       fillDefaults(s);
       if (!validCollections(s)) return fail('invalid');
+      if (s.ferry != null && !g.LS.ferryRules?.validBook(s.ferry)) return fail('invalid');
       // v6 起空库存也有意义，卖完、服完不能从残留旧计数反复补回。
       if (legacyPills && s.resources.danyao >= 1 && !Object.keys(s.pill_stock).length) {
         s.pill_stock['lingli_灵'] = Math.min(99, Math.floor(s.resources.danyao));

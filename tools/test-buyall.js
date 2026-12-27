@@ -50,7 +50,7 @@ function installXie(chapter) {
     { id: 'soul', unlock_realm: 0, chapter: 2 }
   ];
   LS.BAL = { pill: { cost_lingqi_per_pill: 50 }, buildings: [], mo_buildings: defs };
-  LS.economy = { canAfford: () => false };
+  LS.economy = { canAfford: () => false, moDanluXueshaCost: () => 2 };
   LS.path = {
     buildingUnlocked: def => LS.S.xie_chapter >= def.chapter,
     buildingCost: () => ({ lingshi: 10, xuesha: 10 }),
@@ -82,4 +82,37 @@ assert.strictEqual(result.n, 10);
 assert.strictEqual(result.by.blood, 5);
 assert.strictEqual(result.by.soul, 5);
 
-console.log('PASS: 一键升级覆盖正道连续升级、魔道血煞与魔道章节锁');
+for (const side of ['zheng', 'xie']) {
+  const reset = side === 'xie' ? () => installXie(2) : installNormal;
+  reset();
+  LS.S.settings.buyall.mode = 'one';
+  assert.strictEqual(LS.ui.buyAllAffordable().n, 1);
+
+  reset();
+  LS.S.settings.buyall.mode = 'pill';
+  result = LS.ui.buyAllAffordable();
+  assert.strictEqual(result.n, side === 'xie' ? 9 : 5);
+  assert.ok(LS.S.resources.lingqi >= 50);
+  if (side === 'xie') assert.ok(LS.S.xuesha >= 2);
+
+  reset();
+  LS.S.settings.buyall.mode = 'pill';
+  LS.S.resources.lingqi = 49;
+  assert.strictEqual(LS.ui.buyAllAffordable().n, 0);
+
+  reset();
+  LS.S.settings.buyall.useStone = false;
+  LS.S.settings.buyall.useDanyao = false;
+  LS.S.resources.danyao = 8;
+  if (side === 'zheng') LS.economy.buildingCost = () => ({ lingshi: 1 });
+  assert.strictEqual(LS.ui.buyAllAffordable().n, 0);
+  assert.strictEqual(LS.S.resources.lingshi, 100);
+  assert.ok(LS.ui.buyAllAffordable().hold.includes(side === 'xie' ? '魔晶' : '灵石'));
+  if (side === 'zheng') LS.economy.buildingCost = () => ({ danyao: 1 });
+  else LS.path.buildingCost = () => ({ danyao: 1 });
+  assert.strictEqual(LS.ui.buyAllAffordable().n, 0);
+  assert.strictEqual(LS.S.resources.danyao, 8);
+  assert.match(LS.ui.buyAllAffordable().hold, /设置.*丹药/);
+}
+
+console.log('PASS: 正魔连续升级、章节锁、不动币种与丹药、留丹燃料、一次只升一级');

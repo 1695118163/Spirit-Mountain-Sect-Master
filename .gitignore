@@ -13,3 +13,5 @@ data/feedback.jsonl
 .env.*
 *.backup
 settings.local.json
+# Only this portable player build belongs in Git.
+!play/Lingshan-Ferry-1.0.1.zip

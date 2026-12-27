@@ -84,7 +84,7 @@ globalThis.document = {
   body: makeEl('body'),
   createElement: makeEl,
   createTextNode: (t) => ({ nodeValue: t }),
-  getElementById: (id) => (id === 'modal-root' ? modalRoot : makeEl('div')),
+  getElementById: (id) => id === 'breakthrough-overlay' ? null : (id === 'modal-root' ? modalRoot : makeEl('div')),
   querySelector: () => null,
   querySelectorAll: () => [],
   addEventListener() {}, removeEventListener() {},

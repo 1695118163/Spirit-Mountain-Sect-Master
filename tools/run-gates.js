@@ -33,6 +33,8 @@ const GATES = [
   ['代理端口回退', 'tools/test-server-ports.js'],
   ['联网开关与本地代理', 'tools/test-proxy.js'],
   ['离线包完整性', 'tools/build-offline.js', '--test'],
+  ['灯河夜渡双线全路径与存档', 'tools/test-ferry.js'],
+  ['正魔从零修炼至转生', 'tools/test-first-life.js'],
   ['修炼手册', 'tools/gen_codex_page.js', '--check'],
   ['存档保护与恢复', 'tools/test-save-recovery.js'],
   ['奇遇队列与离线恢复', 'tools/test-event-recovery.js'],

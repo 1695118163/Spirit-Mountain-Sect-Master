@@ -33,7 +33,7 @@
   }
 
   const markup =
-    (LS.offlineOnly ? '<p class="settings-note">离线版单独保存进度。移动文件、清理浏览器或更换版本前请下载存档。要接续旧版，请先在旧版导出。</p>' : '') +
+    '<p class="settings-note">「灯河夜渡」独立存档。接续水墨版时，先在旧版下载存档，再在这里选择文件并确认导入。移动文件、清理浏览器前请备份。</p>' +
     '<p class="settings-note" id="save-health" role="status"></p>' +
     '<div class="save-actions"><button class="btn-primary" id="set-savenow">立即存档</button>' +
     '<button class="icon-btn" id="set-export">导出文本</button>' +
@@ -90,7 +90,7 @@
       const url = URL.createObjectURL(file);
       const a = document.createElement('a');
       a.href = url;
-      a.download = '灵山掌门-' + new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-') + '.json';
+      a.download = '灵山掌门-灯河夜渡-' + new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-') + '.json';
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       say('已请求下载当前存档，请在下载目录检查文件。');

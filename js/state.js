@@ -59,6 +59,7 @@
       mo_cost_days: 0,
       xie_stats: { lve: 0, xueji: 0, heishi: 0, revenge_kill: 0, demonic_disciple: 0 },
       auto_breath: false,
+      ferry: null,
       mainquest: { ch: 0, idx: 0, claimed: 0, done: false },
       disciple: null,
       disciples: [],

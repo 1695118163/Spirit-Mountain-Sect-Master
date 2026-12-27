@@ -23,6 +23,8 @@
   };
   const lastStr = {};
   let breathAutoTimer = null;
+  let syncBreath = null;
+  let pendingBreakthrough = false;
   let breathGuardAt = 0;
   let evTimer = null;
   const deviceKey = key => g.LS.save?.deviceKey?.(key) || key;
@@ -269,6 +271,7 @@
         const r = buyAllAffordable();
         const isXie = g.LS.S.path === 'xie';
         if (r.n > 0) { sfx('click'); toast((isXie ? '一键铸成 · ' : '一键升级 · ') + buyallSummary(r.by), 2600); }
+        else if (r.hold) toast(r.hold, 3800);
         else toast(isXie ? '血狱根基暂无可铸' : '洞天暂无可升级');
         renderBuildings(); renderResources();
       });
@@ -281,7 +284,13 @@
       });
     }
     if (refs.buyallMenu) {
-      refs.buyallMenu.addEventListener('click', (e) => e.stopPropagation());
+      refs.btnBuyAllSet?.setAttribute('aria-haspopup', 'dialog');
+      refs.buyallMenu.addEventListener('cancel', e => { e.preventDefault(); toggleBuyallMenu(false); });
+      refs.buyallMenu.addEventListener('click', e => {
+        const menu = refs.buyallMenu, rect = menu.getBoundingClientRect();
+        const outside = e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom;
+        if (e.target.id === 'bm-done' || (e.target === menu && outside)) toggleBuyallMenu(false);
+      });
       refs.buyallMenu.addEventListener('change', (e) => {
         const t = e.target;
         if (!t) return;
@@ -290,7 +299,6 @@
         else if (t.id === 'bm-danyao') setBuyallCfg({ useDanyao: t.checked });
       });
     }
-    document.addEventListener('click', () => toggleBuyallMenu(false));
     // 移动端长按菜单拦截：吐纳圆钮与面板按钮长按不再弹出系统菜单
     document.addEventListener('contextmenu', (e) => {
       if (e.target.closest('#btn-breath, #breath-wrap, button, .panel')) e.preventDefault();
@@ -343,16 +351,28 @@
       if (burst.qi <= 0 && burst.xp <= 0) return;
       const q = burst.qi, x = burst.xp;
       burst.qi = 0; burst.xp = 0;
+      // 排队的飘字可能晚于玩家切页。结算已经完成，不给后台页面补播动画。
+      if (document.hidden || g.LS.ferry?.isOpen()) return;
       sfx('click');
       if (!uiState.holdingBreath && !burst.on()) spawnRipple();
       spawnFloatText('+' + fmtSafe(q) + (g.LS.S.path === 'xie' ? ' 煞气' : ' 灵气') + (x > 0 ? ' · +' + fmtSafe(x) + ' 修为' : ''), x > 0 ? 'gold' : 'cyan');
     };
-    const doBreath = () => {
+    const doBreath = (manual = false) => {
       // 多次初始化或移动端重复派发 pointer 事件时，仍保证吐纳不会超过约 8 次/秒。
       const now = Date.now();
-      if (now - breathGuardAt < 120) return;
+      if (now >= breathGuardAt && now - breathGuardAt < 120) return;
       breathGuardAt = now;
       const r = g.LS.economy.breath();
+      if (document.hidden || g.LS.ferry?.isOpen()) return;
+      // 指针首次按下和键盘激活即刻更新入账值。自动、长按续发沿用主循环和原有表现节流。
+      if (manual) {
+        const s = g.LS.S;
+        paintResourceValue('lingqi', s.resources.lingqi);
+        if (r.xp > 0) {
+          paintResourceValue('xiufu', s.resources.xiufu);
+          renderTrainingProgress(s);
+        }
+      }
       if (burst.on()) {
         burst.qi += r.qi; burst.xp += r.xp;
         if (!burst.timer) burst.timer = setTimeout(burstFlush, 450);
@@ -374,14 +394,14 @@
       e.preventDefault();
       holdingPointer = e.pointerId;
       uiState.holdingBreath = true;
-      doBreath();
+      doBreath(true);
       holdTimer = setInterval(() => {
         if (document.hidden || isModalOpen()) { stopHold(); return; }
         doBreath();
       }, 150);
     });
     // 鼠标和触屏已经在按下时处理。键盘与辅助技术发出的 click 没有点击次数。
-    refs.btnBreath.addEventListener('click', e => { if (e.detail === 0 && !isModalOpen()) doBreath(); });
+    refs.btnBreath.addEventListener('click', e => { if (e.detail === 0 && !isModalOpen()) doBreath(true); });
     for (const ev of ['pointerup', 'pointerleave', 'pointercancel', 'lostpointercapture']) {
       refs.btnBreath.addEventListener(ev, e => { if (e.pointerId === holdingPointer) stopHold(); });
     }
@@ -391,19 +411,33 @@
     // 自动吐纳拨钮：拨开=每 150ms 一次（与手动长按同节奏），关=立即停；手动长按仍可用（两者并存）
     const autoT = document.getElementById('auto-breath');
     if (autoT) {
-      autoT.checked = !!g.LS.S.auto_breath;
-      refs.btnBreath.classList.toggle('auto-on', !!g.LS.S.auto_breath);
-      const applyAuto = () => {
+      // 转生会换掉整份状态。注销旧世的长按、自动计时与尚未冒出的飘字。
+      let owner = null;
+      syncBreath = () => {
+        const active = !!g.LS.S.auto_breath;
+        if (owner === g.LS.S && !!breathAutoTimer === active && autoT.checked === active) return;
+        if (owner !== g.LS.S) {
+          stopHold();
+          clearTimeout(burst.timer);
+          burst.qi = burst.xp = 0;
+          burst.timer = null;
+          breathGuardAt = 0;
+          owner = g.LS.S;
+        }
+        autoT.checked = active;
         clearInterval(breathAutoTimer);
         breathAutoTimer = null;
-        if (g.LS.S.auto_breath) breathAutoTimer = setInterval(doBreath, 150);
-        refs.btnBreath.classList.toggle('auto-on', !!g.LS.S.auto_breath);
+        if (active) breathAutoTimer = setInterval(() => {
+          if (owner !== g.LS.S || !owner.auto_breath) { syncBreath(); return; }
+          doBreath();
+        }, 150);
+        refs.btnBreath.classList.toggle('auto-on', active);
       };
-      if (g.LS.S.auto_breath) applyAuto();
+      syncBreath();
       autoT.addEventListener('change', () => {
         g.LS.S.auto_breath = autoT.checked;
         g.LS.save.save();
-        applyAuto();
+        syncBreath();
         const xie = g.LS.S.path === 'xie';
         toast(autoT.checked
           ? (xie ? '自动炼血开启——血煞自行流转。' : '自动吐纳开启——气息自行流转。')
@@ -412,6 +446,7 @@
     }
 
     refs.btnBreak.addEventListener('click', () => {
+      if (isModalOpen()) return;
       if (g.LS.S.path === 'xie') {
         const moIndex = g.LS.path && g.LS.path.moIndex ? g.LS.path.moIndex() : 0;
         const need = g.LS.path && g.LS.path.moNeed ? g.LS.path.moNeed(moIndex + 1) : null;
@@ -532,6 +567,23 @@
     renderOne('technique', technique, refs.equipTechnique, refs.equipTechniqueRow);
   }
 
+  // 与定时绘制共用数值格式、颜色及缓存，避免下一拍为同一值重复触发动画。
+  function paintResourceValue(res, v) {
+    const r = refs.resRows[res];
+    if (!r) return;
+    const str = fmtResourceById(res, v);
+    if (lastStr['v_' + res] !== str) {
+      if (lastStr['v_' + res] !== undefined) {
+        r.val.classList.add('tick-flash');
+        setTimeout(((el) => () => el.classList.remove('tick-flash'))(r.val), 180);
+        popIfMilestone(r.val, v); // 跨整千/整万弹跳
+      }
+      r.val.textContent = str;
+      if (res === 'toxic') r.val.style.color = v >= 30 ? 'var(--cinnabar)' : '';   // 与丹房同口径：30 起标红
+      lastStr['v_' + res] = str;
+    }
+  }
+
   function renderResources() {
     const s = g.LS.S;
     const eco = g.LS.economy;
@@ -545,17 +597,7 @@
 : res === 'xuesha' ? Math.floor(s.xuesha || 0)
         : res === 'lingshi' ? Math.floor(s.resources.lingshi || 0)
         : (res === 'danyao' && eco.pillTotal ? eco.pillTotal() : (s.resources[res] || 0));
-      const str = fmtResourceById(res, v);
-      if (lastStr['v_' + res] !== str) {
-        if (lastStr['v_' + res] !== undefined) {
-          r.val.classList.add('tick-flash');
-          setTimeout(((el) => () => el.classList.remove('tick-flash'))(r.val), 180);
-          popIfMilestone(r.val, v); // 跨整千/整万弹跳
-        }
-        r.val.textContent = str;
-        if (res === 'toxic') r.val.style.color = v >= 30 ? 'var(--cinnabar)' : '';   // 与丹房同口径：30 起标红
-        lastStr['v_' + res] = str;
-      }
+      paintResourceValue(res, v);
       const rate = (res === 'xinmo' || res === 'toxic' || res === 'daoxin' || res === 'xuesha') ? (res === 'xuesha' && isXie && g.LS.path ? g.LS.path.xueshaRate() : 0) : eco.computePerSecond(res);
       const rStr = res === 'xinmo' ? xinmoStage(s.xinmo || 0)
         : res === 'daoxin' ? ''
@@ -665,6 +707,7 @@
     s.settings.buyall = Object.assign(buyallCfg(), patch);
     if (g.LS.save && g.LS.save.save) g.LS.save.save();
     syncBuyallMenu();
+    renderBuildings();
   }
   function syncBuyallMenu() {
     if (!refs.buyallMenu) return;
@@ -680,41 +723,82 @@
     const modeOne = refs.buyallMenu.querySelector('input[value="one"] + span');
     if (modeAll) modeAll.textContent = g.LS.S.path === 'xie' ? '能铸的都铸成' : '能买的都买了';
     if (modeOne) modeOne.textContent = g.LS.S.path === 'xie' ? '一次只淬炼一级' : '一次只升一级';
+    const hint = refs.buyallMenu.querySelector('.bm-hint');
+    const xie = g.LS.S.path === 'xie';
+    const heading = refs.buyallMenu.querySelector('#bm-heading');
+    if (heading) heading.textContent = xie ? '一键铸成设置' : '一键升级设置';
+    const pill = refs.buyallMenu.querySelector('input[value="pill"] + span');
+    if (pill) pill.textContent = xie ? '留一颗丹的血煞' : '留一颗丹的灵气';
+    if (hint) {
+      const qi = g.LS.BAL.pill?.cost_lingqi_per_pill || 50;
+      hint.textContent = xie
+        ? '魔晶优先铸血泉。留丹时保留' + g.LS.economy.moDanluXueshaCost() + '血煞与' + qi + '煞气。'
+        : '灵石优先建坊市。留丹时保留' + qi + '灵气。';
+    }
   }
   function toggleBuyallMenu(force) {
     if (!refs.buyallMenu) return;
-    const open = (force === undefined) ? refs.buyallMenu.hasAttribute('hidden') : !!force;
-    if (open) { syncBuyallMenu(); refs.buyallMenu.removeAttribute('hidden'); }
-    else refs.buyallMenu.setAttribute('hidden', '');
+    const open = (force === undefined) ? !refs.buyallMenu.open : !!force;
+    if (open) {
+      if (isModalOpen()) return;
+      syncBuyallMenu();
+      refs.buyallMenu.showModal();
+      refs.buyallMenu.querySelector('input:checked')?.focus({preventScroll:true});
+    } else if (refs.buyallMenu.open) {
+      refs.buyallMenu.close();
+      // 退出设置后恢复被挡下的事件、公告和招式提示。
+      if (!isModalOpen()) removeModals();
+    }
     if (refs.btnBuyAllSet) refs.btnBuyAllSet.classList.toggle('on', open);
   }
 
+  // 逐栋和一键共看实际成本。null 表示原价买不起，空串表示一键可购，其他为设置所保留的资源。
+  function buyallEligibility(cost, cfg, isXie) {
+    const s = g.LS.S, eco = g.LS.economy;
+    if (!cost) return null;
+    const enough = isXie
+      ? Object.keys(cost).every(key => (key === 'xuesha' ? (s.xuesha || 0) : (s.resources[key] || 0)) >= cost[key])
+      : eco.canAfford(cost);
+    if (!enough) return null;
+    if (!cfg.useStone && cost.lingshi) return isXie ? '魔晶' : '灵石';
+    if (!cfg.useDanyao && cost.danyao) return '丹药';
+    if (cfg.mode === 'pill') {
+      // 不放宽原来的灵气保护。魔丹实际耗血煞，还要保留一颗丹的血煞。
+      if (isXie && (s.xuesha || 0) - (cost.xuesha || 0) < eco.moDanluXueshaCost()) return '炼丹的血煞';
+      if ((s.resources.lingqi || 0) - (cost.lingqi || 0) < (g.LS.BAL.pill?.cost_lingqi_per_pill || 50)) {
+        return isXie ? '留丹所需的煞气' : '炼丹的灵气';
+      }
+    }
+    return '';
+  }
+  function buyallHoldMessage(held) {
+    return '一键设置已保留' + Array.from(held).join('、') + '。点齿轮可调整。';
+  }
   function buyAllAffordable() {
     const eco = g.LS.economy, bal = g.LS.BAL, s = g.LS.S;
     if (!eco || !eco.canAfford || !bal || !s) return { n: 0, by: {} };
     const cfg = buyallCfg();
-    const pillQi = (bal.pill && bal.pill.cost_lingqi_per_pill) || 50;
+    const held = new Set();
     let n = 0;
     const by = {};                                 // 建筑 id → 升了几级
     const isXie = s.path === 'xie';
     const defs = isXie ? (bal.mo_buildings || []) : (bal.buildings || []);
     const levels = () => isXie ? (s.mo_buildings_level || {}) : s.buildings;
-    const canAfford = (cost) => isXie
-      ? Object.keys(cost || {}).every(key => (key === 'xuesha' ? (s.xuesha || 0) : (s.resources[key] || 0)) >= cost[key])
-      : eco.canAfford(cost);
+    const income = isXie ? 'xuequan' : 'fangshi';
     while (cfg.mode !== 'one' || n < 1) {
       let pick = null;
       for (const b of defs) {
-        if (isXie && g.LS.path) {
-          if (!g.LS.path.buildingUnlocked(b)) continue;
-        } else if ((b.unlock_realm || 0) > s.realm.index) continue;
+        if (!buildingUnlocked(b, isXie)) continue;
         const cost = isXie && g.LS.path ? g.LS.path.buildingCost(b.id) : eco.buildingCost(b.id);
-        if (!cfg.useStone && cost.lingshi) continue;      // 设置：不动灵石
-        if (!cfg.useDanyao && cost.danyao) continue;      // 设置：不动丹药
-        if (!canAfford(cost)) continue;
-        if (cfg.mode === 'pill' && (s.resources.lingqi - (cost.lingqi || 0)) < pillQi) continue;  // 留一颗丹的钱
+        const reason = buyallEligibility(cost, cfg, isXie);
+        if (reason !== '') {
+          if (!n && reason) held.add(reason);
+          continue;
+        }
         const lv = levels();
-        if (!pick || (lv[b.id] || 0) < (lv[pick.id] || 0)) pick = b;
+        // 收入建筑与其它建筑争同一笔钱时，先确保首级产出。仍遵守币种、留丹和单次设置。
+        if (!pick || (lv[b.id] || 0) < (lv[pick.id] || 0) ||
+            (b.id === income && !lv[b.id] && pick.base_cost?.lingshi)) pick = b;
       }
       if (!pick) break;
       const before = levels()[pick.id] || 0;
@@ -724,7 +808,7 @@
       by[pick.id] = (by[pick.id] || 0) + 1;
       n++;
     }
-    return { n: n, by: by };
+    return !n && held.size ? { n, by, hold: buyallHoldMessage(held) } : { n, by };
   }
 
   /** 把升级明细拼成「灵田 +3、灵泉 +2」；种类超过 5 个只列前 5 并加「等」 */
@@ -803,6 +887,7 @@
     // 每 tick 只刷新数字与可购态
     const now = Date.now();
     let anyAffordable = false;
+    const cfg = buyallCfg(), held = new Set();
     for (const card of refs.buildingList.children) {
       const b = defs.find(x => x.id === card.dataset.id);
       if (!b) continue;
@@ -814,9 +899,11 @@
       const btn = card.querySelector('.b-buy');
       if (!btn) continue;
       const cost = isXie && g.LS.path ? g.LS.path.buildingCost(b.id) : eco.buildingCost(b.id);
-      const ok = isXie && g.LS.path ? Object.keys(cost || {}).every(k => (k === 'xuesha' ? (s.xuesha || 0) : (s.resources[k] || 0)) >= cost[k]) : eco.canAfford(cost);
+      const reason = buyallEligibility(cost, cfg, isXie);
+      const ok = reason !== null;
       if (btn.disabled !== !ok) btn.disabled = !ok;
-      if (ok) anyAffordable = true;
+      if (reason === '') anyAffordable = true;
+      else if (reason) held.add(reason);
       const costText = isXie ? Object.keys(cost || {}).map(k => (k === 'xuesha' ? '血煞' : k === 'lingshi' ? '魔晶' : k) + ' ' + g.LS.util.fmt(cost[k])).join(' · ') : eco.costText(cost);
       const txt = (isXie ? (lv === 0 ? '铸造' : '淬炼') : (lv === 0 ? '建造' : '升级')) + ' · ' + costText;
       if (lastStr.bbtn[b.id] !== txt) { btn.textContent = txt; lastStr.bbtn[b.id] = txt; }
@@ -842,8 +929,11 @@
         if (badge) badge.remove();
       }
     }
-    // 一键升级按钮：有可升级 = 深色实心，无可升 = 浅色
-    if (refs.btnBuyAll) refs.btnBuyAll.classList.toggle('on', anyAffordable);
+    if (refs.btnBuyAll) {
+      const hint = !anyAffordable && held.size ? buyallHoldMessage(held) : '';
+      if (refs.btnBuyAll.title !== hint) refs.btnBuyAll.title = hint;
+      refs.btnBuyAll.classList.toggle('on', anyAffordable);
+    }
   }
 
   function specialEffectText(b) {
@@ -927,8 +1017,9 @@
     if (lastStr.realm !== nameStr) { refs.realmName.textContent = nameStr; lastStr.realm = nameStr; }
     // 太极小人：境界排面（data-realm 0~9，特效随境界华丽）+ 中咒邪相（debuff 染黑邪雾）
     if (refs.taichiMonk) {
-      if (refs.taichiMonk.dataset.realm !== String(s.realm.index)) {
-        refs.taichiMonk.dataset.realm = String(s.realm.index);
+      const index = isXie ? moIndex : s.realm.index;
+      if (refs.taichiMonk.dataset.realm !== String(index)) {
+        refs.taichiMonk.dataset.realm = String(index);
       }
       const cursed = (s.buffs || []).some(b =>
         b.id === 'qihuo_debuff' || b.id === 'xinmo_debuff' ||
@@ -947,9 +1038,18 @@
       const stage = stageNames[Math.floor(frac0 * 4)];
       const rootTxt = s.spirit_root ? '　灵根·' + escapeHtml(String(s.spirit_root.key || '') + (s.spirit_root.element || '')) : '';
       const xm = typeof s.xinmo === 'number' && s.xinmo > 0 ? '　<span style="color:var(--cinnabar)">心魔 ' + Math.floor(s.xinmo) + (s.xinmo >= 85 ? '·入魔' : s.xinmo >= 60 ? '·缠身' : s.xinmo >= 30 ? '·滋生' : '') + '</span>' : '';
-      const dStr = stage + rootTxt + '　道心 ' + (s.dao_heart > 0 ? '+' : '') + s.dao_heart + (tier ? ' · ' + tier.name : '') + xm;
+      const dao = Math.trunc(s.dao_heart * 10) / 10;
+      const dStr = stage + rootTxt + '　道心 ' + (dao > 0 ? '+' : '') + dao + (tier ? ' · ' + tier.name : '') + xm;
       if (lastStr.dao !== dStr) { refs.daoHeart.innerHTML = dStr; lastStr.dao = dStr; }
     }
+    renderTrainingProgress(s, moIndex);
+  }
+
+  // 只更新修为条、小人和破境资格。无需重算建筑、生产速率、导航和季节背景。
+  function renderTrainingProgress(s, moIndex) {
+    const bal = g.LS.BAL;
+    const isXie = s.path === 'xie';
+    if (moIndex === undefined) moIndex = isXie && g.LS.path?.moIndex ? g.LS.path.moIndex() : 0;
     const next = isXie ? (g.LS.path && g.LS.path.moNeed ? g.LS.path.moNeed(moIndex + 1) : null) : bal.realms[s.realm.index + 1];
     const nextRealm = isXie ? ((bal.mo_realms || [])[moIndex + 1]) : next;
     const nextNeedXp = isXie && next ? next.xiufu : (next && next.need_xp);
@@ -967,16 +1067,18 @@
       if (refs.xpBar) refs.xpBar.classList.toggle('full', full);
       const txt = (isXie ? '魔功修为 ' : '修为 ') + fmtSafe(s.resources.xiufu) + ' / ' + fmtSafe(nextNeedXp);
       if (lastStr.xpText !== txt) { refs.xpText.textContent = txt; lastStr.xpText = txt; }
-      const can = isXie ? !!(nextRealm && s.xuesha >= next.xuesha && full) : (full && !(s.bt && s.bt.fail_cooldown_until > Date.now()));
+      const cooldown = Math.max(0, Math.ceil(((s.bt?.fail_cooldown_until || 0) - Date.now()) / 1000));
+      const can = !cooldown && full && (!isXie || !!(nextRealm && s.xuesha >= next.xuesha));
       refs.btnBreak.classList.toggle('hidden', isXie ? !nextRealm : !can);
       refs.btnBreak.classList.toggle('is-locked', isXie && !can);
       if (isXie) {
         const xpGap = Math.max(0, Math.ceil(nextNeedXp - (s.resources.xiufu || 0)));
         const bloodGap = Math.max(0, Math.ceil(next.xuesha - (s.xuesha || 0)));
-        const tip = can ? '血祭突破至' + nextRealm.name : '尚需修为 ' + xpGap + '、血煞 ' + bloodGap;
+        const tip = can ? '血祭突破至' + nextRealm.name : cooldown ? '调息中，还需 ' + cooldown + ' 秒' : '尚需修为 ' + xpGap + '、血煞 ' + bloodGap;
         if (refs.btnBreak.title !== tip) refs.btnBreak.title = tip;
       } else refs.btnBreak.removeAttribute('title');
     } else {
+      const realm = isXie ? ((bal.mo_realms || [])[moIndex] || bal.realms[s.realm.index]) : bal.realms[s.realm.index];
       const fullLabel = '已至' + (realm.name || (isXie ? '天魔' : '飞升')) + '之境';
       if (lastStr.xpFill !== '100.0') { refs.xpFill.style.width = '100%'; lastStr.xpFill = '100.0'; }
       if (lastStr.xpText !== fullLabel) { refs.xpText.textContent = fullLabel; lastStr.xpText = fullLabel; }
@@ -1092,7 +1194,7 @@
 
   /* ── 弹窗基建 ── */
   function isModalOpen() {
-    return refs.modalRoot ? refs.modalRoot.children.length > 0 : false;
+    return pendingBreakthrough || !!refs.buyallMenu?.open || !!$id('breakthrough-overlay') || !!refs.modalRoot?.children.length;
   }
   function makeModal(onMaskClose) {
     const mask = document.createElement('div');
@@ -1413,8 +1515,11 @@
         B.classList.add('is-breaking');
         setTimeout(() => B.classList.remove('is-breaking'), 1400);
       }, 480);
+      const owner = g.LS.S;
+      pendingBreakthrough = true;
       setTimeout(() => {
-        B.appendChild(ov);
+        pendingBreakthrough = false;
+        if (owner === g.LS.S) B.appendChild(ov);
       }, 500); // 过场画面在炸亮瞬间出现，压暗拍期间保持原画面
     } catch (e) {}
     const ov = document.createElement('div');
@@ -1469,7 +1574,8 @@
     hint.className = 'bt-hint';
     hint.textContent = '点击任意处继续';
     ov.appendChild(hint);
-    if (!ov.parentNode) document.body.appendChild(ov); // 时序：突破爆发炸亮瞬间才挂载
+    // 已安排 500ms 后挂载时，不要同时立刻挂一次。否则早按关闭会被延迟回调重新挂回。
+    if (!pendingBreakthrough && !ov.parentNode) document.body.appendChild(ov);
     const close = () => {
       ov.remove();
       renderAll();
@@ -3256,7 +3362,7 @@ const s = g.LS.S;
     const xie = g.LS.S.path === 'xie';
     const steps = [
       { t: xie ? '炼 血' : '吐 纳', d: xie ? '按住「炼血」积累煞气。铸造血池后，炼血也会增加修为。' : '按住「吐纳」聚灵气。攒够第一笔灵气后建造吐纳法，每次吐纳就能增加修为。' },
-      { t: xie ? '魔 窟' : '洞 天', d: xie ? '血池和血田会自行产出血煞。按「主线」查看堕魔后可领的魔晶和血煞。' : '建好灵田就会自动产出灵气。把吐纳法和灵田分别升到三级，可从主线领取灵石。' },
+      { t: xie ? '魔 窟' : '洞 天', d: xie ? '首次入魔先领主线的魔晶和血煞。血泉能持续产出魔晶，血池和血田不能。魔晶不够时可去闯塔，通关后还能扫荡。' : '灵田会产出灵气。把吐纳法和灵田分别升到三级可领主线灵石。筑基后先建坊市，让灵石持续进账。' },
       { t: '突 破', d: xie ? '魔功修为和血煞都足够时才能血祭突破。点突破可查看要求。' : '攒足修为后点「突破」，多出的修为会留下来。高境界可能遇到雷劫，冲关前请留意风险。' },
       { t: '丹房与地图', d: '从「见闻」打开山门地图，进丹房查看丹药和丹毒，或前往擂台。选中缩略图也能展开地图。' },
       { t: '见 闻', d: '奇遇会改变你的经历和因果。需要查招式、灵根或境界时，可以随时翻阅「体系」。换设备前请先在设置中下载存档。' }
@@ -3283,11 +3389,12 @@ const s = g.LS.S;
      破境之后逐屏交代这一层新开了什么：本层概述 → 每个新解锁的建筑 / 功能一屏，
      底部「知道了」点一下进下一屏，最后一屏「明白了」收尾。
      过场（点击才关）看完之后才弹，避免两张大图叠一起。 */
-  function showRealmUnlockGuide(realmIdx) {
+  function showRealmUnlockGuide(realmIdx, owner = g.LS.S) {
+    if (owner !== g.LS.S || owner.path === 'xie' || owner.realm.index !== realmIdx) return;
     const bal = g.LS.BAL;
     const realm = bal.realms[realmIdx];
     if (!realm) return;
-    if (document.querySelector('.modal-mask')) { setTimeout(() => showRealmUnlockGuide(realmIdx), 2500); return; }
+    if (isModalOpen()) { setTimeout(() => showRealmUnlockGuide(realmIdx, owner), 1200); return; }
     const steps = [];
     const guides = (bal.texts && bal.texts.guide_by_realm) || [];
     steps.push({ t: '破 境 · ' + realm.name, d: guides[realmIdx] || (realm.name + '境已成，山中气象一新。'), icon: null });
@@ -3328,12 +3435,12 @@ const s = g.LS.S;
     render();
   }
 
-  function showMoUnlockGuide(moIdx) {
+  function showMoUnlockGuide(moIdx, owner = g.LS.S) {
+    if (owner !== g.LS.S || owner.path !== 'xie' || g.LS.path.moIndex() !== moIdx) return;
     const bal = g.LS.BAL;
     const target = (bal.mo_realms || [])[moIdx];
     if (!target) return;
-    if (document.querySelector('#breakthrough-overlay')) { setTimeout(() => showMoUnlockGuide(moIdx), 700); return; }
-    if (document.querySelector('.modal-mask')) { setTimeout(() => showMoUnlockGuide(moIdx), 1200); return; }
+    if (isModalOpen()) { setTimeout(() => showMoUnlockGuide(moIdx, owner), 1200); return; }
     const steps = [{ t: '魔 境 · ' + target.name, d: '魔道突破至「' + target.name + '」。' + (target.min_realm_name || ''), icon: null }];
     for (const def of (bal.mo_buildings || [])) {
       if ((def.unlock_mo_realm || 0) !== moIdx) continue;
@@ -4735,9 +4842,9 @@ const todayCheck = card.querySelector('#dk-today');
       while (btToastQueue.length > 3) btToastQueue.shift();
       return;
     }
-    // 顶栏换行变高时动态下移提示条，保证永不遮挡资源栏
+    // 通常把提示放在资源栏下。窄横屏资源栏比可视区还高时，把提示留在屏内。
     if (refs.topbar && refs.toastRoot) {
-      refs.toastRoot.style.top = (refs.topbar.offsetHeight + 18) + 'px';
+      refs.toastRoot.style.top = 'min(' + (refs.topbar.offsetHeight + 18) + 'px, 28vh)';
     }
     const el = document.createElement('div');
     el.className = 'toast';
@@ -4837,7 +4944,7 @@ const todayCheck = card.querySelector('#dk-today');
     }
     if (refs.btnBreak) refs.btnBreak.textContent = isXie ? '血 祭 突 破' : '突 破';
     const title = document.querySelector('title');
-    if (title) title.textContent = isXie ? '魔山掌门' : '灵山掌门';
+    if (title) title.textContent = (isXie ? '魔山掌门' : '灵山掌门') + ' · 灯河夜渡';
     const seal = document.querySelector('.seal');
     if (seal) seal.innerHTML = isXie ? '魔山<br>掌门' : '灵山<br>掌门';
     const emblem = document.querySelector('#sect-emblem span');
@@ -4852,6 +4959,7 @@ const todayCheck = card.querySelector('#dk-today');
   /* ── 总渲染 ── */
   function renderAll() {
     if (!g.LS.S || !g.LS.BAL) return;
+    syncBreath?.();
     const reward = !!g.LS.quest?.hasClaimable();
     const qd = document.getElementById('quest-dot');
     if (qd) qd.style.display = reward ? '' : 'none';
@@ -4880,7 +4988,7 @@ const todayCheck = card.querySelector('#dk-today');
     initRefs, renderAll, renderResources, renderBuildings, renderCenter,
     renderChronicle, renderPermList, pushLog, markNewBuildings, isModalOpen, hintOnce,
     showEventModal, showEventPicker, closeEventModal, showOfflinePopup, showBreakthroughOverlay, showFailOverlay,
-    showRealmUnlockGuide,
+    showRealmUnlockGuide, showMoUnlockGuide,
     showSettings, showSaveStatus, showRebirthPanel, showTutorial, showPillHouse, showHelpPanel, showMarket, showFriends, showDeckEditor, scheduleDeckPrompt, showSeniorPick, showCodexPage, showUpdateNotes, scheduleUpdateNotes, migrateLegacyUpdateRead, unreadUpdateCount, playEmperorTribulation, showTrial, showXinmo, showAmbushModal, showQuest, showDisciple, showDiscipleRecruit, showGenerationChoice, showTutorialSteps,
     showBattleArena, showBattleGuide, updateBattleHP, updateBattleShields, updateBattleQi, renderBattleHands, showBattleIntent,
     showBattleScreen, battleLog, battleAppend, showBattleResult, lockBattleControls, renderDiscipleSkills, updateBattleRound, removeModals,

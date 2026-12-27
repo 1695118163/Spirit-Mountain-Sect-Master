@@ -1009,7 +1009,7 @@
     computePerSecond, xiuMult, prestigeMult, realmMultSafe, realmBaseMult,
     clickMult, clickQiGain, clickXpGain, breath,
     buildingCost, bulkCost, canAfford, pay, grant, costText, buyBuilding,
-    pillInterval, pillTick, servePill, autoPillTick,
+    pillInterval, pillTick, moDanluXueshaCost, servePill, autoPillTick,
     upgradeState, buyUpgrade, hasPrestige, talentLv, gearXpMult, xinmoAct, xinmoDecay, bLevel, bLevelPair, clampAll,
     abilityDef, abilityCooldownLeft, useAbility,
     pillCat, pillQualityCfg, pillTotal, pillCount, consumePillStock, grantPill, rollPillQuality, rollPillOutput, consumePill, addToxic, toxicDecay, difficultyCfg, heirloomOf, heirloomValue, roleValue,};

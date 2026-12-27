@@ -1,0 +1,12 @@
+# Keep the embedded game resources reproducible across Windows and Linux.
+*.js text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.json text eol=lf
+*.txt text eol=lf
+*.md text eol=lf
+LICENSE text eol=lf
+*.bat text eol=crlf
+*.png binary
+*.webp binary
+*.zip binary

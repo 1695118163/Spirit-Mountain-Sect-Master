@@ -170,16 +170,23 @@
     if (g.LS.save && g.LS.save.save) g.LS.save.save();
   }
 
+  // 定时结算与绘制分离。不可见时仍按原逻辑算产出、事件和离线收益。
+  function displayActive() {
+    return (typeof document === 'undefined' || !document.hidden) && !g.LS.ferry?.isOpen();
+  }
   function loopStep() {
     const now = Date.now();
     const dt = (now - lastTick) / 1000;
     lastTick = now;
-    if (dt <= 0) return; // 时钟回拨只跳过本次，下次按新时钟正常推进。
+    if (dt <= 0) {
+      if (dt < 0) nextRenderAt = 0;
+      return;
+    }
     if (dt > CATCHUP_THRESHOLD_S) {
       // 休眠恢复与重新进游戏同一条归来链。结算单也排队，不能清掉玩家的未决抉择。
       const r = doOfflineSettle(dt);
       g.LS.events.queueOfflineReturn(r);
-      if (g.LS.ui && g.LS.ui.renderAll) { nextRenderAt = now + TICK_MS; g.LS.ui.renderAll(); }
+      if (displayActive() && g.LS.ui && g.LS.ui.renderAll) { nextRenderAt = now + TICK_MS; g.LS.ui.renderAll(); }
       return;
     }
     advanceGame(dt, { mode: 'online' }); // 后台节流的大 dt 全额补算（隐藏期间按在线效率累计）
@@ -200,7 +207,7 @@
           }
         }
       } catch (e) {}
-      if (g.LS.ui && g.LS.ui.renderAll) g.LS.ui.renderAll();
+      if (displayActive() && g.LS.ui && g.LS.ui.renderAll) g.LS.ui.renderAll();
     }
   }
 
@@ -213,6 +220,7 @@
 
   function onVisibilityChange() {
     // 不截断 lastTick。可见性和定时器谁先触发，谁消耗真实间隔；另一方只处理余量。
+    if (document.visibilityState === 'visible') nextRenderAt = 0;
     loopStep();
     if (document.visibilityState === 'visible') g.LS.events.pumpQueue();
   }
